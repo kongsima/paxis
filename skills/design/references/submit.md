@@ -100,7 +100,7 @@ node PAXIS submit work/<이름> --revise-of <수정 작업 키>
 
 ## 6. Claude 앱 통로 — 「Claude 앱에서 만든 것 올리기」(make-together 4b)
 
-Claude 앱(claude.ai, 조직 스킬 『P.AXIS 앱판』 paxis-app)으로 만든 팀원은 `paxis submit` 없이 팀데스크에서 바로 낸다. 같은 지침은 앱판 쪽 문서가 맡고, 이 절은 제출 받는 쪽 규칙만 적는다.
+Claude 앱(claude.ai, 조직 스킬 『P.AXIS 앱』 paxis-app)으로 만든 팀원은 `paxis submit` 없이 팀데스크에서 바로 낸다. 같은 지침은 앱 스킬 쪽 문서가 맡고, 이 절은 제출 받는 쪽 규칙만 적는다.
 
 1. **시작**: 팀데스크 디자인 단계 「Claude 앱에서 만들기」 → 확인 팝업의 시작 프롬프트(확정 기획 버전·지문·화면 요약 — 고객 원문 없음, 먼저 정할 것, 참고 찾는 곳, 제출 방법, `prompt.yaml` 틀)를 복사해 Claude 앱 새 대화에 붙여 넣는다.
 2. **제출 파일**: 정적 HTML(화면마다 `<화면 번호>.html`, **스크립트로 그리지 않음**) + `prompt.yaml`(1절·2절과 같은 칸, `based_on.plan`은 시작 프롬프트 그대로) + `assets.yaml`(쓴 사진·글꼴마다 출처·라이선스 — AI 생성 이미지 없음, **없으면 보류**) + 쓴 로컬 사진·글꼴. 받는 종류: html·css·png·jpg·webp·gif·avif·svg·woff·woff2·ttf·otf와 `prompt.yaml`·`assets.yaml`·`applied.yaml`, 40개·한 파일 20MB·모두 30MB까지, 폴더 경로 없이 이름만. **대화 원문은 올리지 않는다.**

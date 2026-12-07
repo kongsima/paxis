@@ -1,7 +1,7 @@
 # /design 기본 모드 — 시안 만들기·다듬기 규칙(S3-4: 톤·자산·「자리」 금지·lint·자기 비평·제출 조건·버전·미리보기)
 
 > /design 스킬의 참고 문서 — 시안을 만들거나 고치는 모든 기본 모드 작업(stage_design의 S3-2·S3-4, stage_design_revise, stage_design_next)에서 읽는다. 입구 `skills/design/SKILL.md`의 「필수 읽기 표」에서 이 파일로 온다. 두 모드 공통 원칙(디렉팅 원칙·기준 적용 순서·외부 도구 규칙)은 입구에 있고, 이 문서의 「아래·위 절」은 원래 한 문서였을 때의 표현이다(효율화 2단계, 2026-11-27에 줄 그대로 옮김).
-<!-- pc-only: 원본 문서의 경로 기준(작업 PC 라이브러리 폴더) | app: 참고 문서는 앱판의 references/<스킬 이름>/ 아래에 있습니다 -->
+<!-- pc-only: 원본 문서의 경로 기준(작업 PC 라이브러리 폴더) | app: 참고 문서는 앱 스킬의 references/<스킬 이름>/ 아래에 있습니다 -->
 > 경로 기준: 이 문서의 스킬·라이브러리 경로(`../../tools/paxis.mjs`·`../../schemas/…`·`references/…` 등)는 이 파일이 아니라 **입구 `skills/design/SKILL.md`가 있는 스킬 폴더** 기준이다(예: `references/research.md` = `skills/design/references/research.md`, `../../tools/paxis.mjs` = 라이브러리의 `tools/paxis.mjs`). 프로젝트 산출물 경로(`03-design/…`·`design/…`·`work/…`·`queue/…`)는 프로젝트 폴더 기준이다.
 <!-- /pc-only -->
 

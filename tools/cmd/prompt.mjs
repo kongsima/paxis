@@ -198,7 +198,7 @@ export function promptCmd(dir, a) {
   console.log(JSON.stringify({ out, queue, used: r.used, errors: r.check.errors }));
 }
 
-// ── make-together 7 나.20(2026-12-01 담당자 변경, 정리본 나.20): 내 작업(① /design 「내 작업」 모드 — mine.md, ② 앱판도 같은 규칙)의 「셋 다 아니에요」·스케치 「겹쳐요」는 한도가 없다.
+// ── make-together 7 나.20(2026-12-01 담당자 변경, 정리본 나.20): 내 작업(① /design 「내 작업」 모드 — mine.md, ② 앱 스킬도 같은 규칙)의 「셋 다 아니에요」·스케치 「겹쳐요」는 한도가 없다.
 //  paxis design none <작업 폴더> --what distinct|moodboard|sketch [--change input|start|method] [--note "이번에 바꿀 것"]
 //  기록 = 작업 폴더 design/redo.yaml(제출 묶음에 함께 들어감 — 몇 번째인지·그때 바꾼 것이 버전에 남음). 멈추거나 담당자에게 넘기지 않고 언제나 ✔(실패·보류 없음).
 //  1번째는 출발점을 바꿔 다시 만든다. 2번째부터는 같은 방식으로 또 만들지 않는다 — 만든 사람 본인에게 「입력 보강·출발점 다시·만드는 방식 바꾸기」 중 무엇을 바꿀지 묻고,

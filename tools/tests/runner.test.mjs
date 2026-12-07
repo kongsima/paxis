@@ -19,7 +19,7 @@ const AREAS = fs.readdirSync(path.join(TOOLS, 'tests')).filter((f) => f.endsWith
 {
   const a = why('skills/design/SKILL.md'); const b = why('evals/closed-beta/README.md'); const c = why('tools/paxis.mjs'); const d = why('docs-없는-경로/x.md'); const e = why('skills/design/references/example.tokens.json'); const f = why('tools/ptdeck.mjs');
   ok(a.areas && a.areas.join() === 'app-skill,basic-mode-3,release' && b.areas && b.areas.join() === 'release' && c.all && d.all && e.areas && e.areas.includes('precise-flow') && f.areas && f.areas.includes('gap-fill'),
-    '영향 지도: 스킬 본문 → basic-mode-3+app-skill(앱판 추출)+release, 진행표 → release만, 도구 입구·지도에 없는 경로 → 전체, 디자인 예시 토큰 → precise-flow 포함, ptdeck → gap-fill 포함', [a, b, c, d, e, f].map((x) => x.out).join('\n---\n'));
+    '영향 지도: 스킬 본문 → basic-mode-3+app-skill(앱 스킬 추출)+release, 진행표 → release만, 도구 입구·지도에 없는 경로 → 전체, 디자인 예시 토큰 → precise-flow 포함, ptdeck → gap-fill 포함', [a, b, c, d, e, f].map((x) => x.out).join('\n---\n'));
 }
 // 2) 함수 단위 영향: 한 함수의 줄만 바뀌면 그 명령의 영역만, 선언 줄을 지우면 파일 전체(→ 전체)
 {

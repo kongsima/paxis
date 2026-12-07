@@ -9,7 +9,7 @@ skills/design/references/exemplars/*.jpg
 # 스킬 실행 시험 결과(실행 기록 포함 — 올리지 않음)
 skill-evals/results/
 skill-evals-missing/results/
-# 앱판(claude.ai 조직 스킬) 등 뽑아낸 결과 — paxis app-skill build 기본 출력(make-together 4a). 원본에서 다시 뽑음
+# 앱 스킬(claude.ai 조직 스킬) 등 뽑아낸 결과 — paxis app-skill build 기본 출력(make-together 4a). 원본에서 다시 뽑음
 dist/
 
 # Codex 검토 기록(codex-review) — 저장소에 넣지 않음

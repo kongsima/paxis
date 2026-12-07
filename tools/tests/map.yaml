@@ -30,7 +30,7 @@ rules:
   - { path: design-system/**, areas: all, note: 화면 토큰 원본 }
   - { path: templates/project/**, areas: all, note: 새 프로젝트 틀(모든 영역이 프로젝트를 만듦) }
   - { path: hooks/**, areas: all }
-  - { path: .gitignore, areas: [release, app-skill], note: 저장소에 올리지 않는 파일(공개 묶음 대상·앱판 기본 출력 dist/) }
+  - { path: .gitignore, areas: [release, app-skill], note: 저장소에 올리지 않는 파일(공개 묶음 대상·앱 스킬 기본 출력 dist/) }
   - { path: .claude-plugin/**, areas: [desk-sync-team, app-skill], note: 플러그인 판 번호(상태 점검·공개 묶음 시험76만 읽음) }
 
   # ---------- 영역 파일 자체 — 그 영역 ----------
@@ -80,10 +80,10 @@ rules:
   - { path: skills/*/references/exemplars/**, areas: [precise-flow] }
   - { path: skills/design/references/example.tokens.json, areas: [precise-flow, basic-mode-3], note: 정밀 흐름이 시험 프로젝트 토큰으로 복사(Codex 1단계 검토 F3) }
   - { path: skills/design/references/example-components.yaml, areas: [precise-flow, basic-mode-3], note: 정밀 흐름이 시험 프로젝트 컴포넌트로 복사 }
-  - { path: skills/design/references/mine.md, areas: [basic-mode-3, app-skill, make-together], note: /design 「내 작업」 모드(make-together 5 — 절차 연결 시험274·앱판 제외 목록) }
-  - { path: skills/**, areas: [basic-mode-3, app-skill], note: 스킬 본문·참고 문서(문구 확인 시험107 + 실행 시험 + 앱판 추출 — PC 전용 표식) }
-  - { path: agents/**, areas: [basic-mode-3, app-skill], note: 디자인파트장 정의(시험107 + 실행 시험 + 앱판 추출) }
-  - { path: app-skill/**, areas: [app-skill], note: 앱판 포함 목록·입구 틀(make-together 4a) }
+  - { path: skills/design/references/mine.md, areas: [basic-mode-3, app-skill, make-together], note: /design 「내 작업」 모드(make-together 5 — 절차 연결 시험274·앱 스킬 제외 목록) }
+  - { path: skills/**, areas: [basic-mode-3, app-skill], note: 스킬 본문·참고 문서(문구 확인 시험107 + 실행 시험 + 앱 스킬 추출 — PC 전용 표식) }
+  - { path: agents/**, areas: [basic-mode-3, app-skill], note: 디자인파트장 정의(시험107 + 실행 시험 + 앱 스킬 추출) }
+  - { path: app-skill/**, areas: [app-skill], note: 앱 스킬 포함 목록·입구 틀(make-together 4a) }
 
   # ---------- 시험 자료 ----------
   - { path: evals/rfp-analysis/sample-hanbit/**, areas: [precise-flow, rehearsal-fixes], note: 샘플 제안요청서 }

@@ -1,10 +1,10 @@
-// P.AXIS 도구 모듈 「cmd/app-skill」 — 「각자 만들고 함께 다듬기」 구축 4a 「P.AXIS 앱판」 추출(2026-11-30, 설계 C:/P.AXIS/docs/paxis-make-together.md 4-1절·12절 4단계, 계약 C12).
-//  · paxis app-skill build [--out <폴더>] [--lib <라이브러리>] [--zip [<파일.zip>]]: 원본 스킬(app-skill/manifest.yaml의 포함 목록)에서 claude.ai 조직 스킬 「P.AXIS 앱판」
+// P.AXIS 도구 모듈 「cmd/app-skill」 — 「각자 만들고 함께 다듬기」 구축 4a 「P.AXIS 앱」 추출(2026-11-30, 설계 C:/P.AXIS/docs/paxis-make-together.md 4-1절·12절 4단계, 계약 C12).
+//  · paxis app-skill build [--out <폴더>] [--lib <라이브러리>] [--zip [<파일.zip>]]: 원본 스킬(app-skill/manifest.yaml의 포함 목록)에서 claude.ai 조직 스킬 「P.AXIS 앱」
 //    (SKILL.md + references/ + app-skill.lock.yaml)을 뽑는다. 원본은 읽기만 — PC 전용 구간 표식(<!-- pc-only: 라벨 [| app: …] --> … <!-- /pc-only -->)은
 //    「〔작업 PC〕 라벨 — 이 부분은 제출하면 작업 PC가 합니다」 한 줄로, 표식 밖 문장 속 명령 코드는 「〔작업 PC 명령 — …〕」로 바꾼다.
 //    표식 밖에 명령줄 블록·코드 밖 명령·MCP 도구 호출·내 PC 절대 경로가 남거나, 포함 목록에 없는 새 원본 문서가 있거나, 비밀처럼 보이는 값이 있으면
-//    앱판을 만들지 않는다(누락 방지). 기본 출력 <라이브러리>/dist/app-skill(.gitignore — 저장소에 올리지 않음). 게시(조직 스킬 올리기)는 담당자가 한다.
-//  · paxis app-skill check [<앱판 폴더>] [--lib] [--json]: 원본이 바뀌었는데 앱판이 그대로면 「다시 뽑기」(종료 8), 앱판 파일을 손댔거나 없으면 종료 1, 최신이면 0.
+//    앱 스킬을 만들지 않는다(누락 방지). 기본 출력 <라이브러리>/dist/app-skill(.gitignore — 저장소에 올리지 않음). 게시(조직 스킬 올리기)는 담당자가 한다.
+//  · paxis app-skill check [<앱 스킬 폴더>] [--lib] [--json]: 원본이 바뀌었는데 앱 스킬이 그대로면 「다시 뽑기」(종료 8), 앱 스킬 파일을 손댔거나 없으면 종료 1, 최신이면 0.
 //    상태 판정(appSkillStatus)·원본 지문 재료는 lib/shared.mjs 「make-together 5」 절로 옮김 — 팀데스크 현황(desk work의 start_kit)·doctor·시작 프롬프트가 같은 함수를 씀(모듈 순환 금지).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,7 +67,7 @@ export function pcCommandKind(text, { inline = false } = {}) {
   if (inline && PC_CMD_INLINE.test(s.trim())) return '작업 PC 명령';
   return null;
 }
-// 내 PC 경로 판정 — 한 함수(F5): Windows 드라이브·UNC·file:// 주소·홈(~/)·POSIX 절대 경로. 웹 주소 안의 경로(https://…/opt/…)와 앱판 상대 참조(references/…)는 아님
+// 내 PC 경로 판정 — 한 함수(F5): Windows 드라이브·UNC·file:// 주소·홈(~/)·POSIX 절대 경로. 웹 주소 안의 경로(https://…/opt/…)와 앱 스킬 상대 참조(references/…)는 아님
 const PATH_END = '[^\\s`\'"()\\]」<>,]*';
 const LOCAL_PATHS = [
   ['file:// 경로', `\\bfile:\\/\\/${PATH_END}`, 'i'],
@@ -96,7 +96,7 @@ const baseName = (p) => String(p).replace(/[\\/]+$/, '').split(/[\\/]/).pop() ||
 const absToName = (p) => `「${baseName(p)}」(작업 PC 문서)`;
 
 
-// 원본 문서 한 개 → 앱판 문서(줄 번호를 지켜 위반을 원본 위치로 보고)
+// 원본 문서 한 개 → 앱 스킬 문서(줄 번호를 지켜 위반을 원본 위치로 보고)
 function transformDoc(text, ctx) {
   const { src, skill, notice, outSet } = ctx;
   const lines = text.split(/\r?\n/);
@@ -111,7 +111,7 @@ function transformDoc(text, ctx) {
     if (all === 'agents/design-lead.md') return 'references/agents/design-lead.md';
     return `references/${skill}/`;
   });
-  const missingTag = (s) => s.replace(/(references\/(?:design|plan|dev|agents)\/[\w./-]+\.(?:md|ya?ml|json|html))(`?)/g, (all, p, bt) => (outSet.has(p) ? all : `${p}${bt} (앱판에 없음)`));
+  const missingTag = (s) => s.replace(/(references\/(?:design|plan|dev|agents)\/[\w./-]+\.(?:md|ya?ml|json|html))(`?)/g, (all, p, bt) => (outSet.has(p) ? all : `${p}${bt} (앱 스킬에 없음)`));
   for (let i = start; i < lines.length; i++) {
     const l = lines[i];
     const mo = l.match(MARK_OPEN);
@@ -179,7 +179,7 @@ export function appSkillBuild({ lib = LIB_DEFAULT, out } = {}) {
     const skill = d.src.startsWith('skills/') ? d.src.split('/')[1] : 'design'; // 에이전트(디자인파트장)의 `references/…`는 디자인 스킬 기준
     const r = transformDoc(fs.readFileSync(path.join(lib, d.src), 'utf8'), { src: d.src, skill, notice, outSet });
     errs.push(...r.errs); viol.push(...r.viol); notices += r.notices; spans += r.spans;
-    const head = `# ${d.title}\n\n> P.AXIS 앱판 — 원본 \`${d.src}\`(플러그인 ${st.plugin_version})에서 자동으로 뽑음. 〔작업 PC〕 표시 = ${notice}.\n\n`;
+    const head = `# ${d.title}\n\n> P.AXIS 앱 — 원본 \`${d.src}\`(플러그인 ${st.plugin_version})에서 자동으로 뽑음. 〔작업 PC〕 표시 = ${notice}.\n\n`;
     files.set(d.out, head + r.text.replace(/\s+$/, '') + '\n');
   }
   if (viol.length) errs.push(`표식 없는 PC 명령 ${viol.length}건 — 원본의 그 구간을 <!-- pc-only: 라벨 --> … <!-- /pc-only -->로 감싸거나 문장 속 코드(\`…\`)로 바꾸세요:`, ...viol.map((x) => `  ${x}`));
@@ -194,22 +194,22 @@ export function appSkillBuild({ lib = LIB_DEFAULT, out } = {}) {
   for (const [rel, t] of files) errs.push(...scanLeaks(rel, t));
   if (errs.length) return { ok: false, errs };
 
-  // 새 폴더에 다 쓰고 바꿔 넣음(끊기면 이전 앱판이 그대로)
+  // 새 폴더에 다 쓰고 바꿔 넣음(끊기면 이전 앱 스킬이 그대로)
   if (fs.existsSync(out)) {
     const st0 = fs.statSync(out); if (!st0.isDirectory()) return { ok: false, errs: [`폴더가 아닙니다: ${out}`] };
-    if (fs.readdirSync(out).length && !fs.existsSync(path.join(out, APP_SKILL_LOCK))) return { ok: false, errs: [`앱판이 아닌 파일이 있는 폴더라 뽑지 않습니다(남의 파일 보호): ${out} — 빈 폴더나 이전 앱판 폴더를 주세요`] };
+    if (fs.readdirSync(out).length && !fs.existsSync(path.join(out, APP_SKILL_LOCK))) return { ok: false, errs: [`앱 스킬이 아닌 파일이 있는 폴더라 뽑지 않습니다(남의 파일 보호): ${out} — 빈 폴더나 이전 앱 스킬 폴더를 주세요`] };
   }
   const tmp = `${out}.tmp-${crypto.randomBytes(3).toString('hex')}`;
   fs.mkdirSync(tmp, { recursive: true });
   for (const [rel, t] of files) { const p = path.join(tmp, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, t); }
   const fileList = [...files.keys()].sort().map((rel) => ({ path: rel, sha256: fh(path.join(tmp, rel)) }));
   const lock = {
-    app_skill_lock: 1, name: m.name, title: m.title || 'P.AXIS 앱판', rules: APP_SKILL_RULES, plugin_version: st.plugin_version, built_at: new Date().toISOString(),
+    app_skill_lock: 1, name: m.name, title: m.title || 'P.AXIS 앱', rules: APP_SKILL_RULES, plugin_version: st.plugin_version, built_at: new Date().toISOString(),
     manifest: st.manifest, entry: st.entry, source_sha256: st.source_sha256, sources: st.sources, covered: st.covered,
     pc_only_blocks: notices, pc_inline_commands: spans,
     files: fileList, sha256: listHash(fileList.map((f) => [f.path, f.sha256])),
   };
-  fs.writeFileSync(path.join(tmp, APP_SKILL_LOCK), `# P.AXIS 앱판 기록 — 원본 버전·원본 파일 지문·앱판 지문(paxis app-skill check가 읽음, 손으로 고치지 않음)\n${YAML.stringify(lock, { lineWidth: 0 })}`);
+  fs.writeFileSync(path.join(tmp, APP_SKILL_LOCK), `# P.AXIS 앱 기록 — 원본 버전·원본 파일 지문·앱 스킬 지문(paxis app-skill check가 읽음, 손으로 고치지 않음)\n${YAML.stringify(lock, { lineWidth: 0 })}`);
   if (fs.existsSync(out)) fs.rmSync(out, { recursive: true, force: true });
   fs.renameSync(tmp, out);
   return { ok: true, out, lock, files: fileList };
@@ -217,14 +217,14 @@ export function appSkillBuild({ lib = LIB_DEFAULT, out } = {}) {
 
 
 // 조직 스킬 올리기용 zip(2026-12-03 — 0.41.0을 손으로 묶다 빈 폴더 항목(paxis-app/references/)이 들어가 claude.ai가 zip을 받지 않음, .skill 확장자로 올림).
-//  뽑은 앱판 폴더의 파일만 `<스킬 이름>/<상대 경로>` 항목으로 담는다 — 폴더 항목 없음 · SKILL.md 먼저 · 나머지 이름순 · deflate · UTF-8 이름 표시.
+//  뽑은 앱 스킬 폴더의 파일만 `<스킬 이름>/<상대 경로>` 항목으로 담는다 — 폴더 항목 없음 · SKILL.md 먼저 · 나머지 이름순 · deflate · UTF-8 이름 표시.
 //  같은 바이트의 .skill도 곁에 둔다(올리기 창이 zip을 거부할 때 쓰는 확장자). 임시 파일에 다 쓰고 바꿔 넣음(끊기면 이전 묶음 그대로).
 const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = (b) => { if (typeof zlib.crc32 === 'function') return zlib.crc32(b) >>> 0; let c = 0xFFFFFFFF; for (const x of b) c = CRC_TABLE[(c ^ x) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
 export function appSkillZip(dir, file, root) {
   dir = path.resolve(dir); file = path.resolve(file);
   if (!/\.zip$/i.test(file)) return { ok: false, errs: [`zip 파일 이름은 .zip으로 끝나야 합니다: ${file}`] };
-  if (!fs.existsSync(path.join(dir, 'SKILL.md'))) return { ok: false, errs: [`앱판 폴더에 SKILL.md가 없습니다: ${dir}`] };
+  if (!fs.existsSync(path.join(dir, 'SKILL.md'))) return { ok: false, errs: [`앱 스킬 폴더에 SKILL.md가 없습니다: ${dir}`] };
   const rels = walk(dir).map((x) => x.replace(/\\/g, '/')).sort((x, y) => (x === 'SKILL.md' ? -1 : y === 'SKILL.md' ? 1 : x.localeCompare(y)));
   const d = new Date(); const dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1); const dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
   const locals = []; const centrals = []; let off = 0;
@@ -248,9 +248,9 @@ export function appSkillCmd(sub, arg, a) {
   if (sub === 'build') {
     const out = a.out && a.out !== true ? path.resolve(String(a.out)) : appSkillDefaultOut(lib);
     const r = appSkillBuild({ lib, out });
-    if (!r.ok) { for (const e of r.errs.slice(0, 80)) info(`✖ ${e}`); if (r.errs.length > 80) info(`  … 외 ${r.errs.length - 80}건`); info('✖ 앱판을 만들지 않았습니다.'); return EXIT.invalid; }
-    info(`✔ P.AXIS 앱판 — 플러그인 ${r.lock.plugin_version} · 원본 ${r.lock.sources.length}개 → ${r.files.length}개 파일 · PC 전용 구간 ${r.lock.pc_only_blocks} · 문장 속 PC 명령 ${r.lock.pc_inline_commands}`);
-    info(`  앱판 지문 ${r.lock.sha256.slice(0, 12)} · 원본 지문 ${r.lock.source_sha256.slice(0, 12)} → ${r.out}`);
+    if (!r.ok) { for (const e of r.errs.slice(0, 80)) info(`✖ ${e}`); if (r.errs.length > 80) info(`  … 외 ${r.errs.length - 80}건`); info('✖ 앱 스킬을 만들지 않았습니다.'); return EXIT.invalid; }
+    info(`✔ P.AXIS 앱 — 플러그인 ${r.lock.plugin_version} · 원본 ${r.lock.sources.length}개 → ${r.files.length}개 파일 · PC 전용 구간 ${r.lock.pc_only_blocks} · 문장 속 PC 명령 ${r.lock.pc_inline_commands}`);
+    info(`  앱 스킬 지문 ${r.lock.sha256.slice(0, 12)} · 원본 지문 ${r.lock.source_sha256.slice(0, 12)} → ${r.out}`);
     if (a.zip) {
       const zf = a.zip === true ? path.join(path.dirname(r.out), `${r.lock.name}-${r.lock.plugin_version}.zip`) : path.resolve(String(a.zip));
       const z = appSkillZip(r.out, zf, r.lock.name);
@@ -266,11 +266,11 @@ export function appSkillCmd(sub, arg, a) {
     const s = appSkillStatus({ lib, out });
     const code = s.state === 'fresh' ? EXIT.ok : s.state === 'stale' ? APP_SKILL_STALE : EXIT.invalid;
     if (a.json) { console.log(JSON.stringify(s, null, 2)); return code; }
-    if (s.state === 'fresh') info(`✔ 앱판 최신 — 플러그인 ${s.plugin_version} · 앱판 지문 ${String(s.sha256).slice(0, 12)} (${s.out})`);
-    else if (s.state === 'stale') { info(`⚠ 다시 뽑기 — 원본이 바뀌었는데 앱판이 그대로입니다(앱판 플러그인 ${s.plugin_version} · 지금 ${s.current_version}):`); for (const r of s.reasons) info(`  · ${r}`); info('  → app-skill build --zip으로 다시 뽑아 묶고, 담당자가 조직 스킬을 다시 올립니다.'); }
+    if (s.state === 'fresh') info(`✔ 앱 스킬 최신 — 플러그인 ${s.plugin_version} · 앱 스킬 지문 ${String(s.sha256).slice(0, 12)} (${s.out})`);
+    else if (s.state === 'stale') { info(`⚠ 다시 뽑기 — 원본이 바뀌었는데 앱 스킬이 그대로입니다(앱 스킬 플러그인 ${s.plugin_version} · 지금 ${s.current_version}):`); for (const r of s.reasons) info(`  · ${r}`); info('  → app-skill build --zip으로 다시 뽑아 묶고, 담당자가 조직 스킬을 다시 올립니다.'); }
     else if (s.state === 'missing') { info(`✖ ${s.reasons[0]} — app-skill build로 뽑으세요.`); }
-    else { info('✖ 앱판 파일이 기록과 다릅니다(손으로 고침·빠짐) — 앱판은 손으로 고치지 않습니다. app-skill build로 다시 뽑으세요:'); for (const r of s.reasons) info(`  · ${r}`); }
+    else { info('✖ 앱 스킬 파일이 기록과 다릅니다(손으로 고침·빠짐) — 앱 스킬은 손으로 고치지 않습니다. app-skill build로 다시 뽑으세요:'); for (const r of s.reasons) info(`  · ${r}`); }
     return code;
   }
-  fail('사용법: app-skill build [--out 폴더] [--lib 라이브러리] [--zip [파일.zip]] | app-skill check [앱판 폴더] [--lib 라이브러리] [--json]', EXIT.usage);
+  fail('사용법: app-skill build [--out 폴더] [--lib 라이브러리] [--zip [파일.zip]] | app-skill check [앱 스킬 폴더] [--lib 라이브러리] [--json]', EXIT.usage);
 }

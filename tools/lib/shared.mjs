@@ -2828,7 +2828,7 @@ export function uncommittedRecords(dir) {
 export const uncommittedNote = (n) => `커밋 안 된 기록 ${n}개 — 혼자 쓰기(원격 없음)는 버전·대기열·확정 기록을 커밋하지 않습니다. 팀 작업(GitHub)으로 옮기기 전에 커밋하세요: git add ${RECORD_DIRS.join(' ')} → git commit → paxis repo approve·repo create → 팀 설정 projects에 등록`;
 // ── make-together 7 나.2(2026-12-01, 정리본 나.2·Codex F2): 팀원에게 주는 고객 원문 안내 — 이 한 곳에서 관리한다.
 //  시작 키트(start_kit.source_rule → 팀데스크 「Claude 앱에서 만들기」·「내 PC에서 만들기」 시작 프롬프트)가 이 줄을 그대로 싣고,
-//  「내 작업」 모드(skills/design/references/mine.md)·앱판 입구(app-skill/entry.md)에는 같은 줄을 그대로 둔다(시험324가 글자까지 대조 — 바꾸면 세 곳을 함께).
+//  「내 작업」 모드(skills/design/references/mine.md)·앱 스킬 입구(app-skill/entry.md)에는 같은 줄을 그대로 둔다(시험324가 글자까지 대조 — 바꾸면 세 곳을 함께).
 //  40자 판정(prompt.yaml·초안이 sources/source.txt의 40자 넘는 문장과 같으면 거부)은 보조 기준이고, 주 대책은 이 안내 + GitHub 첫 올리기 전 전송 파일 목록 확인(정리본 가.5).
 export const SOURCE_RULE = [
   '고객 자료 쓰는 법 — 원문은 옮기지 않고, 정제본만 씁니다.',
@@ -2877,12 +2877,12 @@ export function appStartKit(dir) {
   while (summary && JSON.stringify(summary).length > 8000 && (summary.screens.length > 3 || summary.scenes.length > 3)) { summary.screens = summary.screens.slice(0, Math.max(3, summary.screens.length - 3)); summary.scenes = summary.scenes.slice(0, Math.max(3, summary.scenes.length - 3)); }
   // make-together 7(리허설 R10): 준비된 기준 묶음이 있으면 시작 프롬프트의 prompt.yaml 틀 based_on.bundle과 「나머지 화면은 기준 묶음의 토큰·컴포넌트로」 한 줄의 재료
   const lb = latestBundle(dir); const bundle = lb && lb.status === 'ready' && lb.sha256 ? { id: lb.id, sha256: lb.sha256 } : null;
-  // make-together 5: 담당자 PC의 P.AXIS 버전(「내 PC에서 만들기」 버전 확인 줄)·앱판 상태(「Claude 앱에서 만들기」의 앱판 버전 확인 줄·「다시 뽑기」 경고 — 4a 넘김)
-  return { plan: { version: pm.id, sha256: pm.sha256 }, bundle, summary, decide_first: APP_DECIDE_FIRST, refs_where: APP_REFS_WHERE, skill: 'P.AXIS 앱판', skill_name: 'paxis-app', submit: ['정적 HTML(화면마다 <화면 번호>.html — 스크립트로 그리지 않음)', 'prompt.yaml(제작 프롬프트 — 계약 C9)', 'assets.yaml(쓴 사진·글꼴의 출처·라이선스)', '쓴 로컬 사진·글꼴 파일'],
+  // make-together 5: 담당자 PC의 P.AXIS 버전(「내 PC에서 만들기」 버전 확인 줄)·앱 스킬 상태(「Claude 앱에서 만들기」의 앱 스킬 버전 확인 줄·「다시 뽑기」 경고 — 4a 넘김)
+  return { plan: { version: pm.id, sha256: pm.sha256 }, bundle, summary, decide_first: APP_DECIDE_FIRST, refs_where: APP_REFS_WHERE, skill: 'P.AXIS 앱', skill_name: 'paxis-app', submit: ['정적 HTML(화면마다 <화면 번호>.html — 스크립트로 그리지 않음)', 'prompt.yaml(제작 프롬프트 — 계약 C9)', 'assets.yaml(쓴 사진·글꼴의 출처·라이선스)', '쓴 로컬 사진·글꼴 파일'],
     plugin_version: pluginVersion(), app_skill: appSkillBrief(), source_rule: SOURCE_RULE, prior_answers: priorAnswers(dir, pm.id) };
 }
-// 앱판 상태 요약(현황·시작 프롬프트용) — 담당자 PC의 앱판 폴더(PAXIS_APP_SKILL_DIR, 없으면 라이브러리 dist/app-skill — app-skill build 기본 출력)를 본다.
-//  담당자가 이 폴더를 뽑아 조직 스킬로 올리므로 「게시한 앱판」의 대리 근거다(실제 조직 스킬 내용은 도구가 볼 수 없음 — 구축 기록 5단계 추천안). 한 번 계산해 같은 실행 안에서 다시 씀
+// 앱 스킬 상태 요약(현황·시작 프롬프트용) — 담당자 PC의 앱 스킬 폴더(PAXIS_APP_SKILL_DIR, 없으면 라이브러리 dist/app-skill — app-skill build 기본 출력)를 본다.
+//  담당자가 이 폴더를 뽑아 조직 스킬로 올리므로 「게시한 앱 스킬」의 대리 근거다(실제 조직 스킬 내용은 도구가 볼 수 없음 — 구축 기록 5단계 추천안). 한 번 계산해 같은 실행 안에서 다시 씀
 const APP_SKILL_BRIEF = new Map();
 export function appSkillBrief() {
   const out = path.resolve(process.env.PAXIS_APP_SKILL_DIR || appSkillDefaultOut());
@@ -2912,9 +2912,9 @@ export function teamPluginBaseline(dir, TM) {
   return vs.reduce((m0, v) => (!m0 || pluginBehind(m0, v) ? v : m0), null);
 }
 
-// ── make-together 5(2026-12-01): 「P.AXIS 앱판」 상태 — cmd/app-skill.mjs에서 옮김(팀데스크 현황 start_kit·시작 프롬프트·doctor가 함께 쓰게 — 모듈 순환 금지).
+// ── make-together 5(2026-12-01): 「P.AXIS 앱」 상태 — cmd/app-skill.mjs에서 옮김(팀데스크 현황 start_kit·시작 프롬프트·doctor가 함께 쓰게 — 모듈 순환 금지).
 //  appSkillStatus({ lib, out }) → { state: fresh|stale|broken|missing, reasons, plugin_version, current_version, sha256 } · 추출(build)은 cmd/app-skill.mjs 그대로
-export const APP_SKILL_RULES = 'app-skill-2'; // 추출 규칙 판 — 규칙을 바꾸면 올림(원본 지문에 들어가 이전 앱판이 「다시 뽑기」가 됨)
+export const APP_SKILL_RULES = 'app-skill-2'; // 추출 규칙 판 — 규칙을 바꾸면 올림(원본 지문에 들어가 이전 앱 스킬이 「다시 뽑기」가 됨)
 export const APP_SKILL_LOCK = 'app-skill.lock.yaml';
 export const appSkillDefaultOut = (lib = LIB) => path.join(lib, 'dist', 'app-skill');
 export const asWalk = (d, rel = '') => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? asWalk(path.join(d, e.name), rel ? `${rel}/${e.name}` : e.name) : [rel ? `${rel}/${e.name}` : e.name])) : []);
@@ -2929,8 +2929,8 @@ function readManifest(lib) {
   const outs = new Set();
   for (const d of docs) {
     if (!d || !d.src || !d.out || !d.title) { errs.push(`포함 항목에 src·out·title이 모두 있어야 합니다: ${JSON.stringify(d)}`); continue; }
-    if (!/^references\/[\w./-]+\.md$/.test(d.out) || d.out.includes('..') || /(^|\/)SKILL\.md$/i.test(d.out)) errs.push(`앱판 경로는 references/…/*.md(SKILL.md 아님)여야 합니다: ${d.out}`);
-    if (outs.has(d.out)) errs.push(`앱판 경로가 겹칩니다: ${d.out}`); outs.add(d.out);
+    if (!/^references\/[\w./-]+\.md$/.test(d.out) || d.out.includes('..') || /(^|\/)SKILL\.md$/i.test(d.out)) errs.push(`앱 스킬 경로는 references/…/*.md(SKILL.md 아님)여야 합니다: ${d.out}`);
+    if (outs.has(d.out)) errs.push(`앱 스킬 경로가 겹칩니다: ${d.out}`); outs.add(d.out);
     if (!fs.existsSync(path.join(lib, d.src))) errs.push(`원본이 없습니다: ${d.src}`);
   }
   if (!/^[a-z0-9-]{1,64}$/.test(String(m.name || ''))) errs.push(`스킬 이름(name)은 영문 소문자·숫자·하이픈 64자 이내: ${m.name}`);
@@ -2956,16 +2956,16 @@ export function appSourceState(lib) {
 export function appSkillStatus({ lib = LIB, out } = {}) {
   lib = path.resolve(lib); out = path.resolve(out || appSkillDefaultOut(lib));
   const lp = path.join(out, APP_SKILL_LOCK);
-  if (!fs.existsSync(lp)) return { state: 'missing', reasons: [`앱판이 없습니다: ${out}`], out };
-  let lock; try { lock = YAML.parse(fs.readFileSync(lp, 'utf8')) || {}; } catch (e) { return { state: 'broken', reasons: [`앱판 기록을 읽지 못했습니다: ${e.message}`], out }; }
+  if (!fs.existsSync(lp)) return { state: 'missing', reasons: [`앱 스킬이 없습니다: ${out}`], out };
+  let lock; try { lock = YAML.parse(fs.readFileSync(lp, 'utf8')) || {}; } catch (e) { return { state: 'broken', reasons: [`앱 스킬 기록을 읽지 못했습니다: ${e.message}`], out }; }
   const base = { out, plugin_version: lock.plugin_version || null, sha256: lock.sha256 || null, source_sha256: lock.source_sha256 || null, built_at: lock.built_at || null };
-  // ① 앱판 파일이 기록과 같은가(손댐·빠짐·더해짐)
+  // ① 앱 스킬 파일이 기록과 같은가(손댐·빠짐·더해짐)
   const broken = [];
   const recs = Array.isArray(lock.files) ? lock.files : [];
   const have = new Set(asWalk(out).filter((f) => f !== APP_SKILL_LOCK));
   for (const f of recs) { const p = path.join(out, f.path); if (!fs.existsSync(p)) broken.push(`빠진 파일: ${f.path}`); else if (asFh(p) !== f.sha256) broken.push(`바뀐 파일: ${f.path}`); have.delete(f.path); }
   for (const f of have) broken.push(`기록에 없는 파일: ${f}`);
-  if (recs.length && asListHash(recs.map((f) => [f.path, f.sha256])) !== lock.sha256) broken.push('앱판 전체 지문이 기록과 다릅니다');
+  if (recs.length && asListHash(recs.map((f) => [f.path, f.sha256])) !== lock.sha256) broken.push('앱 스킬 전체 지문이 기록과 다릅니다');
   // ② 원본이 바뀌었나
   const stale = [];
   const s = appSourceState(lib);
@@ -2977,7 +2977,7 @@ export function appSkillStatus({ lib = LIB, out } = {}) {
     if (lock.manifest?.sha256 !== st.manifest.sha256) stale.push('포함 목록이 바뀜: app-skill/manifest.yaml');
     if (lock.entry?.sha256 !== st.entry.sha256) stale.push(`입구 틀이 바뀜: ${st.entry.path}`);
     const old = new Map((lock.sources || []).map((x) => [x.src, x]));
-    for (const x of st.sources) { const o = old.get(x.src); if (!o) stale.push(`새로 넣는 원본: ${x.src}`); else if (o.sha256 !== x.sha256) stale.push(`원본이 바뀜: ${x.src}`); else if (o.out !== x.out) stale.push(`앱판 경로가 바뀜: ${x.src}`); old.delete(x.src); }
+    for (const x of st.sources) { const o = old.get(x.src); if (!o) stale.push(`새로 넣는 원본: ${x.src}`); else if (o.sha256 !== x.sha256) stale.push(`원본이 바뀜: ${x.src}`); else if (o.out !== x.out) stale.push(`앱 스킬 경로가 바뀜: ${x.src}`); old.delete(x.src); }
     for (const x of old.keys()) stale.push(`빠진 원본: ${x}`);
     const oc = new Set(lock.covered || []);
     for (const f of st.covered) if (!oc.has(f)) stale.push(`새 원본 문서(포함·제외 정하기): ${f}`);

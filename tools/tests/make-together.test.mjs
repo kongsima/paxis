@@ -316,7 +316,7 @@ let S3 = {};
   const gate = src.slice(src.indexOf('const GATE_SUBMIT = ['), src.indexOf("document.addEventListener('click', (e) => {\n    if (GATE.pass"));
   const uiOk = /btn\(label, `data-wksubopen="\$\{esc\(p\.key\)\}" aria-expanded="\$\{open\}" aria-controls="wk-sub-form"`\)/.test(ui) && /<legend>내 작업 제출<\/legend>/.test(ui) && /<label for="wk-sub-code">/.test(ui) && /aria-describedby="wk-sub-help"/.test(ui) && /role="status" aria-live="polite"/.test(ui)
     && /\['\[data-wksubform\]'/.test(gate) && /이 작업을 제출하시겠습니까\?/.test(gate) && /'submit'[,\]]/.test(src.match(/const WORK_KINDS = \[[^\]]*\]/)?.[0] || '') && /제출됨 · \$\{esc\(nmOf/.test(src) && /캡처 올리는 중/.test(src) && /올라오길 기다리는 중/.test(src)
-    && /data-ver="s:\$\{esc\(x\.submission\)\}"/.test(ui) && /if \(String\(id\)\.startsWith\('s:'\)\)/.test(src) && !/#[0-9a-fA-F]{3,6}\b/.test(ui + blk) && !/판/.test((ui + blk).replace(/앱판/g, '')) && /합니다|습니다/.test(ui);
+    && /data-ver="s:\$\{esc\(x\.submission\)\}"/.test(ui) && /if \(String\(id\)\.startsWith\('s:'\)\)/.test(src) && !/#[0-9a-fA-F]{3,6}\b/.test(ui + blk) && !/판/.test((ui + blk).replace(/앱 스킬/g, '')) && /합니다|습니다/.test(ui);
   okT('시험206(1B) 팀데스크: 누르는 즉시 「제출됨」(같은 제출 거듭 눌러도 하나)·버전이 되면 버전 카드로·제출 전후 의견이 vN에 한 번씩 모임·제출 코드 해석 · 「내 작업 제출」 칸(버튼 aria-expanded/controls·legend·label·안내 연결·상태 알림)·확인 팝업 관문·작업 글 목록·제출 상태 화면에서 의견·새 색 값 없음·「판」 없음',
     k && !(k instanceof Error) && calc === true && uiOk, String(k instanceof Error ? k.message : '') + String(calc) + ` uiOk=${uiOk}`);
 }
@@ -1183,7 +1183,7 @@ if (SEQ_LAST <= 3) break seq; // 고른 시험이 3장까지면 여기서 멈춤
         && e0.length === 0 && tool0.length === 0 && e1.some((x) => /keep/.test(x)) && e2.some((x) => /지금 확정 기획/.test(x)) && e3.some((x) => /대화 원문/.test(x))
         && k.appFileProblem('x.exe') && k.appFileProblem('../a.html') && k.appFileProblem('notes.yaml') && k.appFileProblem('prompt.yaml') === null && k.appFileProblem('Hero 사진.png') === null && SH.appFileProblem('x.exe') && SH.appFileProblem('prompt.yaml') === null
         && fc.some((x) => /assets\.yaml/.test(x)) && k.APP_UPLOAD_TYPE.html === 'text/plain' && k.APP_UPLOAD_TYPE.svg === 'text/plain'
-        && sp.includes(PV1.sha256) && /paxis-app/.test(sp) && /P\.AXIS 앱판/.test(sp) && /대화 원문은 올리지 않습니다/.test(sp) && /GDWEB/.test(sp) && /Awwwards/.test(sp) && /SCR-01 메인/.test(sp) && /prompt\.yaml/.test(sp) && /assets\.yaml/.test(sp) && /스크립트로 그리지 않습니다/.test(sp);
+        && sp.includes(PV1.sha256) && /paxis-app/.test(sp) && /P\.AXIS 앱/.test(sp) && /대화 원문은 올리지 않습니다/.test(sp) && /GDWEB/.test(sp) && /Awwwards/.test(sp) && /SCR-01 메인/.test(sp) && /prompt\.yaml/.test(sp) && /assets\.yaml/.test(sp) && /스크립트로 그리지 않습니다/.test(sp);
       if (!calc) throw new Error(JSON.stringify({ h: [hBrowser, SH.appOrigHash(fs3)], id, e0, tool0, e1, e2, e3, fc }));
     } catch (e) { calc = String(e && e.message || e); }
     const ui = src.slice(src.indexOf('// ---------- Claude 앱 통로(make-together 4b, 설계 4-1절) ----------'), src.indexOf('// ---------- 화면 ③ 버전 ----------'));
@@ -1192,9 +1192,9 @@ if (SEQ_LAST <= 3) break seq; // 고른 시험이 3장까지면 여기서 멈춤
       && /<legend>Claude 앱에서 만든 것 올리기<\/legend>/.test(ui) && /<label class="desk-btn" for="wk-app-file">/.test(ui) && /aria-describedby="wk-app-help"/.test(ui) && /id="wk-app-st" role="status" aria-live="polite"/.test(ui)
       && /올리는 중 \$\{up\.k\}\/\$\{up\.n\}/.test(ui) && /channel: 'app'/.test(ui) && /original: \{ files: out \}/.test(ui) && /제출됨 · \$\{esc\(nmOf\(T\.myId/.test(ui) && !/conversation|transcript/.test(ui)
       && /x\.channel !== 'app'/.test(src) && /'Claude 앱' : '내 PC'/.test(src) && /'내 PC로 이어받기'/.test(src) && /원본 받는 중/.test(src) && /MINE_ROUTES = \{ stage_plan: \['here', 'pc'\], stage_design: \['app', 'pc'\], stage_dev: \['pc'\] \}/.test(src) && /route === 'app' \? appStartPrompt\(p\.name, kit\)/.test(src)
-      && !/#[0-9a-fA-F]{3,6}\b/.test(ui + blk) && !/판/.test((ui + blk).replace(/앱판/g, '')) && /합니다|습니다/.test(ui) && /\.wk-appprompt \{[^}]*\}/.test(src) && !/\.wk-appprompt \{[^}]*#[0-9a-f]/i.test(src);
+      && !/#[0-9a-fA-F]{3,6}\b/.test(ui + blk) && !/판/.test((ui + blk).replace(/앱 스킬/g, '')) && /합니다|습니다/.test(ui) && /\.wk-appprompt \{[^}]*\}/.test(src) && !/\.wk-appprompt \{[^}]*#[0-9a-f]/i.test(src);
     const kitDesk = (SYE().proj?.work?.start_kit) || null;
-    okT('시험259 팀데스크 앱 통로: 원본 manifest 지문(브라우저 crypto.subtle)이 도구 appOrigHash·시험 계산과 같음 · 제출 번호 SUB-…-app-…(내 PC 번호와 겹치지 않음) · prompt.yaml 최소 검사(필수 칸 = 도구 promptYamlCheck 통과 예시는 둘 다 통과, keep 없음·기획 지문 다름·대화 원문 칸 → 이유) · 파일 검사(종류·이름·assets.yaml) · HTML·SVG는 text/plain으로 올림 · 시작 프롬프트(앱판 paxis-app·확정 기획 버전·지문·화면·먼저 정할 것·국내·해외 참고·제출 방법·대화 원문 안 올림) · 화면(버튼·확인 팝업 둘·legend·label·상태 알림·「올리는 중 k/n」·「제출됨 · 나」·channel app·통로 표시·「내 PC로 이어받기」·「원본 받는 중」, 새 색 값·「판」 없음) · 현황 start_kit(확정 기획 버전·지문·요약, 8KB 안)',
+    okT('시험259 팀데스크 앱 통로: 원본 manifest 지문(브라우저 crypto.subtle)이 도구 appOrigHash·시험 계산과 같음 · 제출 번호 SUB-…-app-…(내 PC 번호와 겹치지 않음) · prompt.yaml 최소 검사(필수 칸 = 도구 promptYamlCheck 통과 예시는 둘 다 통과, keep 없음·기획 지문 다름·대화 원문 칸 → 이유) · 파일 검사(종류·이름·assets.yaml) · HTML·SVG는 text/plain으로 올림 · 시작 프롬프트(앱 스킬 paxis-app·확정 기획 버전·지문·화면·먼저 정할 것·국내·해외 참고·제출 방법·대화 원문 안 올림) · 화면(버튼·확인 팝업 둘·legend·label·상태 알림·「올리는 중 k/n」·「제출됨 · 나」·channel app·통로 표시·「내 PC로 이어받기」·「원본 받는 중」, 새 색 값·「판」 없음) · 현황 start_kit(확정 기획 버전·지문·요약, 8KB 안)',
       k && !(k instanceof Error) && calc === true && uiOk && kitDesk?.plan?.version === 'stage_plan-v1' && kitDesk.plan.sha256 === PV1.sha256 && JSON.stringify(kitDesk).length < 9000 && (kitDesk.summary?.screens || []).some((x) => x.id === 'SCR-01'),
       String(k instanceof Error ? k.message : '') + String(calc) + ` uiOk=${uiOk} kit=${JSON.stringify(kitDesk).slice(0, 300)}`); }
 
@@ -1207,7 +1207,7 @@ if (SEQ_LAST <= 3) break seq; // 고른 시험이 3장까지면 여기서 멈춤
     okT('시험260 넘김: 글 없는 손상 묶음 → 동기화 경고 「손상된 제출 묶음(글 없음)」 한 줄 · 수정 프롬프트 입력(지킬 것·합본 갈래)을 이 브라우저에 초안 저장(새로고침 뒤 복원·보내면 지움·14일) · 현황 제출 목록마다 channel',
       /손상된 제출 묶음\(글 없음\)/.test(o(s.r)) && new RegExp(bid).test(o(s.r)) && rvOk && subs.every((x) => ['pc', 'app'].includes(x.channel)), o(s.r).slice(-1500) + ` rvOk=${rvOk}`); }
 
-  // 시험265(F3) 앱 통로 prompt.yaml 예시: 앱판 입구(app-skill/entry.md 3절)·원본 submit.md 6절의 예시에 시작 프롬프트의 기획 버전·지문을 넣으면 화면 검사(appPromptCheck)·도구 promptYamlCheck 모두 통과 · 「비워 두면 채움」은 내 PC 통로에만
+  // 시험265(F3) 앱 통로 prompt.yaml 예시: 앱 스킬 입구(app-skill/entry.md 3절)·원본 submit.md 6절의 예시에 시작 프롬프트의 기획 버전·지문을 넣으면 화면 검사(appPromptCheck)·도구 promptYamlCheck 모두 통과 · 「비워 두면 채움」은 내 PC 통로에만
   { const src = fs.readFileSync(path.join(LIB, 'templates', 'teamdesk', 'teamdesk.html'), 'utf8'); const blk = src.slice(src.indexOf('// ---- 앱 통로(make-together 4b) 시작'), src.indexOf('// ---- 앱 통로 끝'));
     let k = null; try { k = new Function(`${blk}; return { appPromptCheck, appStartPrompt };`)(); } catch (e) { k = null; }
     const plan = { version: 'stage_plan-v1', sha256: PV1.sha256 };
@@ -1220,7 +1220,7 @@ if (SEQ_LAST <= 3) break seq; // 고른 시험이 3장까지면 여기서 멈춤
     const ex = [['entry', fill(yblock(entry, '## 3. 제작 프롬프트'))], ['submit', fill(yblock(sub, '## 6. Claude 앱 통로'))]];
     const res = ex.map(([n, y]) => { let py = null; try { py = YAML.parse(y); } catch { py = null; } return { n, has: !!y, scr: k ? k.appPromptCheck(y, plan) : ['(함수 없음)'], tool: SH.promptYamlCheck(A, py, { atSync: true }).errors }; });
     const sec2 = sub.slice(sub.indexOf('## 2.'), sub.indexOf('## 3.'));
-    okT('시험265(F3) 앱 통로 prompt.yaml 예시: 앱판 입구·submit.md 6절 예시에 시작 프롬프트의 plan(버전·지문)을 넣으면 화면 검사·도구 promptYamlCheck 모두 오류 없음 · 입구에 「비워 두면 작업 PC가 채움」 없음 · submit.md 2절의 「비워 두면 채움」은 내 PC 통로에만(앱 통로엔 해당 없음)',
+    okT('시험265(F3) 앱 통로 prompt.yaml 예시: 앱 스킬 입구·submit.md 6절 예시에 시작 프롬프트의 plan(버전·지문)을 넣으면 화면 검사·도구 promptYamlCheck 모두 오류 없음 · 입구에 「비워 두면 작업 PC가 채움」 없음 · submit.md 2절의 「비워 두면 채움」은 내 PC 통로에만(앱 통로엔 해당 없음)',
       !!pl[2] && res.every((x) => x.has && !x.scr.length && !x.tool.length) && !/비워 두면 작업 PC가/.test(entry) && /시작 프롬프트/.test(yblock(entry, '## 3. 제작 프롬프트'))
       && /내 PC 통로/.test(sec2) && /앱 통로/.test(sec2), JSON.stringify([pl, res])); }
   // 시험266(F6) 수정 프롬프트 초안 키: 팀데스크·계정·프로젝트·버전 조합 — 두 프로젝트의 같은 버전 번호가 섞이지 않음(새로고침 뒤에도) · 다른 계정·다른 팀데스크도 따로 · 지우기도 같은 키 · 옛 형식(버전만) 초안은 버림
@@ -1248,12 +1248,12 @@ if (SEQ_LAST <= 3) break seq; // 고른 시험이 3장까지면 여기서 멈춤
     okT('시험261 절차 연결: teamdesk 스킬(앱 통로 제출 처리·app_fetch·격리 캡처·보류 이유) · design submit.md(Claude 앱 통로 절) · 예약 지시문 5-3(app_fetch를 Artifact read로 받아 save_to, 파일은 데이터) · teamdesk 0.18.0(6단계)',
       /app_fetch/.test(tsk) && /Claude 앱 통로/.test(tsk) && /격리/.test(tsk) && /Claude 앱 통로/.test(sm) && /assets\.yaml/.test(sm) && /5-3/.test(sch) && /app_fetch/.test(sch) && /save_to/.test(sch) && /version: 0\.(2\d|[3-9]\d)\.\d+/.test(tsk) /* 0.20.0 이상 — 버전을 올려도 깨지지 않게 */, ''); }
 
-  // ---------- 시험268~274 구축 5단계(설계 5절·12절 5): /design 「내 작업」 모드·시작 키트·넘어온 것(앱 본인 수정·앱판 상태·③ prompt.yaml·제출 링크·플러그인 버전) ----------
+  // ---------- 시험268~274 구축 5단계(설계 5절·12절 5): /design 「내 작업」 모드·시작 키트·넘어온 것(앱 본인 수정·앱 스킬 상태·③ prompt.yaml·제출 링크·플러그인 버전) ----------
   const rd5 = (...p) => { try { return fs.readFileSync(path.join(LIB, ...p), 'utf8'); } catch { return ''; } };
   const tdSrc = rd5('templates', 'teamdesk', 'teamdesk.html');
   const tdBlk = tdSrc.slice(tdSrc.indexOf('// ---- 앱 통로(make-together 4b) 시작'), tdSrc.indexOf('// ---- 앱 통로 끝'));
   let K5 = null; try { K5 = new Function(`${tdBlk}; return { appStartPrompt, appPromptCheck, pcStartPrompt: typeof pcStartPrompt === 'function' ? pcStartPrompt : null, appRevisePrompt: typeof appRevisePrompt === 'function' ? appRevisePrompt : null };`)(); } catch (e) { K5 = null; }
-  const noPan = (t) => !/판/.test(String(t).replace(/앱판/g, ''));
+  const noPan = (t) => !/판/.test(String(t).replace(/앱 스킬/g, ''));
   // REV-build-5 F4: 앱 수정 프롬프트의 「바꿀 칸」을 원래 prompt.yaml(py0)에 그대로 적용 — based_on 통째로 바꿈 · keep은 없는 줄만 끝에 보탬 · text 끝에 이번 수정 덧붙임(나머지 칸은 손대지 않음)
   const revApply = (py0, txt) => { const blk = (h) => { const i = String(txt).indexOf(`${h}\n`); if (i < 0) return null; const rest = String(txt).slice(i + h.length + 1); const j = rest.indexOf('\n\n'); return j < 0 ? rest : rest.slice(0, j); };
     let bo = null; let add = null; try { bo = (YAML.parse(blk('based_on 바꿀 값(그대로 붙여 넣기):') || '') || {}).based_on || null; } catch { bo = null; } try { add = YAML.parse(blk('keep에 보탤 것(원래 keep에 없는 줄만 끝에):') || ''); } catch { add = null; }
@@ -1327,7 +1327,7 @@ if (SEQ_LAST <= 3) break seq; // 고른 시험이 3장까지면 여기서 멈춤
       && /makePair\(p, kind, /.test(tdSrc) && /uploadLine\(p, kind\)/.test(tdSrc) && !/selfMakeCard\(/.test(tdSrc) && !/wk-self" data-wkself=/.test(tdSrc) && /btn\('시작 안내 받기', `data-wkpcstart=/.test(tdSrc) && gateSrc.includes("['[data-wkpcstart]'") && /t\.closest\('\[data-wkpcstart\]'\)/.test(tdSrc),
       sp.slice(0, 1500)); }
 
-  // 시험272 앱판 상태 연결(4a 넘김): 현황 start_kit에 앱판 상태(최신·손댐·없음)와 담당자 PC 버전 · 시작 프롬프트에 앱판 버전 확인 줄·「다시 뽑기」 경고 · paxis doctor에 한 줄
+  // 시험272 앱 스킬 상태 연결(4a 넘김): 현황 start_kit에 앱 스킬 상태(최신·손댐·없음)와 담당자 PC 버전 · 시작 프롬프트에 앱 스킬 버전 확인 줄·「다시 뽑기」 경고 · paxis doctor에 한 줄
   { const asOut = path.join(R, 'appskill'); const b = spawnSync(process.execPath, [path.join(TOOLS, 'paxis.mjs'), 'app-skill', 'build', '--out', asOut], { encoding: 'utf8' });
     const pv = JSON.parse(rd5('.claude-plugin', 'plugin.json') || '{}').version;
     const k1 = SYE('pcA', { PAXIS_APP_SKILL_DIR: asOut }).proj?.work?.start_kit || {};
@@ -1335,9 +1335,9 @@ if (SEQ_LAST <= 3) break seq; // 고른 시험이 3장까지면 여기서 멈춤
     const k3 = SYE('pcA', { PAXIS_APP_SKILL_DIR: path.join(R, 'appskill-none') }).proj?.work?.start_kit || {};
     let p1 = ''; let p2 = ''; try { p1 = K5.appStartPrompt('제출 시험', k1); p2 = K5.appStartPrompt('제출 시험', { ...k1, app_skill: { state: 'stale', plugin_version: '0.38.0', current_version: pv, source_sha12: 'abcdef123456' } }); } catch (e) { p1 = `ERR ${e && e.message}`; }
     const dr = spawnSync(process.execPath, [path.join(TOOLS, 'doctor.mjs')], { encoding: 'utf8', env: { ...process.env, PAXIS_APP_SKILL_DIR: asOut }, timeout: 180000 });
-    okT('시험272 앱판 상태: 현황 start_kit.app_skill — 뽑은 앱판이면 fresh(플러그인 버전·원본 지문 12자) · 앱판 파일을 손대면 broken · 없으면 missing · start_kit.plugin_version(담당자 PC) · 시작 프롬프트에 「앱판 버전 확인」(버전·지문)과 stale이면 「다시 뽑기」 경고 · doctor 출력에 「P.AXIS 앱판」 한 줄',
+    okT('시험272 앱 스킬 상태: 현황 start_kit.app_skill — 뽑은 앱 스킬이면 fresh(플러그인 버전·원본 지문 12자) · 앱 스킬 파일을 손대면 broken · 없으면 missing · start_kit.plugin_version(담당자 PC) · 시작 프롬프트에 「앱 스킬 버전 확인」(버전·지문)과 stale이면 「다시 뽑기」 경고 · doctor 출력에 「P.AXIS 앱」 한 줄',
       b.status === 0 && k1.app_skill?.state === 'fresh' && k1.app_skill.plugin_version === pv && /^[0-9a-f]{12}$/.test(k1.app_skill.source_sha12 || '') && k1.plugin_version === pv && k2.app_skill?.state === 'broken' && k3.app_skill?.state === 'missing'
-      && /앱판 버전 확인/.test(p1) && p1.includes(k1.app_skill.source_sha12) && /다시 뽑기/.test(p2) && !/다시 뽑기/.test(p1) && /P\.AXIS 앱판/.test(o(dr)),
+      && /앱 스킬 버전 확인/.test(p1) && p1.includes(k1.app_skill.source_sha12) && /다시 뽑기/.test(p2) && !/다시 뽑기/.test(p1) && /P\.AXIS 앱/.test(o(dr)),
       o(b).slice(-600) + JSON.stringify([k1.app_skill, k2.app_skill, k3.app_skill]) + p2.slice(0, 600) + o(dr).slice(-800)); }
 
   // 시험273 제출 링크·플러그인 버전(1A 4번·설계 6-1·13절): 팀 설정 teamdesk_url이 있으면 paxis submit이 팀데스크 제출 화면 링크(제출 코드 담음)를 찍음 · 팀 기준 플러그인 버전보다 낮으면 경고(제출은 됨) · 링크 주소 규칙(claude.ai https만) · 동기화 결과 문구의 버전 차이 · 팀데스크가 링크의 제출 코드로 「내 작업 제출」을 엶
@@ -1350,11 +1350,11 @@ if (SEQ_LAST <= 3) break seq; // 고른 시험이 3장까지면 여기서 멈춤
       r.status === 0 && /팀데스크에서 열기: https:\/\/claude\.ai\/artifact\/desk-test#\/w\/p1\/design\?submit=PAXIS-SUBMIT%3Ap1%3ASUB-/.test(o(r)) && /△[^\n]*P\.AXIS[^\n]*9\.9\.9/.test(o(r)) && unit === true && /submit=/.test(sb),
       o(r).slice(-1500) + String(unit)); }
 
-  // 시험274 절차 연결(5단계): design 스킬 입구 표에 「내 작업」 모드(mine.md)·references/mine.md(기존 참고 문서 연결·대기열 단계 대체·다음에 할 것·사람에게 묻고 멈춤·prompt draft·제출·관문) · 앱판 포함 목록에 빼는 이유 · basic-production(③ prompt draft --queue) · submit.md(5단계에서 엶 문구 정리) · teamdesk 스킬 디자인 진행(내 PC 「내 작업」·Claude 앱·대기열은 맡기기) · 스킬 0.17.0
+  // 시험274 절차 연결(5단계): design 스킬 입구 표에 「내 작업」 모드(mine.md)·references/mine.md(기존 참고 문서 연결·대기열 단계 대체·다음에 할 것·사람에게 묻고 멈춤·prompt draft·제출·관문) · 앱 스킬 포함 목록에 빼는 이유 · basic-production(③ prompt draft --queue) · submit.md(5단계에서 엶 문구 정리) · teamdesk 스킬 디자인 진행(내 PC 「내 작업」·Claude 앱·대기열은 맡기기) · 스킬 0.17.0
   { const ent = rd5('skills', 'design', 'SKILL.md'); const mine = rd5('skills', 'design', 'references', 'mine.md'); const mf = rd5('app-skill', 'manifest.yaml'); const bp = rd5('skills', 'design', 'references', 'basic-production.md'); const sm = rd5('skills', 'design', 'references', 'submit.md'); const tsk = rd5('skills', 'teamdesk', 'SKILL.md');
     const dl = (tsk.split('\n').find((l) => /\*\*디자인 진행/.test(l)) || '');
     const ver = (t) => (/^version:\s*(\S+)/m.exec(t) || [])[1];
-    okT('시험274 절차 연결: 입구 표에 내 작업 모드(mine.md) · mine.md — 시작 명령·기존 참고 문서(basic-common·basic-new-design S1·research·basic-production S3-4·critique·submit)를 「따른다」로 연결·대기열 단계(queue take·queue wait·queue cand·queue done) 대체·「다음에 할 것」·사람에게 묻고 멈춤·prompt draft·paxis submit·관문(기준 시안이 되려면 남은 것)·파일이 없으면 멈춤 · 앱판 목록 exclude(이유) · basic-production에 prompt draft --queue · submit.md는 「5단계에서 연다」 대신 mine.md 안내 · teamdesk 디자인 진행 줄(내 작업·Claude 앱·맡기기) · design·teamdesk 0.17.0',
+    okT('시험274 절차 연결: 입구 표에 내 작업 모드(mine.md) · mine.md — 시작 명령·기존 참고 문서(basic-common·basic-new-design S1·research·basic-production S3-4·critique·submit)를 「따른다」로 연결·대기열 단계(queue take·queue wait·queue cand·queue done) 대체·「다음에 할 것」·사람에게 묻고 멈춤·prompt draft·paxis submit·관문(기준 시안이 되려면 남은 것)·파일이 없으면 멈춤 · 앱 스킬 목록 exclude(이유) · basic-production에 prompt draft --queue · submit.md는 「5단계에서 연다」 대신 mine.md 안내 · teamdesk 디자인 진행 줄(내 작업·Claude 앱·맡기기) · design·teamdesk 0.17.0',
       /references\/mine\.md/.test(ent) && /내 작업/.test(ent) && /\/design 내 작업/.test(mine) && ['basic-common.md', 'basic-new-design.md', 'research.md', 'basic-production.md', 'critique.md', 'submit.md'].every((f) => mine.includes(f)) && /S1/.test(mine) && /S3-4/.test(mine)
       && ['queue take', 'queue wait', 'queue cand', 'queue done'].every((x) => mine.includes(x)) && (mine.match(/다음에 할 것/g) || []).length >= 4 && /멈춘다/.test(mine) && /prompt draft/.test(mine) && /paxis submit|node PAXIS submit/.test(mine) && /기준 시안이 되려면 남은 것/.test(mine) && /없으면 멈/.test(mine) && /region/.test(mine) && /design-lead/.test(mine) && /design lint/.test(mine)
       && /src: skills\/design\/references\/mine\.md, why:/.test(mf) && /prompt draft[^\n]*--queue/.test(bp) && !/구축 5단계에서 연다/.test(sm) && /mine\.md/.test(sm)
@@ -1428,12 +1428,12 @@ if (SEQ_LAST <= 3) break seq; // 고른 시험이 3장까지면 여기서 멈춤
       && py.keep.includes('강조색은 한 화면 한 곳') && py.keep.includes('제목 48px/700') && py.based_on?.from?.sha256 === mv.sha256 && py.based_on?.plan?.sha256 === PV1.sha256 && !err.length && noPan(txt),
       txt.slice(0, 2500) + JSON.stringify({ originals, err })); }
 
-  // 시험279 절차 연결(REV-build-5): mine.md — 시안 3종·비교 자료(design/A·B·C·compare.html)는 화면·lint 대상이 아니고 화면은 작업 폴더 뿌리 · submit.md 6절 7번·basic-revise S4-2 app 대체 안내·앱판 입구 — 앱 수정은 원래 prompt.yaml을 그대로 두고 based_on만 바꿈·keep 보탬 · 앱판 뽑기에 그 문구 · design 스킬 0.17.2
+  // 시험279 절차 연결(REV-build-5): mine.md — 시안 3종·비교 자료(design/A·B·C·compare.html)는 화면·lint 대상이 아니고 화면은 작업 폴더 뿌리 · submit.md 6절 7번·basic-revise S4-2 app 대체 안내·앱 스킬 입구 — 앱 수정은 원래 prompt.yaml을 그대로 두고 based_on만 바꿈·keep 보탬 · 앱 스킬 뽑기에 그 문구 · design 스킬 0.17.2
   { const mine = rd5('skills', 'design', 'references', 'mine.md'); const sm = rd5('skills', 'design', 'references', 'submit.md'); const br = rd5('skills', 'design', 'references', 'basic-revise.md'); const ent = rd5('app-skill', 'entry.md');
     const asOut = path.join(R, 'appskill5'); const b = spawnSync(process.execPath, [path.join(TOOLS, 'paxis.mjs'), 'app-skill', 'build', '--out', asOut], { encoding: 'utf8' });
     const abr = (() => { try { return fs.readFileSync(path.join(asOut, 'references', 'design', 'basic-revise.md'), 'utf8'); } catch { return ''; } })(); const aent = (() => { try { return fs.readFileSync(path.join(asOut, 'SKILL.md'), 'utf8'); } catch { return ''; } })();
     const RULE = /원래 `?prompt\.yaml`?[^\n]*그대로[^\n]*based_on/;
-    okT('시험279 절차 연결(REV-build-5): mine.md 시안 3종·compare.html은 화면·lint 대상 아님(화면은 뿌리) · submit.md 7번·basic-revise S4-2 app 안내·앱판 입구에 「원래 prompt.yaml 그대로 두고 based_on만」 · 뽑은 앱판(SKILL.md·basic-revise)에도 · design 0.17.2',
+    okT('시험279 절차 연결(REV-build-5): mine.md 시안 3종·compare.html은 화면·lint 대상 아님(화면은 뿌리) · submit.md 7번·basic-revise S4-2 app 안내·앱 스킬 입구에 「원래 prompt.yaml 그대로 두고 based_on만」 · 뽑은 앱 스킬(SKILL.md·basic-revise)에도 · design 0.17.2',
       /compare\.html[^\n]*화면[^\n]*lint|compare\.html[^\n]*lint[^\n]*화면/.test(mine) && /design\/A/.test(mine) && RULE.test(sm) && br.split('\n').some((l) => /<!-- pc-only:/.test(l) && /\| app:/.test(l) && RULE.test(l)) && RULE.test(ent)
       && b.status === 0 && RULE.test(abr) && RULE.test(aent) && /^version:\s*0\.(19|[2-9]\d)\.\d+$/m.test(rd5('skills', 'design', 'SKILL.md')) /* 0.19.0 이상 — 버전을 올려도 깨지지 않게 */,
       o(b).slice(-800)); }
@@ -1626,11 +1626,11 @@ if (a.op === 'trail') console.log('@@' + JSON.stringify(S.makeTrail ? S.makeTrai
     && dd.status !== 0 && !ddy && (o(dd).match(/✖ 계약 C9 검사:/g) || []).length === 1 && /인계 H-00\d의 디자인 버전 stage_design-v\d+이\(가\) 확정되지 않았습니다/.test(o(dd)) && /계약 C9 검사 1건/.test(o(dd)),
     o(dd).split('\n').filter((l) => /✖|△/.test(l)).join('\n').slice(0, 1200) + '\n' + o(dp).slice(-800) + o(dd).slice(-800) + dpy.slice(0, 400) + ddy.slice(0, 400));
 
-  // 시험290 절차 연결(6단계): plan 스킬 「내 PC에서 만든 기획 제출」(plan.json·prompt.yaml stage: plan·paxis submit·「내 작업 제출」)·dev 스킬(D3 뒤 제출 — stage: dev·based_on.handoff)·앱판 안내(「뒤 단계에서 엶」 없앰)·teamdesk 스킬·계약 C9 stage · 앱판 다시 뽑기 성공 · 스킬 판
+  // 시험290 절차 연결(6단계): plan 스킬 「내 PC에서 만든 기획 제출」(plan.json·prompt.yaml stage: plan·paxis submit·「내 작업 제출」)·dev 스킬(D3 뒤 제출 — stage: dev·based_on.handoff)·앱 스킬 안내(「뒤 단계에서 엶」 없앰)·teamdesk 스킬·계약 C9 stage · 앱 스킬 다시 뽑기 성공 · 스킬 판
   const pS = lib6('skills', 'plan', 'SKILL.md'); const dS = lib6('skills', 'dev', 'SKILL.md'); const ent6 = lib6('app-skill', 'entry.md'); const tS = lib6('skills', 'teamdesk', 'SKILL.md'); const ptS = lib6('skills', 'pt', 'SKILL.md'); const rpS = lib6('skills', 'report', 'SKILL.md');
   const ver6 = (t) => (/^version:\s*(\S+)/m.exec(t) || [])[1];
   const appOut = path.join(R, 'app-skill-6'); const ab = X(null, LIB, 'app-skill', 'build', '--out', appOut); const appTxt = (() => { try { return fs.readdirSync(appOut, { recursive: true }).filter((f) => /\.md$/.test(String(f))).map((f) => rT6(path.join(appOut, String(f)))).join('\n'); } catch { return ''; } })();
-  okT('시험290 절차 연결: plan 스킬(plan.json·stage: plan·paxis submit·내 작업 제출·prompt draft --stage plan) · dev 스킬(stage: dev·based_on.handoff·paxis submit·확정 관문 그대로) · 앱판 입구·plan 표식에 「뒤 단계에서 엽니다」 없음 · teamdesk 스킬 기획·개발 제출 · pt·report 스킬 제작 프롬프트 연결 · 앱판 다시 뽑기 성공 · 판 plan 0.2.0·dev 0.4.0·teamdesk 0.18.0',
+  okT('시험290 절차 연결: plan 스킬(plan.json·stage: plan·paxis submit·내 작업 제출·prompt draft --stage plan) · dev 스킬(stage: dev·based_on.handoff·paxis submit·확정 관문 그대로) · 앱 스킬 입구·plan 표식에 「뒤 단계에서 엽니다」 없음 · teamdesk 스킬 기획·개발 제출 · pt·report 스킬 제작 프롬프트 연결 · 앱 스킬 다시 뽑기 성공 · 판 plan 0.2.0·dev 0.4.0·teamdesk 0.18.0',
     /plan\.json/.test(pS) && /stage: plan/.test(pS) && /paxis submit|PAXIS submit/.test(pS) && /내 작업 제출/.test(pS) && /--stage plan/.test(pS) && /stage: dev/.test(dS) && /based_on\.handoff/.test(dS) && /PAXIS submit|paxis submit/.test(dS)
     && !/뒤 단계/.test(ent6) && !/뒤 단계에서 엽니다/.test(pS) && /stage_plan|기획/.test(tS) && /제작 프롬프트/.test(ptS) && /제작 프롬프트/.test(rpS)
     && ab.status === 0 && appTxt.length > 0 && !/뒤 단계에서 엽니다/.test(appTxt) && vgeAll(ver6(pS), '0.2.0') && vgeAll(ver6(dS), '0.4.0') && vgeAll(ver6(tS), '0.21.0'),
@@ -1749,7 +1749,7 @@ if (RUN7) {
   const rJ7 = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
   const rT7 = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
   const put7 = (root, rel, body) => { const f = path.join(root, ...rel.split('/')); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, body); return f; };
-  const noPan7 = (t) => !/판/.test(String(t).replace(/앱판/g, ''));
+  const noPan7 = (t) => !/판/.test(String(t).replace(/앱 스킬/g, ''));
   const bare7 = path.join(R, 'p7.git'); fs.mkdirSync(bare7, { recursive: true }); G(bare7, 'init', '-q', '--bare', '-b', 'main');
   const A7 = path.join(R, 'pcA', 'p7');
   X(null, R, 'new', A7, '--id', 'p7', '--name', '리허설 수정 시험', '--client', '가상'); X('kim', A7, 'repo', 'create', '--remote-url', bare7); G(A7, 'config', 'user.name', '김운영'); G(A7, 'config', 'user.email', 'kim@example.com');
@@ -2128,7 +2128,7 @@ if (a.op === 'trail') console.log('@@' + JSON.stringify(S.makeTrail(a.dir, { cli
   let srl = null; try { srl = new Function(`${blkR}; return { sourceRuleLines };`)().sourceRuleLines({ source_rule: SR }); } catch (e) { srl = String(e); }
   const fnBody = (name) => { const i = td7.indexOf(`function ${name}(`); return i < 0 ? '' : td7.slice(i, td7.indexOf('\n  }\n', i)); };
   const appOut7 = path.join(R, 'app-skill-7'); const ab7 = X(null, LIB, 'app-skill', 'build', '--out', appOut7); const appTxt7 = (() => { try { return fs.readdirSync(appOut7, { recursive: true }).filter((f) => /\.md$/.test(String(f))).map((f) => rT7(path.join(appOut7, String(f)))).join('\n'); } catch { return ''; } })();
-  okT('시험324 나.2 고객 원문 안내문: 한 곳(SOURCE_RULE)의 문구 — 허용(정제본)·금지(원문)·40자 판정은 보조 기준 · 시작 키트(start_kit.source_rule)·팀데스크 시작 프롬프트 둘(앱·내 PC)이 같은 문구를 씀 · 「내 작업」 모드(mine.md)·앱판 입구(entry.md)·뽑은 앱판에 같은 문구',
+  okT('시험324 나.2 고객 원문 안내문: 한 곳(SOURCE_RULE)의 문구 — 허용(정제본)·금지(원문)·40자 판정은 보조 기준 · 시작 키트(start_kit.source_rule)·팀데스크 시작 프롬프트 둘(앱·내 PC)이 같은 문구를 씀 · 「내 작업」 모드(mine.md)·앱 스킬 입구(entry.md)·뽑은 앱 스킬에 같은 문구',
     Array.isArray(SR) && SR.length >= 3 && SR.some((l) => /허용/.test(l) && /정제/.test(l)) && SR.some((l) => /금지/.test(l) && /원문/.test(l)) && SR.some((l) => /40자/.test(l) && /보조/.test(l))
     && JSON.stringify(kit72.source_rule) === JSON.stringify(SR) && Array.isArray(srl) && JSON.stringify(srl) === JSON.stringify(SR) && /sourceRuleLines\(k\)/.test(fnBody('appStartPrompt')) && /sourceRuleLines\(k\)/.test(fnBody('pcStartPrompt'))
     && mineMd.includes(SR.join('\n')) && entMd.includes(SR.join('\n')) && ab7.status === 0 && appTxt7.includes(SR.join('\n')),
@@ -2178,7 +2178,7 @@ if (a.op === 'trail') console.log('@@' + JSON.stringify(S.makeTrail(a.dir, { cli
   const sb1 = X('lee', L7, 'submit', WN, '--dry-run');
   const t76 = SY(); feed(t76); const w76 = proj7(t76).work || {};
   const dk = lib7('tools', 'cmd', 'desk.mjs');
-  okT('시험327 나.20 ① 내 작업 모드 「셋 다 아니에요」 한도 없음(2026-12-01 담당자 변경): paxis design none이 기록(design/redo.yaml)만 함 — 1번째 ✔ 다시 · 2번째(--change 없이)는 실패·보류 없이 「입력 보강·출발점 다시·만드는 방식 바꾸기」 중 무엇을 바꿀지 물으라는 안내(ask_change, 기록 안 늘어남) → --change start·method로 2·3번째 기록 · 멈춤·담당자에게 넘김(escalations/) 없음 · 제출 막히지 않음 · 현황 work.escalations 없음 · 팀데스크 「담당자에게 넘김」 상자 없음 · ③ 대기열 한도 그대로(같은 상수) · mine.md·앱판 입구 「한도 없음」',
+  okT('시험327 나.20 ① 내 작업 모드 「셋 다 아니에요」 한도 없음(2026-12-01 담당자 변경): paxis design none이 기록(design/redo.yaml)만 함 — 1번째 ✔ 다시 · 2번째(--change 없이)는 실패·보류 없이 「입력 보강·출발점 다시·만드는 방식 바꾸기」 중 무엇을 바꿀지 물으라는 안내(ask_change, 기록 안 늘어남) → --change start·method로 2·3번째 기록 · 멈춤·담당자에게 넘김(escalations/) 없음 · 제출 막히지 않음 · 현황 work.escalations 없음 · 팀데스크 「담당자에게 넘김」 상자 없음 · ③ 대기열 한도 그대로(같은 상수) · mine.md·앱 스킬 입구 「한도 없음」',
     n1.status === 0 && rd1.distinct_none === 1 && n2.status === 0 && j2.ask_change === true && /입력 보강/.test(o(n2)) && /출발점 다시/.test(o(n2)) && /만드는 방식 바꾸기/.test(o(n2)) && !/담당자에게 넘김|넘겼|✖/.test(o(n2)) && /넘기지 않습니다/.test(o(n2)) && rd2.distinct_none === 1
     && n2c.status === 0 && rd2c.distinct_none === 2 && (rd2c.log || []).some((x) => x.n === 2 && x.change === 'start' && /갈래/.test(x.note || '')) && n3.status === 0 && rd3.distinct_none === 3 && (rd3.log || []).some((x) => x.n === 3 && x.change === 'method') && !rd3.held
     && n4.status === 0 && nBad.status !== 0 && escs.length === 0 && sb1.status === 0 && !('escalations' in w76)
@@ -2223,7 +2223,7 @@ if (a.op === 'trail') console.log('@@' + JSON.stringify(S.makeTrail(a.dir, { cli
     && (trC.stages || []).length > 0 && noKeepC && keepIn(trC).length === 0 && keepIn(trI).length > 0,
     JSON.stringify({ noKeepC, kc: keepIn(trC), ki: keepIn(trI).length, ptCkeep: (ptC7.match(/카드 모서리 8px|강조색은 한 화면 한 곳/) || [])[0] || null, ptCconcept: /숫자를 믿게 하는 차분한 메인/.test(ptC7), ptIkeep: /카드 모서리 8px/.test(ptI7), rpCkeep: (rpC7.match(/카드 모서리 8px|강조색은 한 화면 한 곳/) || [])[0] || null, rpIkeep: /강조색은 한 화면 한 곳/.test(rpI7), st: [pt7c.status, pt7i.status, rp7c.status, rp7i.status], mp: /"make_prompts"/.test(rpC7) }) + [pt7c, rp7c].map(o).join('\n---\n').slice(-1500));
 
-  // ---- 절차 연결: 스킬·앱판·teamdesk 스킬·판 ----
+  // ---- 절차 연결: 스킬·앱 스킬·teamdesk 스킬·판 ----
   const dS7 = lib7('skills', 'design', 'SKILL.md'); const tS7 = lib7('skills', 'teamdesk', 'SKILL.md'); const ptS7 = lib7('skills', 'pt', 'SKILL.md'); const tmS7 = lib7('skills', 'team', 'SKILL.md');
   const ver7 = (t) => (/^version:\s*(\S+)/m.exec(t) || [])[1];
   okT('시험330 절차 연결(7): design 스킬 0.19.0(mine.md design none·한도 없음·원문 안내) · teamdesk 스킬 0.20.0(받아들이기 gate-accept·내 작업 한도 없음·자산 복구 안내) · team 스킬(서명 키·repo protect) · pt 스킬(고객용은 의도만)',
@@ -2321,7 +2321,7 @@ if (RUN9) {
   let cj9 = null; try { cj9 = JSON.parse(cli9.stdout); } catch { cj9 = null; }
   const nd9 = fs.readFileSync(path.join(LIB, 'skills', 'design', 'references', 'basic-new-design.md'), 'utf8'); const mn9 = fs.readFileSync(path.join(LIB, 'skills', 'design', 'references', 'mine.md'), 'utf8'); const en9 = fs.readFileSync(path.join(LIB, 'app-skill', 'entry.md'), 'utf8');
   const docs9 = /앞서 받은 답 먼저/.test(nd9) && /design prior/.test(nd9) && /답이 있는 질문은 다시 묻지 않는다/.test(nd9) && /겹치지 않는 새 번호/.test(nd9) && /values: \{ <질문 ID>/.test(nd9) && /design prior/.test(mn9) && /답이 없는 질문만/.test(mn9) && /앞서 받은 답/.test(en9) && /^version: 0\.(2\d|[3-9]\d)\.\d+$/m.test(fs.readFileSync(path.join(LIB, 'skills', 'design', 'SKILL.md'), 'utf8'));
-  okT('시험340 클베 B2 앞서 받은 답: priorAnswers — S1 고정 ID는 가장 최근 답(S1-want 「차분하게」), 앞 기획 답은 older(S1-avoid), 제출 버전의 s1-answers.yaml(S1-check · 제출), 빈 답(S1-brand)·개발 작업 답은 없음, 뜻이 다른 S1-q1 둘은 따로, 카드 답은 선택지 이름(SK ok — 구별됨) · 시작 프롬프트 둘 다 「앞서 받은 답」을 먼저 정할 것·시작 명령보다 앞에(답 없으면 그 줄 없음) · design prior --json · 지침(basic-new-design·mine·앱판 입구)과 design 0.19.1',
+  okT('시험340 클베 B2 앞서 받은 답: priorAnswers — S1 고정 ID는 가장 최근 답(S1-want 「차분하게」), 앞 기획 답은 older(S1-avoid), 제출 버전의 s1-answers.yaml(S1-check · 제출), 빈 답(S1-brand)·개발 작업 답은 없음, 뜻이 다른 S1-q1 둘은 따로, 카드 답은 선택지 이름(SK ok — 구별됨) · 시작 프롬프트 둘 다 「앞서 받은 답」을 먼저 정할 것·시작 명령보다 앞에(답 없으면 그 줄 없음) · design prior --json · 지침(basic-new-design·mine·앱 스킬 입구)과 design 0.19.1',
     want9.a === '차분하게' && !want9.older && avoid9.older === true && avoid9.plan === 'stage_plan-v1' && chk9.from === '제출' && chk9.by === '박디자' && !by9('S1-brand').length && !pa9.some((x) => /개발 작업/.test(x.a)) && q1s.length === 2 && /구별됨/.test(sk9.a || '')
     && ord9 && /S1-ref/.test(ap9) && /앞 기획\(stage_plan-v1\)/.test(ap9) && /다시 묻지 않/.test(ap9) && !/앞서 받은 답/.test(ap0)
     && cli9.status === 0 && cj9 && Array.isArray(cj9.answers) && cj9.answers.length === pa9.length && docs9,

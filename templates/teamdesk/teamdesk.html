@@ -3911,7 +3911,7 @@
   // 시작 프롬프트(설계 4-1절 「시작」) — 현황(start_kit)의 확정 기획 요약만(고객 원문·내부 자료 없음)
   function appStartPrompt(name, kit) {
     const k = kit || {}; const pl = k.plan || {}; const sm = k.summary || null; const L = [];
-    L.push('[P.AXIS — Claude 앱에서 디자인 시작]', 'claude.ai에서 조직 스킬 『P.AXIS 앱판』(name: paxis-app)을 켜고 시작하세요.', '이 대화는 「P.AXIS 앱판」 스킬의 지침(디자인 원칙·톤·자산 규칙·「자리」 금지·참고 찾는 법·시안 3종·자기 비평·prompt.yaml 형식)을 따라 주세요. PC에서만 되는 단계는 「제출하면 작업 PC가 합니다」로 넘깁니다. 사람이 고를 것(시안 중 무엇 등)은 저에게 물어 주세요.');
+    L.push('[P.AXIS — Claude 앱에서 디자인 시작]', 'claude.ai에서 조직 스킬 『P.AXIS 앱』(name: paxis-app)을 켜고 시작하세요.', '이 대화는 「P.AXIS 앱」 스킬의 지침(디자인 원칙·톤·자산 규칙·「자리」 금지·참고 찾는 법·시안 3종·자기 비평·prompt.yaml 형식)을 따라 주세요. PC에서만 되는 단계는 「제출하면 작업 PC가 합니다」로 넘깁니다. 사람이 고를 것(시안 중 무엇 등)은 저에게 물어 주세요.');
     L.push(...appSkillLines(k.app_skill), '');
     L.push(`프로젝트: ${name || ''}`, `확정 기획: ${pl.version || '-'} (지문 ${pl.sha256 || '-'})`);
     if (sm) { if (sm.summary) L.push(`기획 요약: ${sm.summary}`); if ((sm.screens || []).length) { L.push('화면:'); for (const x of sm.screens) L.push(`- ${x.id} ${x.name}${x.purpose ? ` — ${x.purpose}` : ''}`); } if ((sm.scenes || []).length) { L.push('사용자 흐름:'); for (const x of sm.scenes) L.push(`- ${x.no ? `${x.no}. ` : ''}${x.title}${x.goal ? ` — ${x.goal}` : ''}${x.screen ? ` (${x.screen})` : ''}`); } }
@@ -3927,11 +3927,11 @@
     L.push('prompt.yaml 틀(intent·keep·text의 따옴표 안 글은 자리 글 — 실제 내용으로 바꾸지 않으면 제출이 막힙니다):', 'prompt: 1', 'stage: design', 'based_on:', `  plan: { version: ${pl.version || 'stage_plan-v?'}, sha256: ${pl.sha256 || '?'} }`, bd ? `  bundle: { id: ${bd.id}, sha256: ${bd.sha256} }` : '  bundle: null', '  from: null', 'intent:', '  concept: "무엇을 노렸나 — 한 문장"', '  audience: "누가 보나"', 'keep:', '  - "수정할 때 지킬 것"', 'text: |', '  같은 결로 다시 만들 수 있게 정제한 지시문');
     return L.join('\n');
   }
-  // make-together 5(4a 넘김): 앱판 상태 줄 — 현황 start_kit.app_skill(담당자 PC가 뽑아 둔 앱판, 도구 appSkillBrief). 최신이면 버전 확인 줄, 원본보다 옛것이면 「다시 뽑기」 경고
+  // make-together 5(4a 넘김): 앱 스킬 상태 줄 — 현황 start_kit.app_skill(담당자 PC가 뽑아 둔 앱 스킬, 도구 appSkillBrief). 최신이면 버전 확인 줄, 원본보다 옛것이면 「다시 뽑기」 경고
   function appSkillLines(s) {
-    if (!s || !s.state || s.state === 'missing') return ['앱판 상태: 담당자 PC에서 확인하지 못했습니다 — 조직 스킬 『P.AXIS 앱판』이 켜져 있는지만 확인하고 시작하세요.'];
-    if (s.state === 'fresh') return [`앱판 버전 확인: 조직 스킬 『P.AXIS 앱판』 SKILL.md 첫머리가 「원본 P.AXIS 플러그인 ${s.plugin_version || '?'} · 원본 지문 ${s.source_sha12 || '?'}」이어야 합니다 — 다르면 담당자에게 알려 주세요.`];
-    return [`⚠ 앱판 다시 뽑기 필요 — 담당자 PC의 앱판(${s.plugin_version || '?'})이 지금 P.AXIS(${s.current_version || '?'}) 지침보다 옛것${s.state === 'broken' ? '이거나 손댄 상태' : ''}입니다. 담당자에게 알려 주세요(그동안 만든 것도 제출은 됩니다 — 관문은 작업 PC가 지금 지침으로 봅니다).`];
+    if (!s || !s.state || s.state === 'missing') return ['앱 스킬 상태: 담당자 PC에서 확인하지 못했습니다 — 조직 스킬 『P.AXIS 앱』이 켜져 있는지만 확인하고 시작하세요.'];
+    if (s.state === 'fresh') return [`앱 스킬 버전 확인: 조직 스킬 『P.AXIS 앱』 SKILL.md 첫머리가 「원본 P.AXIS 플러그인 ${s.plugin_version || '?'} · 원본 지문 ${s.source_sha12 || '?'}」이어야 합니다 — 다르면 담당자에게 알려 주세요.`];
+    return [`⚠ 앱 스킬 다시 뽑기 필요 — 담당자 PC의 앱 스킬(${s.plugin_version || '?'})이 지금 P.AXIS(${s.current_version || '?'}) 지침보다 옛것${s.state === 'broken' ? '이거나 손댄 상태' : ''}입니다. 담당자에게 알려 주세요(그동안 만든 것도 제출은 됩니다 — 관문은 작업 PC가 지금 지침으로 봅니다).`];
   }
   // 시작 키트 「내 PC에서 만들기」(설계 5절 — 구축 5단계): 내 PC의 Claude Code + P.AXIS(/design 「내 작업」 모드)로 시작할 때 붙여 넣을 안내. 재료는 앱 시작 프롬프트와 같은 start_kit(고객 원문 없음)
   function pcStartPrompt(name, key, kit) {
@@ -3964,7 +3964,7 @@
     const addKeep = [...new Set([].concat(w.keep || []).map((x) => one(x)).filter((x) => x && ![].concat(pr.keep || []).map((y) => one(y)).includes(x)))].slice(0, 20);
     const tail = [`## 이번 수정 — ${w.id || ''} · ${v.id || ''}${v.line ? ` · ${one(v.line)}` : ''}에서`, ...ops.map((x) => `- [${one(x.where) || '화면 전체'}] ${one(x.by) || '팀원'}: ${one(x.text)} (의견 ${x.key})`), `- 지킬 것: ${keep.map((x) => one(x)).join(' / ')}`];
     const hasPy = originals.some((x) => x && x.name === 'prompt.yaml');
-    const L = ['[P.AXIS — Claude 앱에서 고치기]', 'claude.ai에서 조직 스킬 『P.AXIS 앱판』(name: paxis-app)을 켜고, 이 프롬프트와 원래 파일을 함께 붙여 넣으세요. 「P.AXIS 앱판」의 의견 반영 절차(지킬 것은 그대로, 고른 의견만 고치기)를 따라 주세요.', ''];
+    const L = ['[P.AXIS — Claude 앱에서 고치기]', 'claude.ai에서 조직 스킬 『P.AXIS 앱』(name: paxis-app)을 켜고, 이 프롬프트와 원래 파일을 함께 붙여 넣으세요. 「P.AXIS 앱」의 의견 반영 절차(지킬 것은 그대로, 고른 의견만 고치기)를 따라 주세요.', ''];
     L.push(`프로젝트: ${name || ''}`, `고칠 버전: ${v.id || ''}${v.line ? ` · ${v.line}` : ''}`, `수정 작업 키: ${w.id || ''}`, '');
     L.push('원래 제작 프롬프트(참고 — 팀데스크 화면 요약이라 앞부분만입니다. 전체는 받은 원래 prompt.yaml)', `- 무엇을 노렸나: ${pr.concept || '(없음)'}`, ...[].concat(pr.keep || []).map((x) => `- 지킬 것: ${x}`), '');
     L.push('고칠 의견(위치는 화면 크기에 대한 백분율):', ...said, '');
@@ -4482,7 +4482,7 @@
   //  담당자 PC 작업 중에도 내 PC 버튼은 열어 둠(각자 만들기가 기본 F3) · 보기 전용·앞 단계 미확정이면 두 버튼 모두 흐리게 + 이유(F4)
   const MINE_ROUTES = { stage_plan: ['here', 'pc'], stage_design: ['app', 'pc'], stage_dev: ['pc'] }; // 첫째가 추천(기본 선택)
   const ROUTE_INFO = { here: ['여기서 바로', '팀데스크 안에서 내 Claude가 바로 만듭니다(1~3분). 설치할 것이 없습니다.', '여기서 만들기'],
-    app: ['Claude 앱(claude.ai)에서', '시작 프롬프트를 복사해 드립니다. 「P.AXIS 앱판」 스킬을 켠 새 대화에 붙여 넣으면 시안까지 만듭니다. 설치할 것이 없습니다.', '시작 프롬프트 복사'],
+    app: ['Claude 앱(claude.ai)에서', '시작 프롬프트를 복사해 드립니다. 「P.AXIS 앱」 스킬을 켠 새 대화에 붙여 넣으면 시안까지 만듭니다. 설치할 것이 없습니다.', '시작 프롬프트 복사'],
     pc: ['내 PC의 Claude Code에서', { stage_plan: '스토리보드·화면설계서를 내 PC에서 만들 때. Claude Code와 P.AXIS 설치가 필요합니다.', stage_design: 'Claude 앱 대신 내 PC에서 시안을 만들 때(참고 사이트 조사·화면 캡처 검사까지). 모션·3D 구현은 개발 단계에서 합니다. Claude Code와 P.AXIS 설치가 필요합니다.', stage_dev: '개발은 이 길로 만듭니다. Claude Code와 P.AXIS 설치가 필요합니다.' }, '시작 안내 복사'] };
   const TEAM_EST = { stage_plan: '보통 10~20분', stage_design: '보통 1~2시간 — 중간에 질문·스케치 확인에 답해야 이어집니다', stage_dev: '보통 1~2시간' };
   const upName = (kind) => STG[STG.findIndex((x) => x[0] === kind) - 1]?.[2] || '';
@@ -4529,7 +4529,7 @@
   async function runMine(p, kind, r) {
     if (r === 'here') { await wkOnce(`make:${p.key}:stage_plan`, () => makeFirst(p)); return; }
     const txt = stageStartPrompt(p, kind, r); if (!txt) return;
-    const what = r === 'app' ? '시작 프롬프트' : '시작 안내'; const where = r === 'app' ? 'Claude 앱 새 대화(「P.AXIS 앱판」 스킬을 켠 채로)에' : '내 PC의 Claude Code(이 프로젝트 폴더를 연 채로)에';
+    const what = r === 'app' ? '시작 프롬프트' : '시작 안내'; const where = r === 'app' ? 'Claude 앱 새 대화(「P.AXIS 앱」 스킬을 켠 채로)에' : '내 PC의 Claude Code(이 프로젝트 폴더를 연 채로)에';
     if (await copyText(txt)) { st('wk-make-st', `${what}를 복사했습니다 — ${where} 붙여 넣으세요. 다 만들면 「만든 것 올리기」로 올립니다.`); return; }
     await askOk({ title: `${what} — 직접 복사해 주세요`, html: `<p class="desk-sub">자동 복사가 막혔습니다. 아래 칸을 모두 선택해 복사한 뒤 ${esc(where)} 붙여 넣으세요.</p><textarea class="desk-input wk-appprompt" readonly rows="14" aria-label="${what}">${esc(txt)}</textarea>`, ok: '닫기' });
   }
@@ -5702,7 +5702,7 @@
     const t = e.target;
     const tb = t.closest('[data-wktab]'); if (tb) { WK.tab = tb.dataset.wktab; route({ keepScroll: true }); return; }
     const as0 = t.closest('[data-wkappstart]'); if (as0) { const p = pByKey(as0.dataset.wkappstart); const kit = p && wOf(p).start_kit; if (!kit) return; const txt = appStartPrompt(p.name, kit);
-      try { await navigator.clipboard.writeText(txt); WK.appPrompt = null; route({ keepScroll: true }); st('wk-make-st', '시작 프롬프트를 복사했습니다 — Claude 앱 새 대화에 붙여 넣으세요(「P.AXIS 앱판」 스킬을 켠 채로).'); }
+      try { await navigator.clipboard.writeText(txt); WK.appPrompt = null; route({ keepScroll: true }); st('wk-make-st', '시작 프롬프트를 복사했습니다 — Claude 앱 새 대화에 붙여 넣으세요(「P.AXIS 앱」 스킬을 켠 채로).'); }
       catch (e) { WK.appPrompt = p.key; route({ keepScroll: true }); st('wk-make-st', '복사하지 못했습니다 — 아래 칸의 시작 프롬프트를 직접 복사해 주세요.', true); setTimeout(() => { const el = $('wk-app-prompt'); if (el) { el.focus(); el.select(); } }, 0); }
       return; }
     const pc0 = t.closest('[data-wkpcstart]'); if (pc0) { const p = pByKey(pc0.dataset.wkpcstart); const kit = p && wOf(p).start_kit; if (!kit) return; const txt = pcStartPrompt(p.name, p.key, kit);

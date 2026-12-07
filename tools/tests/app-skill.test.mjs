@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// P.AXIS 자가 시험 영역 「app-skill」 — make-together 4a 「P.AXIS 앱판」 추출(2026-11-30, 설계 C:/P.AXIS/docs/paxis-make-together.md 4-1절·12절 4단계 「앱판 합격」).
+// P.AXIS 자가 시험 영역 「app-skill」 — make-together 4a 「P.AXIS 앱」 추출(2026-11-30, 설계 C:/P.AXIS/docs/paxis-make-together.md 4-1절·12절 4단계 「앱 스킬 합격」).
 // 실행: node tools/test.mjs app-skill (단독: node tools/tests/app-skill.test.mjs [--keep <폴더>])
 // 원본 스킬을 건드리는 시험(한 글자 바꾸기·표식 없는 명령 넣기)은 라이브러리 사본(--lib)에서만 한다 — 저장소 원본은 읽기만.
 import fs from 'node:fs';
@@ -29,7 +29,7 @@ const MARK_OPEN = /^\s*<!--\s*pc-only(?::.*)?-->\s*$/, MARK_CLOSE = /^\s*<!--\s*
 const keptLines = (text) => { const ls = text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '').split(/\r?\n/); const r = []; let inBlk = false; for (const l of ls) { if (MARK_OPEN.test(l)) { inBlk = true; continue; } if (MARK_CLOSE.test(l)) { inBlk = false; continue; } if (!inBlk) r.push(l); } return r; };
 const headingCount = (lines) => { let fence = false, n = 0; for (const l of lines) { if (/^\s*(```|~~~)/.test(l)) { fence = !fence; continue; } if (!fence && /^#{1,6}\s/.test(l)) n++; } return n; };
 
-// 라이브러리 사본(원본을 바꾸는 시험용) — 앱판이 읽는 것만
+// 라이브러리 사본(원본을 바꾸는 시험용) — 앱 스킬이 읽는 것만
 const copyLib = (name) => { const d = path.join(target, name); for (const p of ['skills', 'agents', '.claude-plugin', 'app-skill']) if (fs.existsSync(path.join(LIB, p))) fs.cpSync(path.join(LIB, p), path.join(d, p), { recursive: true }); return d; };
 
 const manifestPath = path.join(LIB, 'app-skill', 'manifest.yaml');
@@ -62,9 +62,9 @@ for (const d of docs) {
   if (!fs.existsSync(dst)) { headOk = false; headBad.push(`${d.out} 없음`); continue; }
   const want = headingCount(keptLines(fs.readFileSync(src, 'utf8')));
   const got = headingCount(fs.readFileSync(dst, 'utf8').split(/\r?\n/)) - 1; // 맨 위 머리글(원본 표시) 하나는 뽑기가 붙임
-  if (got !== want) { headOk = false; headBad.push(`${d.out}: 원본 제목 ${want} · 앱판 ${got}`); }
+  if (got !== want) { headOk = false; headBad.push(`${d.out}: 원본 제목 ${want} · 앱 스킬 ${got}`); }
 }
-ok('A6 포함 문서마다 앱판에 있고, 표식 밖 원본의 절 제목이 모두 남음', docs.length >= 10 && headOk, headBad.join(' / '));
+ok('A6 포함 문서마다 앱 스킬에 있고, 표식 밖 원본의 절 제목이 모두 남음', docs.length >= 10 && headOk, headBad.join(' / '));
 ok('A7 입구 SKILL.md가 포함 문서를 모두 가리킴', docs.every((d) => skill.includes(d.out)), docs.filter((d) => !skill.includes(d.out)).map((d) => d.out).join(', '));
 const allOut = walk(OUT1).filter((f) => /\.(md|ya?ml)$/.test(f));
 const textOf = (f) => fs.readFileSync(path.join(OUT1, f), 'utf8');
@@ -79,7 +79,7 @@ const badLines = ALL.split('\n').filter((l) => l.includes('〔작업 PC') && !l.
 ok('A10 〔작업 PC〕 표시가 있는 줄은 모두 대체 안내 문장을 가짐', ALL.includes('〔작업 PC 명령') && !badLines.length, badLines.slice(0, 3).join('\n'));
 const FORBID = [/node\s+(?:PAXIS|tools\/|\.\.\/)/, /paxis\.mjs/, /mcp__/, /^\s*paxis\s/m, /```\s*(?:bash|sh|shell|powershell|pwsh|ps1|cmd|console)\b/i, /\bnpx\s/, /claude\s+mcp\s/, /\b(?:search_sites|capture_live_site|get_site_details|analyze_page_structure|record_site_motion|get_motion_dna|analyze_scroll_map|search_directory|compare_sites)\b/];
 const left = allOut.flatMap((f) => textOf(f).split('\n').map((l, i) => [f, i + 1, l]).filter(([, , l]) => FORBID.some((re) => re.test(l))));
-ok('A11 앱판에 PC 명령·MCP 도구 호출·명령줄 블록이 남지 않음', !left.length, left.slice(0, 5).map((x) => x.join(':')).join('\n'));
+ok('A11 앱 스킬에 PC 명령·MCP 도구 호출·명령줄 블록이 남지 않음', !left.length, left.slice(0, 5).map((x) => x.join(':')).join('\n'));
 
 // ---------- 4. 필수 규칙 문장 보존 ----------
 const prod = fs.existsSync(path.join(OUT1, 'references/design/basic-production.md')) ? textOf('references/design/basic-production.md') : '';
@@ -101,12 +101,12 @@ ok('A20 기록 — 원본 파일 목록과 각 sha256이 실제와 같음', Arra
   const files = (lock.files || []);
   const same = files.length && files.every((f) => fs.existsSync(path.join(OUT1, f.path)) && sha(path.join(OUT1, f.path)) === f.sha256) && walk(OUT1).filter((f) => f !== 'app-skill.lock.yaml').length === files.length;
   const fp = crypto.createHash('sha256').update(JSON.stringify([...files].sort((a, b) => a.path < b.path ? -1 : 1).map((f) => [f.path, f.sha256]))).digest('hex');
-  ok('A21 기록 — 앱판 파일 목록·지문(전체 지문 = 파일 [경로, sha256] 목록의 해시)', same && lock.sha256 === fp && /^[0-9a-f]{64}$/.test(String(lock.source_sha256 || '')), `${lock.sha256} / ${fp}`);
+  ok('A21 기록 — 앱 스킬 파일 목록·지문(전체 지문 = 파일 [경로, sha256] 목록의 해시)', same && lock.sha256 === fp && /^[0-9a-f]{64}$/.test(String(lock.source_sha256 || '')), `${lock.sha256} / ${fp}`);
 }
 
 // ---------- 6. check — 최신·다시 뽑기·손댐 ----------
 const c1 = px('app-skill', 'check', OUT1);
-ok('A22 check — 방금 뽑은 앱판은 최신(종료 0)', c1.status === 0 && out(c1).includes('최신'), out(c1));
+ok('A22 check — 방금 뽑은 앱 스킬은 최신(종료 0)', c1.status === 0 && out(c1).includes('최신'), out(c1));
 const LIB2 = copyLib('lib2');
 const OUT2 = path.join(target, 'out2');
 const b2 = px('app-skill', 'build', '--lib', LIB2, '--out', OUT2);
@@ -121,11 +121,11 @@ let j3 = {}; try { j3 = JSON.parse(c3.stdout); } catch { /* 아래에서 실패 
 ok('A25 플러그인 버전이 바뀌어도 「다시 뽑기」 — --json에 이유', c3.status === 8 && j3.state === 'stale' && (j3.reasons || []).some((r) => r.includes('9.9.9')), c3.stdout + c3.stderr);
 const b3 = px('app-skill', 'build', '--lib', LIB2, '--out', OUT2);
 const c4 = px('app-skill', 'check', OUT2, '--lib', LIB2);
-ok('A26 다시 뽑으면(기존 앱판 폴더 덮어씀) 최신으로 돌아옴', b3.status === 0 && c4.status === 0, out(b3) + out(c4));
+ok('A26 다시 뽑으면(기존 앱 스킬 폴더 덮어씀) 최신으로 돌아옴', b3.status === 0 && c4.status === 0, out(b3) + out(c4));
 fs.appendFileSync(path.join(OUT2, 'references/design/critique.md'), '\n손으로 고친 줄\n');
 const c5 = px('app-skill', 'check', OUT2, '--lib', LIB2);
-ok('A27 앱판 파일을 손으로 고치면 check가 손댐으로 실패(종료 1 — 다시 뽑기 안내)', c5.status === 1 && out(c5).includes('다시 뽑'), `${c5.status}\n${out(c5)}`);
-ok('A28 앱판이 없으면 check 실패(종료 1)', px('app-skill', 'check', path.join(target, 'nope')).status === 1);
+ok('A27 앱 스킬 파일을 손으로 고치면 check가 손댐으로 실패(종료 1 — 다시 뽑기 안내)', c5.status === 1 && out(c5).includes('다시 뽑'), `${c5.status}\n${out(c5)}`);
+ok('A28 앱 스킬이 없으면 check 실패(종료 1)', px('app-skill', 'check', path.join(target, 'nope')).status === 1);
 
 // 함수로도(팀데스크 현황·doctor 연결용)
 const mod = await import(pathToFileURL(path.join(TOOLS, 'cmd', 'app-skill.mjs')).href).catch((e) => ({ err: e }));
@@ -147,7 +147,7 @@ for (const [name, text] of [
   ['slash', '\n- 시작: /design 내 작업 <프로젝트>\n'],
 ]) {
   const { r, made } = tryBuild(text, name);
-  ok(`A30 표식 없는 PC 명령(${name})이 있으면 build 실패·앱판을 만들지 않음·원본 위치 보고`, r.status === 1 && !made && out(r).includes('basic-common.md:'), `${r.status}\n${out(r)}`);
+  ok(`A30 표식 없는 PC 명령(${name})이 있으면 build 실패·앱 스킬을 만들지 않음·원본 위치 보고`, r.status === 1 && !made && out(r).includes('basic-common.md:'), `${r.status}\n${out(r)}`);
 }
 {
   const { r, made } = tryBuild('\n<!-- pc-only: 시험 구간 -->\n```powershell\nnode PAXIS gate stage_design-v1 --for base\n```\n<!-- /pc-only -->\n', 'marked');
@@ -171,22 +171,22 @@ for (const [name, text] of [
   ['notice', '\n<!-- pc-only: 올리기 | app: 앱에서 git push origin main 을 실행 -->\n- 무엇\n<!-- /pc-only -->\n'],
 ]) {
   const { r, made } = tryBuild(text, `f4-${name}`);
-  ok(`A38(F4) 표식 없는 일반 PC 명령(${name})도 build 실패·앱판 없음·원본 위치 보고`, r.status === 1 && !made && /basic-common\.md:|입구|표식/.test(out(r)), `${r.status}\n${out(r)}`);
+  ok(`A38(F4) 표식 없는 일반 PC 명령(${name})도 build 실패·앱 스킬 없음·원본 위치 보고`, r.status === 1 && !made && /basic-common\.md:|입구|표식/.test(out(r)), `${r.status}\n${out(r)}`);
 }
 {
   const { r, made } = tryBuild('\n- 확인은 `cat secret.txt`·`ls -la`·`cd work`·`git status`로 한다. 고양이(cat) 사진, 목록(ls) 같은 말, cd 플레이어, rm 단위는 그대로 둔다.\n', 'f4-inline');
   const t = made ? fs.readFileSync(path.join(target, 'out-f4-inline', 'references/design/basic-common.md'), 'utf8') : '';
   ok('A39(F4) 문장 속 코드의 일반 명령(cat·ls·cd·git)은 같은 판정으로 「〔작업 PC 명령〕」으로 바뀌고, 문장 속 일반 단어(cat·ls·cd·rm)는 오탐 없이 남음', r.status === 0 && !/cat secret|ls -la|cd work|git status/.test(t) && /〔작업 PC 명령/.test(t) && t.includes('고양이(cat) 사진') && t.includes('cd 플레이어'), out(r) + t.slice(-600));
 }
-// ---------- 7-3. F5: 로컬 경로 — POSIX 절대·홈(~/)·UNC·file:// 도 검사(웹 주소·앱판 상대 참조는 그대로) ----------
+// ---------- 7-3. F5: 로컬 경로 — POSIX 절대·홈(~/)·UNC·file:// 도 검사(웹 주소·앱 스킬 상대 참조는 그대로) ----------
 for (const [name, text] of [['posix-fence', '\n```text\n/opt/paxis/private.txt\n```\n'], ['file-fence', '\n```text\nfile:///home/kim/secret.txt\n```\n'], ['unc-fence', '\n```text\n\\\\fileserver\\share\\plan.pdf\n```\n'], ['home-fence', '\n```text\n~/paxis/secret.txt\n```\n']]) {
   const { r, made } = tryBuild(text, `f5-${name}`);
-  ok(`A40(F5) 코드 블록 속 로컬 경로(${name})가 앱판에 남으면 build 실패`, r.status === 1 && !made && /경로/.test(out(r)), `${r.status}\n${out(r)}`);
+  ok(`A40(F5) 코드 블록 속 로컬 경로(${name})가 앱 스킬에 남으면 build 실패`, r.status === 1 && !made && /경로/.test(out(r)), `${r.status}\n${out(r)}`);
 }
 {
-  const { r, made } = tryBuild('\n- 내부 메모는 /opt/paxis/private.txt, /home/kim/notes.md, /Users/kim/a.md, /etc/hosts, ~/paxis/secret.txt, \\\\fileserver\\share\\plan.pdf, file:///C:/x/y.txt, `/opt/paxis/b.txt` 에 있다. 웹은 https://example.com/opt/paxis/x 와 https://example.com/home/ 이고 앱판 문서는 references/design/critique.md, 슬래시 명령 /design 은 그대로.\n', 'f5-plain');
+  const { r, made } = tryBuild('\n- 내부 메모는 /opt/paxis/private.txt, /home/kim/notes.md, /Users/kim/a.md, /etc/hosts, ~/paxis/secret.txt, \\\\fileserver\\share\\plan.pdf, file:///C:/x/y.txt, `/opt/paxis/b.txt` 에 있다. 웹은 https://example.com/opt/paxis/x 와 https://example.com/home/ 이고 앱 스킬 문서는 references/design/critique.md, 슬래시 명령 /design 은 그대로.\n', 'f5-plain');
   const t = made ? fs.readFileSync(path.join(target, 'out-f5-plain', 'references/design/basic-common.md'), 'utf8') : '';
-  ok('A41(F5) 일반 문장 속 로컬 경로(POSIX·~/·UNC·file://·문장 속 코드)는 「(작업 PC 문서)」로 바뀌어 앱판에 남지 않고, 웹 주소·앱판 상대 참조는 그대로', r.status === 0 && !/\/opt\/paxis\/private|\/home\/kim|\/Users\/kim|\/etc\/hosts|~\/paxis|fileserver|file:\/\/|\/opt\/paxis\/b/.test(t) && t.includes('https://example.com/opt/paxis/x') && t.includes('https://example.com/home/') && t.includes('references/design/critique.md') && /작업 PC 문서/.test(t), out(r) + t.slice(-700));
+  ok('A41(F5) 일반 문장 속 로컬 경로(POSIX·~/·UNC·file://·문장 속 코드)는 「(작업 PC 문서)」로 바뀌어 앱 스킬에 남지 않고, 웹 주소·앱 스킬 상대 참조는 그대로', r.status === 0 && !/\/opt\/paxis\/private|\/home\/kim|\/Users\/kim|\/etc\/hosts|~\/paxis|fileserver|file:\/\/|\/opt\/paxis\/b/.test(t) && t.includes('https://example.com/opt/paxis/x') && t.includes('https://example.com/home/') && t.includes('references/design/critique.md') && /작업 PC 문서/.test(t), out(r) + t.slice(-700));
 }
 fs.writeFileSync(common3, orig3);
 fs.writeFileSync(path.join(LIB3, 'skills/design/references/new-guide.md'), '# 새 참고 문서\n');
@@ -198,7 +198,7 @@ fs.rmSync(path.join(LIB3, 'skills/design/references/new-guide.md'));
 {
   const foreign = path.join(target, 'foreign'); fs.mkdirSync(foreign); fs.writeFileSync(path.join(foreign, 'keep.txt'), '남의 파일');
   const r = px('app-skill', 'build', '--lib', LIB3, '--out', foreign);
-  ok('A34 앱판이 아닌 비어 있지 않은 폴더에는 뽑지 않음(남의 파일 보존)', r.status !== 0 && fs.existsSync(path.join(foreign, 'keep.txt')), out(r));
+  ok('A34 앱 스킬이 아닌 비어 있지 않은 폴더에는 뽑지 않음(남의 파일 보존)', r.status !== 0 && fs.existsSync(path.join(foreign, 'keep.txt')), out(r));
 }
 
 // ---------- 8. 출력에 비밀·로컬 절대 경로·고객 원문 경로 없음 ----------
@@ -207,8 +207,8 @@ for (const f of walk(OUT1)) {
   const t = fs.readFileSync(path.join(OUT1, f), 'utf8');
   for (const [k, re] of [['절대 경로', /(?:^|[^\w])[A-Za-z]:[\\/]/], /* https:// 의 s:/ 는 제외 */ ['사용자 폴더', /[\\/]Users[\\/]/], ['내 PC 자료 폴더', /_local\b/], ['GitHub 토큰', /\bgh[pousr]_[A-Za-z0-9]{20,}/], ['API 키', /\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{16,}/], ['개인 키', /BEGIN [A-Z ]*PRIVATE KEY/], ['팀데스크 공유 키', /[?&]sk=[A-Za-z0-9_-]{16,}/], ['고객 원문 파일', /sources\/(?!teamdesk\/)[^\s`)'"]+\.(?:pdf|hwp|hwpx|docx?|txt|pptx?|xlsx?)/i]]) if (re.test(t)) leaks.push(`${f}: ${k}`);
 }
-ok('A35 앱판에 비밀·로컬 절대 경로(C:\\ 등)·고객 원문 경로가 없음', !leaks.length, leaks.join(', '));
-ok('A36 앱판 폴더는 SKILL.md + references/ + 기록 파일뿐', walk(OUT1).every((f) => f === 'SKILL.md' || f === 'app-skill.lock.yaml' || f.startsWith('references/')));
+ok('A35 앱 스킬에 비밀·로컬 절대 경로(C:\\ 등)·고객 원문 경로가 없음', !leaks.length, leaks.join(', '));
+ok('A36 앱 스킬 폴더는 SKILL.md + references/ + 기록 파일뿐', walk(OUT1).every((f) => f === 'SKILL.md' || f === 'app-skill.lock.yaml' || f.startsWith('references/')));
 ok('A37 기본 출력 폴더(dist/)는 저장소에 올라가지 않음(.gitignore)', /^dist\/?$/m.test(fs.readFileSync(path.join(LIB, '.gitignore'), 'utf8')));
 
 // ---------- 9. 올리기 묶음(--zip, 2026-12-03 — 손으로 묶다 폴더 항목이 들어가 claude.ai가 zip을 받지 않았음) ----------
@@ -225,7 +225,7 @@ ok('A37 기본 출력 폴더(dist/)는 저장소에 올라가지 않음(.gitigno
   const files = walk(OUTZ).sort();
   const same = items.length === files.length && items.every((it) => it.name.startsWith('paxis-app/') && files.includes(it.name.slice(10)) && Buffer.compare(it.data, fs.readFileSync(path.join(OUTZ, it.name.slice(10)))) === 0);
   const bad = px('app-skill', 'build', '--out', OUTZ, '--zip', path.join(target, 'zipped', 'x.tar'));
-  ok('A42 --zip 올리기 묶음: 앱판 폴더 옆에 <이름>-<버전>.zip · 폴더 항목 없음(이름이 /로 끝나는 항목 0) · 첫 항목 paxis-app/SKILL.md · 풀면 앱판 파일과 바이트까지 같음 · 같은 바이트의 .skill · .zip이 아닌 이름은 거부',
+  ok('A42 --zip 올리기 묶음: 앱 스킬 폴더 옆에 <이름>-<버전>.zip · 폴더 항목 없음(이름이 /로 끝나는 항목 0) · 첫 항목 paxis-app/SKILL.md · 풀면 앱 스킬 파일과 바이트까지 같음 · 같은 바이트의 .skill · .zip이 아닌 이름은 거부',
     r.status === 0 && fs.existsSync(zf) && !items.some((it) => it.name.endsWith('/')) && items[0]?.name === 'paxis-app/SKILL.md' && same
     && fs.existsSync(sf) && Buffer.compare(fs.readFileSync(zf), fs.readFileSync(sf)) === 0 && bad.status !== 0 && /\.zip으로 끝나야/.test(out(bad)),
     out(r) + JSON.stringify(items.map((x) => x.name)) + out(bad));

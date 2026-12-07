@@ -102,15 +102,15 @@ else {
   /^✔/.test(last) ? ok('팀 설정(team.yaml)', `${teamDir} · ${last.replace(/^✔\s*/, '')}`) : mid('팀 설정(team.yaml)', `${teamDir} · ${last.replace(/^△\s*/, '')}`);
 }
 
-// 10) P.AXIS 앱판(claude.ai 조직 스킬 — make-together 4a·5): 담당자 PC가 뽑아 둔 앱판이 지금 원본과 같은가(다르면 「다시 뽑기」). 팀원 PC는 앱판을 뽑지 않으므로 「없음」은 참고만
+// 10) P.AXIS 앱(claude.ai 조직 스킬 — make-together 4a·5): 담당자 PC가 뽑아 둔 앱 스킬이 지금 원본과 같은가(다르면 「다시 뽑기」). 팀원 PC는 앱 스킬을 뽑지 않으므로 「없음」은 참고만
 try {
   const { appSkillStatus, appSkillDefaultOut } = await import(pathToFileURL(path.join(TOOLS, 'lib', 'shared.mjs')).href);
   const out = process.env.PAXIS_APP_SKILL_DIR || appSkillDefaultOut(LIB); const s = appSkillStatus({ out });
-  if (s.state === 'fresh') ok('P.AXIS 앱판', `최신 — 플러그인 ${s.plugin_version} · 원본 지문 ${String(s.source_sha256 || '').slice(0, 12)}`);
-  else if (s.state === 'stale') mid('P.AXIS 앱판', `다시 뽑기 필요(앱판 ${s.plugin_version} · 지금 ${s.current_version}) — 담당자: node tools/paxis.mjs app-skill build --zip 뒤 조직 스킬 다시 올리기`);
-  else if (s.state === 'missing') mid('P.AXIS 앱판', '이 PC에 뽑아 둔 앱판 없음 — 담당자 PC에서만 필요(app-skill build)');
-  else mid('P.AXIS 앱판', `앱판 파일이 기록과 다름(손댐·빠짐) — 담당자: app-skill build로 다시 뽑기 · ${(s.reasons || [])[0] || ''}`);
-} catch (e) { mid('P.AXIS 앱판', `확인 못함(${String(e && e.message || e).split('\n')[0].slice(0, 120)}) — 도구 패키지부터 확인`); }
+  if (s.state === 'fresh') ok('P.AXIS 앱', `최신 — 플러그인 ${s.plugin_version} · 원본 지문 ${String(s.source_sha256 || '').slice(0, 12)}`);
+  else if (s.state === 'stale') mid('P.AXIS 앱', `다시 뽑기 필요(앱 스킬 ${s.plugin_version} · 지금 ${s.current_version}) — 담당자: node tools/paxis.mjs app-skill build --zip 뒤 조직 스킬 다시 올리기`);
+  else if (s.state === 'missing') mid('P.AXIS 앱', '이 PC에 뽑아 둔 앱 스킬 없음 — 담당자 PC에서만 필요(app-skill build)');
+  else mid('P.AXIS 앱', `앱 스킬 파일이 기록과 다름(손댐·빠짐) — 담당자: app-skill build로 다시 뽑기 · ${(s.reasons || [])[0] || ''}`);
+} catch (e) { mid('P.AXIS 앱', `확인 못함(${String(e && e.message || e).split('\n')[0].slice(0, 120)}) — 도구 패키지부터 확인`); }
 
 // 11) 프로젝트 기록 커밋(make-together 7 — 리허설 R9): 프로젝트 폴더(--project 또는 지금 폴더)에서 돌리면, 원격 없는 혼자 쓰기 저장소의 커밋 안 된 기록 수를 알림.
 //  혼자 쓰기는 버전·대기열·확정 기록을 커밋하지 않는 것이 설계(versionCut) — 팀 작업(GitHub)으로 옮기기 전에 한 번에 커밋해야 기록 신뢰(커밋 주체)가 선다. 폴더 목록은 lib/shared.mjs RECORD_DIRS와 같음
