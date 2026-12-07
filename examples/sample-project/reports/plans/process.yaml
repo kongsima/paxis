@@ -1,0 +1,91 @@
+# 편집 계획(process) — 파생 기록(사실 원본 아님). 도구 초안(--draft-plan) 위에 Claude가 결론(say)·설명(body)·문장 종류(kind)·화면 설명 표시(marks)·확대(crop·focus)·협의 주제(groups)를 기록에 근거해 씀.
+# 숫자·상태·원문은 적지 않는다(그릴 때마다 기록에서 읽음). 예시 프로젝트용 — 사람 확인(reviewed_by)이 비어 있으므로 결과물은 ‘검토본’으로 표시된다.
+kind: process
+based_on:
+  - file: 03-design/directions.yaml
+    sha256: a6b29eb9b309922587e53dc0586ed1b963a264aedde5e49e73fb24152d1a46a1
+  - file: 03-design/direction.yaml
+    sha256: eff785247f2db324b71b520c85a1385294a5109e53f29bf6e605da50e07f7f08
+  - file: briefs/03-design.yaml
+    sha256: 96b07cc2997270910a6e9c18e4fb0bb7acf4556677917d57c5a0aa8b7a135a8a
+  - file: change-requests.yaml
+    sha256: 04a4d22c4fcb9305eaec9a3499ae5918407be828e7a869536ef55b180795520f
+drafted_by: paxis
+edited_by: Claude
+reviewed_by: null
+parts: {}
+slides:
+  - id: cover
+    layout: cover
+    kind: grounded_explanation
+    cover_title: |-
+      말과 해석,
+      결정의 연결.
+    cover_sub: 사람이 말한 의도, AI가 보완한 해석, 확인된 결정과 남은 가설을 구분해 다음 작업으로 넘깁니다.
+  - id: direction
+    layout: versus
+    part: 결정 1 · 방향
+    kind: grounded_explanation
+    say: 첫인상과 사진 크기를 우선해 B를 선택했습니다
+    body: "고른 이유: 고객 요청(사진 크게)과 겨울 신제품 첫인상을 우선  ·  감수한 점: 한 화면에 보이는 제품 수가 줄어 목록은 스크롤로 봄"
+    refs:
+      - DEC-005-d8allb
+  - id: variant-V1
+    layout: versus
+    part: 결정 2 · 제목 표현
+    kind: grounded_explanation
+    say: 큰 제목과 가벼운 굵기로 부드러움을 조정했습니다
+    body: "고른 이유: 크게 보이되 부드러운 인상"
+    crop:
+      x: 54
+      y: 9
+      w: 36
+      h: 27
+    refs:
+      - DEC-006-m41775
+  - id: impression-1
+    layout: quote
+    part: 결정 3 · 인상
+    kind: grounded_explanation
+    say: 확인된 해석과 아직 확인 전인 가설을 구분합니다
+    marks: []
+    focus:
+      x: 2
+      y: 46
+      w: 50
+      h: 29
+    refs:
+      - INS-021-erskkw
+      - INS-019-jl4sr1
+  - id: handoff
+    layout: excerpt
+    part: 말 → 전달 → 규칙
+    kind: fact_summary
+    say: 느낌을 규칙으로 옮기되, 확정 여부를 보존했습니다
+    refs:
+      - RUN-20261120-002-xvs52i
+  - id: versions
+    layout: flow
+    part: 버전 연결
+    kind: fact_summary
+    say: 3열 방향안과 2칸 검토안을 섞지 않습니다
+    refs:
+      - 04-proposal/review-01/manifest.yaml
+      - 04-proposal/review-02/manifest.yaml
+      - CR-001
+      - CR-002
+  - id: carry
+    layout: compare
+    part: 다음 실행의 입력
+    kind: fact_summary
+    say: 고정 규칙과 열린 영역을 함께 넘깁니다
+  - id: status
+    layout: status
+    part: 검토할 상태
+    kind: fact_summary
+    say: 디자인 승인과 구현 검증을 나눠 이어 갑니다
+    refs:
+      - verification.yaml
+reader: 팀 내부(디자인·기획·개발)
+question: 사람이 결정한 것과 AI가 보완한 해석을 어떻게 이어 쓸 것인가
+action: 다음 /design 실행의 입력(lineage.yaml) 확인

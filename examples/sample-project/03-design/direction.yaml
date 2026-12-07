@@ -1,0 +1,40 @@
+chosen: DIR-B
+why: 고객 요청(제품 사진 크게)과 겨울 신제품의 첫인상을 우선했다
+hierarchy:
+  - 큰 제품 사진
+  - 신제품 이름
+  - 제품별 가격·정보
+  - 매장 안내
+layout:
+  - rule: 제품 카드는 둥근 모서리와 넓은 여백, 3열 격자 반복은 첫 화면 아래에서만
+    level: default
+    scope: 제품 목록
+    reason: 딱딱한 목록 인상 줄이기
+    want:
+      - 부드럽고 감성 있게
+      - 딱딱한 목록
+    from:
+      - INS-019-jl4sr1
+typography:
+  - rule: 첫 화면 제목은 크고 가벼운 굵기, 본문은 16px 이상으로 읽기 편하게
+    level: default
+    scope: 첫 화면·본문
+    reason: 표현 비교 V1
+    want: 부드럽고 감성 있게
+    from:
+      - INS-020-ux9lly
+imagery:
+  - rule: 제품 사진은 첫 화면 너비의 절반 이상
+    level: required
+    scope: 첫 화면
+    reason: 고객 수정 요청 CR-001
+    from:
+      - INS-018-gv664v
+motion:
+  - rule: 제품 카드는 화면에 들어올 때 한 번만 부드럽게 올라옴(움직임 줄이기면 바로 보임)
+    level: default
+    scope: 제품 목록
+    reason: 감성 있는 흐름
+open_areas:
+  - 히어로 사진 구도
+  - 제품 카드의 움직임

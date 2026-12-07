@@ -1,0 +1,101 @@
+# 자가 시험 영향 지도 — 바뀐 파일 → 돌릴 영역(tools/test.mjs 기본 모드). 위에서부터 처음 맞는 줄을 씀.
+# 보수적으로: 지도에 없는 파일·공통 코드·지도와 실행기 자체는 전체(areas: all). 시험 대상이 아닌 기록 문서만 none.
+# 근거(2026-11-27): 영역 파일이 직접 읽는 파일 + 영역이 실행하는 도구 명령이 쓰는 틀·참고 파일을 grep으로 모음.
+# 처음 몇 번은 선택 실행과 전체 실행을 함께 돌려 빠진 영역이 없는지 확인한다(Codex 검토 F1).
+
+heavy: []            # 브라우저·영상 등 무거운 영역 — 동시에 heavy_concurrency개까지만(시간 기록을 보고 채움)
+heavy_concurrency: 1
+always_if_changed: [release]   # 바뀐 파일이 하나라도 있으면 함께 — 공개 검사(시험76)는 저장소에 올라가는 파일 전체를 훑음(Codex 1단계 검토 F5)
+order: [precise-flow, make-together, desk-sync, precise-stages, rehearsal-fixes, basic-mode, desk-sync-team, basic-mode-3, gap-fill, basic-mode-2]   # 오래 걸리는 영역을 먼저 시작
+# 영역 시간 한도(분) — 넘으면 실행기가 그 영역의 프로세스를 모두 끄고 「시간 초과」 실패로 셈(2026-12-02 백그라운드 지킴). 평소 시간의 약 1.5배
+area_timeout_default_min: 40
+area_timeout_min: { make-together: 70 }
+
+rules:
+  # ---------- 실행기·지도·공통 — 전체 ----------
+  - { path: tools/test.mjs, areas: [runner], note: 실행기 — 실행기 시험(runner)만(2026-12-01 「전체 시험은 맨 마지막 한 번」 — 실행기를 고칠 때마다 전체를 돌리지 않음) }
+  - { path: tools/tests/map.yaml, areas: all, note: 영향 지도 }
+  - { path: tools/selftest.mjs, areas: [runner], note: 전체 시험 입구(= test.mjs --all --final) }
+  - { path: tools/paxis.mjs, areas: all, note: 도구 입구(인자 해석·명령 분기) }
+  - { path: tools/tests/impact.mjs, areas: all, note: 도구 영향 계산기 }
+  - { path: tools/tests/tally.mjs, areas: all, note: 시험 집계 도우미(건너뜀·브라우저 필수 — 실행기와 영역이 함께 씀, Codex REV-build-4 F8) }
+  - { path: tools/lib/**, areas: impact, note: 공통 기반 — 바뀐 함수를 쓰는 명령의 영역(함수 단위, tests/impact.mjs) }
+  - { path: tools/cmd/app-submit.mjs, areas: [make-together], note: Claude 앱 통로 격리 변환(make-together 4b — 동기화가 따로 띄운 프로세스로 실행, 시험251~257) }
+  - { path: tools/cmd/prompt.mjs, areas: [make-together], note: 제작 프롬프트 초안 paxis prompt draft(make-together 5 — 내 작업 모드·③ 대기열, 시험268·269) }
+  - { path: tools/cmd/**, areas: impact, note: 명령 모듈 — 바뀐 함수를 쓰는 명령의 영역(함수 단위) }
+  - { path: tools/browser.mjs, areas: all, note: 브라우저 공통 }
+  - { path: tools/package.json, areas: all }
+  - { path: tools/package-lock.json, areas: all }
+  - { path: schemas/**, areas: all, note: 데이터 형식 }
+  - { path: design-system/**, areas: all, note: 화면 토큰 원본 }
+  - { path: templates/project/**, areas: all, note: 새 프로젝트 틀(모든 영역이 프로젝트를 만듦) }
+  - { path: hooks/**, areas: all }
+  - { path: .gitignore, areas: [release, app-skill], note: 저장소에 올리지 않는 파일(공개 묶음 대상·앱판 기본 출력 dist/) }
+  - { path: .claude-plugin/**, areas: [desk-sync-team, app-skill], note: 플러그인 판 번호(상태 점검·공개 묶음 시험76만 읽음) }
+
+  # ---------- 영역 파일 자체 — 그 영역 ----------
+  - { path: tools/tests/precise-flow.test.mjs, areas: [precise-flow] }
+  - { path: tools/tests/no-rfp.test.mjs, areas: [no-rfp] }
+  - { path: tools/tests/precise-stages.test.mjs, areas: [precise-stages] }
+  - { path: tools/tests/fail-paths.test.mjs, areas: [fail-paths] }
+  - { path: tools/tests/design-directing.test.mjs, areas: [design-directing] }
+  - { path: tools/tests/team-git.test.mjs, areas: [team-git] }
+  - { path: tools/tests/design-board.test.mjs, areas: [design-board] }
+  - { path: tools/tests/ui-tokens.test.mjs, areas: [ui-tokens] }
+  - { path: tools/tests/motion.test.mjs, areas: [motion] }
+  - { path: tools/tests/design-interp.test.mjs, areas: [design-interp] }
+  - { path: tools/tests/release.test.mjs, areas: [release] }
+  - { path: tools/tests/runner.test.mjs, areas: [runner] }
+  - { path: tools/tests/four-docs.test.mjs, areas: [four-docs] }
+  - { path: tools/tests/plan-docs.test.mjs, areas: [plan-docs] }
+  - { path: tools/docpage.mjs, areas: [four-docs, rehearsal-fixes, plan-docs], note: 읽는 보고서 렌더러 — 기획 문서도 씀 }
+  - { path: tools/tests/desk-sync.test.mjs, areas: [desk-sync] }
+  - { path: tools/tests/desk-sync-team.test.mjs, areas: [desk-sync-team] }
+  - { path: tools/tests/gap-fill.test.mjs, areas: [gap-fill] }
+  - { path: tools/tests/rehearsal-fixes.test.mjs, areas: [rehearsal-fixes] }
+  - { path: tools/tests/basic-mode.test.mjs, areas: [basic-mode] }
+  - { path: tools/tests/basic-mode-2.test.mjs, areas: [basic-mode-2] }
+  - { path: tools/tests/basic-mode-3.test.mjs, areas: [basic-mode-3] }
+  - { path: tools/tests/make-together.test.mjs, areas: [make-together] }
+  - { path: tools/tests/app-skill.test.mjs, areas: [app-skill] }
+
+  # ---------- 화면 틀 — 그 틀을 읽거나 만드는 명령(desk·pt·report·doc·styleguide·motion)을 쓰는 영역 ----------
+  - { path: templates/teamdesk/**, areas: [basic-mode, basic-mode-2, basic-mode-3, design-board, design-interp, desk-sync, desk-sync-team, gap-fill, make-together, precise-flow, ui-tokens] }
+  - { path: templates/pt/**, areas: [precise-flow, four-docs, rehearsal-fixes, ui-tokens] }
+  - { path: templates/report/**, areas: [precise-flow, precise-stages, design-directing, fail-paths, ui-tokens] }
+  - { path: templates/doc/plan/**, areas: [plan-docs], note: 기획 문서 템플릿(2026-12-04 설계안 2차 4장) }
+  - { path: templates/doc/**, areas: [four-docs, rehearsal-fixes, ui-tokens] }
+  - { path: templates/styleguide/**, areas: [precise-flow, precise-stages, fail-paths, basic-mode-2, ui-tokens] }
+  - { path: templates/motion/**, areas: [motion] }
+  - { path: templates/scheduled/**, areas: [basic-mode-3], note: 예약 지시문(문구 확인 시험107) }
+
+  # ---------- 도구 곁 파일 ----------
+  - { path: tools/lib/outline-guard.mjs, areas: [ui-tokens, four-docs, precise-flow], note: K-06 아웃라인 글자 단속(12-04) }
+  - { path: tools/ptdeck.mjs, areas: [precise-flow, four-docs, rehearsal-fixes, gap-fill] }
+  - { path: tools/publish.mjs, areas: [four-docs, rehearsal-fixes, precise-flow] }
+  - { path: tools/doctor.mjs, areas: [desk-sync-team] }
+
+  # ---------- 스킬·에이전트 — 도구는 채점표·모범 답안만 읽고, 본문 문구는 시험107이 확인. 본문 변경은 실행 시험(skill-evals)도 대상 ----------
+  - { path: skills/*/references/rubric.yaml, areas: [precise-flow, no-rfp, precise-stages, rehearsal-fixes] }
+  - { path: skills/*/references/exemplars/**, areas: [precise-flow] }
+  - { path: skills/design/references/example.tokens.json, areas: [precise-flow, basic-mode-3], note: 정밀 흐름이 시험 프로젝트 토큰으로 복사(Codex 1단계 검토 F3) }
+  - { path: skills/design/references/example-components.yaml, areas: [precise-flow, basic-mode-3], note: 정밀 흐름이 시험 프로젝트 컴포넌트로 복사 }
+  - { path: skills/design/references/mine.md, areas: [basic-mode-3, app-skill, make-together], note: /design 「내 작업」 모드(make-together 5 — 절차 연결 시험274·앱판 제외 목록) }
+  - { path: skills/**, areas: [basic-mode-3, app-skill], note: 스킬 본문·참고 문서(문구 확인 시험107 + 실행 시험 + 앱판 추출 — PC 전용 표식) }
+  - { path: agents/**, areas: [basic-mode-3, app-skill], note: 디자인파트장 정의(시험107 + 실행 시험 + 앱판 추출) }
+  - { path: app-skill/**, areas: [app-skill], note: 앱판 포함 목록·입구 틀(make-together 4a) }
+
+  # ---------- 시험 자료 ----------
+  - { path: evals/rfp-analysis/sample-hanbit/**, areas: [precise-flow, rehearsal-fixes], note: 샘플 제안요청서 }
+  - { path: evals/design/variance/**, areas: [basic-mode-2], note: 편차 평가 도구(시험103) }
+  - { path: profiles/**, areas: [precise-flow, rehearsal-fixes], note: KRDS 프로필 }
+  - { path: examples/**, areas: [desk-sync, four-docs, rehearsal-fixes], note: 예시 프로젝트 }
+
+  # ---------- 기록 문서 — 시험 대상 아님 ----------
+  - { path: evals/closed-beta/**, areas: none, note: 클로즈베타 진행표 }
+  - { path: evals/internal-test/**, areas: none, note: 내부 시험 기록 }
+  - { path: evals/**/README.md, areas: none, note: 평가 안내 문서 }
+  - { path: skill-evals-missing/**, areas: none, note: 스킬 실행 시험 — 참고 문서가 없으면 멈추는지(node skill-evals-missing/run.mjs로 따로) }
+  - { path: skill-evals/**, areas: none, note: 스킬 실행 시험(claude plugin eval로 따로 — skill-evals/README.md) }
+  - { path: README.md, areas: none }
+  - { path: CLAUDE.md, areas: none, note: 저장소 작업 규칙 }

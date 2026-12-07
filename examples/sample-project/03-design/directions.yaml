@@ -1,0 +1,43 @@
+# 디자인 방향 후보 — 후보 한 줄 = 한 안. 선택은 `paxis design choose`, 조절값은 `paxis design params`로.
+directions:
+  - {"id":"DIR-A","name":"목록 먼저","leads_with":"여섯 제품 목록","structure":"제목 + 3열 제품 격자","solves":["가격·정보를 쉽게 읽는다"],"tradeoffs":["첫 화면의 감성 약함","같은 카드 반복"],"previews":["03-design/directions/DIR-A.html"],"shots":{"desktop":"03-design/directions/a-desk.png"},"status":"rejected","from":["INS-018-gv664v"],"fit":[{"criterion":"가격·정보를 쉽게 읽는다","level":"strong"},{"criterion":"제품 사진이 크게 보인다(CR-001)","level":"weak"}],"decision":"DEC-005-d8allb"}
+  - {"id":"DIR-B","name":"제품 사진 먼저","leads_with":"큰 제품 사진","structure":"큰 사진 히어로 + 둥근 제품 카드 3열","solves":["첫 화면에서 겨울 신제품이 바로 보인다","제품 사진이 크게 보인다(CR-001)"],"tradeoffs":["한 화면에 보이는 제품 수가 적음"],"previews":["03-design/directions/DIR-B.html"],"shots":{"desktop":"03-design/directions/b-desk.png","mobile":"03-design/directions/b-mob.png"},"status":"chosen","from":["INS-018-gv664v","INS-019-jl4sr1"],"fit":[{"criterion":"첫 화면에서 겨울 신제품이 바로 보인다","level":"strong"},{"criterion":"제품 사진이 크게 보인다(CR-001)","level":"strong"},{"criterion":"가격·정보를 쉽게 읽는다","level":"partial"}],"decision":"DEC-005-d8allb"}
+recommendation:
+  pick: DIR-B
+  why:
+    - 첫 화면에서 겨울 신제품이 바로 보인다
+    - 제품 사진이 크게 보인다(CR-001)
+  risks:
+    - 한 화면에 보이는 제품 수가 줄어 목록은 스크롤로 봄
+  ask:
+    - 제품 사진을 고화질로 받을 수 있는지
+  by: Claude
+variants:
+  - id: V1
+    direction: DIR-B
+    about: 제목 표현
+    scene: 첫 화면
+    fixed:
+      - 구조
+      - 콘텐츠
+      - 사진 크기
+    options:
+      - key: a
+        label: 굵고 단단하게
+        preview: 03-design/directions/V1-a.html
+        shot: 03-design/directions/v1a.png
+      - key: b
+        label: 크고 가볍게
+        preview: 03-design/directions/V1-b.html
+        shot: 03-design/directions/v1b.png
+    recommendation:
+      pick: b
+      why:
+        - 부드럽고 감성 있게 — 가벼운 굵기가 둥근 카드와 어울림
+        - 제목은 크게 가되 본문은 읽기 편하게
+    from:
+      - INS-020-ux9lly
+      - INS-021-erskkw
+    chosen: b
+    decision: DEC-006-m41775
+    by: 박디자인

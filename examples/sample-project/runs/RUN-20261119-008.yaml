@@ -1,0 +1,112 @@
+# P.AXIS 실행 기록 — 공용 명령이 자동으로 작성합니다
+run_id: RUN-20261119-008
+task_key: 06-ops:handover:main
+mode: first
+skill: handover@0.1.0
+model: claude-opus-5-5
+executor: 실행자F
+brief: null
+started_at: 2026-11-19T02:04:21.409Z
+updated_at: 2026-11-19T02:05:26.510Z
+ended_at: 2026-11-19T02:05:26.460Z
+status: review
+last_step: acceptance
+parent_run: null
+inputs:
+  - path: requirements.yaml
+    commit: f8fbad2a15c72173e2a248fca6383fce12ba6508
+    sha256: a86ca31ee7507cca7b83da9c95deb8667b750410a31e9833611c790e5fad472e
+  - path: verification.yaml
+    commit: 205c44feadb0318dd1ce1e8cd4e2f9ec41ffae8c
+    sha256: 3a463f43c24c4502ff4e9c674d0afaa86df81ade260c4212152b726484c1b57d
+  - path: 05-dev/verification-report.md
+    commit: 205c44feadb0318dd1ce1e8cd4e2f9ec41ffae8c
+    sha256: ed1c3e88aa39765913a985f840b5ba40b1cebb6f5bbd7b55c625c36698cafd19
+outputs:
+  - kind: file
+    locator: 06-ops/delivery-01/manifest.yaml
+    external_id: null
+    sha256: b32b2450537e5095ad32d95a0f10542596e153e79928734ff003602617ce4dc9
+  - kind: file
+    locator: 06-ops/operation-guide.md
+    external_id: null
+    sha256: fbb1fe21fec9d9725bee0238bfafba7786b354887a87c16acc148a0a11df2b5b
+  - kind: file
+    locator: 06-ops/handover.md
+    external_id: null
+    sha256: e2c21e5d8df4c5d0546c87e83638c1c6f1a6efef6380baaa6a04ba09c735e722
+checks:
+  - name: verification
+    result: skip
+    detail: "검증 미완료(통과 아님): 완료 2/8, 미완료 REQ-002·003·004·005·007·008. 6단계 근거 추가(verify add)는 5단계 승인본 verification.yaml을 바꿔 납품 묶음이 거부되어 되돌림"
+failure: null
+instructions:
+  - id: INS-012
+    at: 2026-11-19T02:04:21.502Z
+    by: 이피엠
+    kind: start
+    text: 납품 준비해 줘.
+    result: partial
+    outcome: 운영가이드·인수인계서 작성, 납품 묶음 1차(delivery-01, 승인 5건·파일 32개), 고객 검수 회신 보관(sources/approvals/acceptance.txt). 교육 기록은 실시하지 않아 만들지 않음. 검증 미완료 6건은 인수인계서 남은 일에 적음
+    resolved_at: 2026-11-19T02:05:25.938Z
+    resolved_by: 실행자F
+    outputs:
+      - 06-ops/operation-guide.md
+      - 06-ops/handover.md
+      - 06-ops/delivery-01/manifest.yaml
+      - sources/approvals/acceptance.txt
+  - id: INS-013
+    at: 2026-11-19T02:04:45.218Z
+    by: 이피엠
+    kind: answer
+    asked: 납품 형식(무엇을 어떤 형태로), 교육 일정, 하자보수 시작일을 정해 주세요.
+    text: (답 없음 — 대본에 납품 형식·교육 일정·하자보수 시작일 답이 없음. 교육은 실시하지 않음)
+    result: rejected
+    outcome: PM 답이 없어 납품 형식·하자보수 기간을 정하지 못함. 교육은 실시하지 않아 교육 기록을 만들지 않음. 문서에 미정으로 적음
+    resolved_at: 2026-11-19T02:05:25.363Z
+    resolved_by: 실행자F
+    outputs:
+      - 06-ops/handover.md
+      - 06-ops/operation-guide.md
+events:
+  - at: 2026-11-19T02:04:21.502Z
+    event: start
+    detail: mode=first
+  - at: 2026-11-19T02:04:45.219Z
+    event: instruction
+    detail: answer
+  - at: 2026-11-19T02:04:45.686Z
+    event: step
+    detail: docs
+  - at: 2026-11-19T02:04:46.270Z
+    event: output
+    detail: 06-ops/operation-guide.md
+  - at: 2026-11-19T02:04:46.994Z
+    event: output
+    detail: 06-ops/handover.md
+  - at: 2026-11-19T02:04:56.684Z
+    event: step
+    detail: pack
+  - at: 2026-11-19T02:05:22.736Z
+    event: step
+    detail: acceptance
+  - at: 2026-11-19T02:05:23.205Z
+    event: output
+    detail: 06-ops/delivery-01/manifest.yaml
+  - at: 2026-11-19T02:05:23.667Z
+    event: output
+    detail: 06-ops/operation-guide.md
+  - at: 2026-11-19T02:05:24.185Z
+    event: output
+    detail: 06-ops/handover.md
+  - at: 2026-11-19T02:05:24.711Z
+    event: check
+    detail: verification=skip
+  - at: 2026-11-19T02:05:25.366Z
+    event: instruction-result
+    detail: INS-013=rejected
+  - at: 2026-11-19T02:05:25.939Z
+    event: instruction-result
+    detail: INS-012=partial
+  - at: 2026-11-19T02:05:26.461Z
+    event: finish:review

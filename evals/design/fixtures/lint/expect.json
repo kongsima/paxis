@@ -1,0 +1,61 @@
+{
+  "spec": "lint-1",
+  "components": [
+    "CMP-001",
+    "CMP-002"
+  ],
+  "fonts": [
+    "PaxisNoSuchFont"
+  ],
+  "width": 1440,
+  "files": {
+    "overflow-fail.html": {
+      "overflow": "fail"
+    },
+    "overflow-pass.html": {
+      "overflow": "pass"
+    },
+    "clip-fail.html": {
+      "clip": "fail"
+    },
+    "clip-ellipsis-pass.html": {
+      "clip": "pass"
+    },
+    "font-fail.html": {
+      "font": "fail"
+    },
+    "font-pass.html": {
+      "font": "pass"
+    },
+    "contrast-fail.html": {
+      "contrast": "fail"
+    },
+    "contrast-pass.html": {
+      "contrast": "pass"
+    },
+    "contrast-image-unverified.html": {
+      "contrast": "unverified"
+    },
+    "stress-missing.html": {
+      "stress": "unverified"
+    },
+    "stress-ok.html": {
+      "stress": "pass"
+    },
+    "a11y-fail.html": {
+      "a11y": "fail"
+    },
+    "component-bypass-fail.html": {
+      "component": "fail"
+    },
+    "component-ok.html": {
+      "component": "pass"
+    },
+    "placeholder-fail.html": {
+      "placeholder": "fail"
+    },
+    "placeholder-pass.html": {
+      "placeholder": "pass"
+    }
+  }
+}

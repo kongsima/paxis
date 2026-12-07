@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "approvals/APV-*.yaml — 승인 묶음",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "approval_id",
+    "task_key",
+    "run_id",
+    "stage",
+    "inputs",
+    "source_commit",
+    "artifacts",
+    "checks",
+    "approver",
+    "approved_at",
+    "status",
+    "invalidated_by"
+  ],
+  "properties": {
+    "approval_id": {
+      "type": "string",
+      "pattern": "^APV-\\d{8}-\\d{3}(-[a-z0-9]{6})?$"
+    },
+    "task_key": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "stage": {
+      "enum": [
+        "01-rfp",
+        "02-planning",
+        "03-design",
+        "04-proposal",
+        "05-dev",
+        "06-ops"
+      ]
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "commit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^((req|prj):|ver:\\d+:)?[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "source_commit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "locator",
+          "sha256"
+        ],
+        "properties": {
+          "locator": {
+            "type": "string"
+          },
+          "archive": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^((req|prj):|ver:\\d+:)?[a-f0-9]{64}$"
+          },
+          "deploy_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "result"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "fail",
+              "skip",
+              "conditional"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "approver": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "승인한 사람 — project.yaml people에 역할→사람 연결이 있으면 “이름(역할)”, 없으면 역할 이름(이 경우 누가 했는지 확인 못함)"
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "승인 메모(approval approve --note) — 승인하며 남긴 말"
+    },
+    "approved_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "client_evidence": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "approved",
+        "needs_review",
+        "revoked"
+      ]
+    },
+    "invalidated_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requirements"
+      ],
+      "properties": {
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tokens": {
+          "type": "boolean"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "req_hashes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^((req|prj):|ver:\\d+:)?[a-f0-9]{64}$"
+          }
+        }
+      }
+    }
+  }
+}

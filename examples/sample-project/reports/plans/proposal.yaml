@@ -1,0 +1,147 @@
+# 편집 계획(proposal) — 파생 기록(사실 원본 아님). 도구 초안(--draft-plan) 위에 Claude가 결론(say)·설명(body)·문장 종류(kind)·화면 설명 표시(marks)·확대(crop·focus)·협의 주제(groups)를 기록에 근거해 씀.
+# 숫자·상태·원문은 적지 않는다(그릴 때마다 기록에서 읽음). 예시 프로젝트용 — 사람 확인(reviewed_by)이 비어 있으므로 결과물은 ‘검토본’으로 표시된다.
+kind: proposal
+based_on:
+  - file: 03-design/directions.yaml
+    sha256: a6b29eb9b309922587e53dc0586ed1b963a264aedde5e49e73fb24152d1a46a1
+  - file: 03-design/direction.yaml
+    sha256: eff785247f2db324b71b520c85a1385294a5109e53f29bf6e605da50e07f7f08
+  - file: requirements.yaml
+    sha256: a86ca31ee7507cca7b83da9c95deb8667b750410a31e9833611c790e5fad472e
+  - file: verification.yaml
+    sha256: 3a463f43c24c4502ff4e9c674d0afaa86df81ade260c4212152b726484c1b57d
+  - file: change-requests.yaml
+    sha256: 04a4d22c4fcb9305eaec9a3499ae5918407be828e7a869536ef55b180795520f
+  - file: 04-proposal/review-02/manifest.yaml
+    sha256: 1a1a9705703b122308d93119221990d0df834361f1c5d4fb71e8d962c52f29b0
+drafted_by: paxis
+edited_by: Claude
+reviewed_by: null
+parts: {}
+slides:
+  - id: cover
+    layout: cover
+    kind: grounded_explanation
+    cover_title: |-
+      겨울 신제품,
+      사진으로 먼저.
+    cover_sub: 사진 확대 의견을 반영한 2차 시안입니다. 오늘 확인할 것은 사진 크기와 정보 배치입니다.
+    refs:
+      - CR-001
+  - id: screen
+    layout: hero
+    part: 제안의 중심
+    kind: grounded_explanation
+    say: 사진의 비중을 높이고, 정보는 간결하게
+    marks:
+      - x: 50
+        y: 11
+        text: 신제품 제목과 짧은 소개
+      - x: 38
+        y: 52
+        text: 1:1 제품 사진 — 넓은 화면에서도 두 칸
+      - x: 38
+        y: 90
+        text: 이름·가격·알레르기 정보(원고 대기)
+    body: |-
+      2차 시안의 첫 화면입니다. 제품 사진을 1:1로 크게 두 칸에 놓고, 이름·가격·알레르기 정보는 사진 아래에 둡니다.
+
+      실제 사진과 원고는 아직 자리 표시입니다.
+    refs:
+      - CR-001
+      - INS-008
+      - Q-002
+      - Q-004
+  - id: change-CR-001
+    layout: versus
+    part: 반영한 의견
+    kind: grounded_explanation
+    say: 같은 제품을 더 크게 보여 줍니다
+    body: 사진 비율을 4:3에서 1:1로, 넓은 화면의 목록을 3칸에서 2칸으로 바꿨습니다. 한 화면에 보이는 제품 수는 줄고, 사진 하나의 비중은 커졌습니다. 범위 안의 수정으로 기록됐고 일정 영향은 없습니다.
+    refs:
+      - CR-001
+      - INS-008
+  - id: basis
+    layout: versus
+    part: 방향을 고른 이유
+    kind: grounded_explanation
+    say: 정보의 양보다, 신제품의 첫인상을 우선했습니다
+    body: A안은 가격·정보를 빠르게 훑기 좋지만 사진이 작습니다. B안은 첫인상과 사진 크기를 우선하는 대신 한 화면의 제품 수가 줄어 목록은 스크롤로 봅니다.
+    refs:
+      - DEC-005-d8allb
+      - 03-design/directions.yaml
+  - id: reqs
+    layout: table
+    part: 필수 요구의 현재 상태
+    kind: fact_summary
+    say: 시안 확인과 구현 완료는 구분합니다
+    refs:
+      - REQ-001
+      - REQ-002
+      - REQ-003
+      - REQ-006
+      - REQ-007
+      - REQ-008
+  - id: checks
+    layout: flow
+    part: 공개까지 남은 확인
+    kind: proposal
+    say: 콘텐츠, 기능, 범위, 검수 조건을 차례로 확인합니다
+    groups:
+      - kicker: 콘텐츠
+        title: 실제 제품 정보 반영
+        text: 사진과 제품명·가격·알레르기 원고를 받아 자리 표시를 교체하고 다시 검증합니다.
+        questions:
+          - Q-002
+          - Q-004
+        reqs:
+          - REQ-002
+      - kicker: 기능·연결
+        title: 관리 방식과 배너 확인
+        text: 관리자 수정 요구와 정적 HTML 구현의 차이를 조정하고, 기존 사이트의 배너 연결을 확인합니다.
+        questions:
+          - Q-003
+          - Q-005
+        reqs:
+          - REQ-003
+          - REQ-007
+      - kicker: 범위
+        title: 추가·개선 범위 판단
+        text: 매장 안내 개선 범위와 인스타그램 표시 검토 결과를 정합니다.
+        questions:
+          - Q-006
+          - Q-007
+        reqs:
+          - REQ-004
+          - REQ-005
+      - kicker: 검수·공개
+        title: 조건을 정하고 공개 확인
+        text: 검수 기준과 확인할 기기·브라우저를 정하고, 실제 공개 상태를 확인합니다.
+        questions:
+          - Q-001
+          - Q-008
+        reqs:
+          - REQ-008
+    refs:
+      - Q-004
+      - Q-002
+      - REQ-002
+      - Q-003
+      - REQ-007
+      - Q-006
+      - Q-007
+      - REQ-004
+      - REQ-005
+      - Q-001
+      - Q-005
+      - Q-008
+      - REQ-003
+      - REQ-008
+  - id: asks
+    layout: decision
+    part: 이번에 정해 주실 것
+    kind: fact_summary
+    say: 두 가지 확인과 한 가지 별도 결정
+reader: 고객 담당자
+question: 이번 시안을 왜 제안하며, 무엇을 확인·결정해야 하는가
+action: "시안 확인 회신과 별도 결정(예: 추가 기능 견적)"

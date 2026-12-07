@@ -1,0 +1,14 @@
+# 기획 문서 템플릿(2026-12-04 설계안 2차 4-1) — 문서 내용(content.json)과 겉모습(이 폴더의 template.html)을 나눔.
+# 새 템플릿은 templates/doc/plan/<id>/ 에 template.html + template.yaml 을 넣으면 다음 동기화부터 팀데스크 목록에 나온다(코드 수정·팀데스크 다시 게시 없음).
+# template.html 이 채울 칸: <!--__TITLE__--> <!--__COVER__--> <!--__TOC__--> <!--__BODY__--> <!--__FOOT__--> /*__PT_TOKENS__*/ __FONT_URL__
+# needs: 문서 종류마다 내용에 반드시 있어야 하는 칸 — 비어 있으면 만들기 전에 알린다(doc plan make).
+id: basic
+name: 기본 문서형
+version: 1.0.0
+summary: 표지·목차·절 구성의 A4 문서. 와이어프레임은 흑백 상자 그림(로우파이).
+kinds: [proposal, ia, wire, kickoff]
+needs:
+  proposal: [understanding, goals, direction, schedule]
+  ia: [tree, screens]
+  wire: [screens]
+  kickoff: [overview, goals, scope, team, schedule, deliverables, comms, risks]

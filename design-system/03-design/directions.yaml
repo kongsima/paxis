@@ -1,0 +1,3 @@
+directions:
+  - { id: DIR-A, name: 처리할 일 먼저, leads_with: "내 검토·승인 대기와 막힌 작업", structure: "왼쪽 내비게이션 + 요약 카드 + 대기 목록 표 + 진행 프로젝트 표", solves: ["지금 확인·처리할 일을 먼저", "검토·승인 의사결정"], tradeoffs: ["프로젝트 전체 지도는 한 단계 아래(프로젝트 화면)"], previews: [preview/teamdesk.html], status: candidate }
+  - { id: DIR-B, name: 프로젝트 지도 먼저, leads_with: "프로젝트별 6단계 진행 지도", structure: "프로젝트 카드 격자 + 단계 진행 막대", solves: ["전체 진행 현황 파악"], tradeoffs: ["개인이 처리할 일이 묻힘"], previews: [preview/teamdesk.html], status: candidate }

@@ -1,0 +1,20 @@
+{
+  "name": "paxis-tools",
+  "version": "0.8.0",
+  "private": true,
+  "type": "module",
+  "description": "P.AXIS 공용 검사·기록 도구",
+  "bin": {
+    "paxis": "./paxis.mjs"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "pdfjs-dist": "^4.10.38",
+    "pptxgenjs": "3.12.0",
+    "yaml": "2.9.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

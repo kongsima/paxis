@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "qa.yaml — 디자인·화면 검수 기록 (paxis qa 명령이 씁니다)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "items"
+  ],
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "target",
+          "area",
+          "result",
+          "at",
+          "by"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^QA-\\d{3,4}(-[a-z0-9]{6})?$"
+          },
+          "target": {
+            "type": "string",
+            "description": "검수 대상(파일·SCR 번호·컴포넌트)"
+          },
+          "check": {
+            "type": "string",
+            "description": "검수표 항목 번호(profiles/common/checks.yaml 등)"
+          },
+          "area": {
+            "enum": [
+              "basic",
+              "consistency",
+              "craft"
+            ],
+            "description": "기본 품질 / 일관성 / 디자인 완성도"
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "fail",
+              "deviation",
+              "unverified",
+              "na",
+              "suggestion"
+            ],
+            "description": "통과 / 필수 결함 / 승인 의도 이탈 / 확인 못함 / 해당 없음 / 선택적 제안"
+          },
+          "note": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string",
+            "description": "근거(캡처·검사 결과·대조한 기준)"
+          },
+          "evidence_kind": {
+            "enum": [
+              "tool",
+              "screenshot",
+              "interaction",
+              "source-review",
+              "manual",
+              "reference-compare",
+              "visual-regression"
+            ],
+            "description": "근거 종류 — reference-compare: 참고 자료와 방향 대조(사람 판단), visual-regression: 승인한 우리 화면 대비 회귀"
+          },
+          "next": {
+            "type": "string",
+            "description": "확인 못함일 때 추가로 확인할 방법(필수)"
+          },
+          "source": {
+            "type": "string",
+            "description": "검수 주체(사람 이름·도구 이름)"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "by": {
+            "type": "string"
+          },
+          "run": {
+            "type": "string",
+            "pattern": "^RUN-\\d{8}-\\d{3}(-[a-z0-9]{6})?$"
+          },
+          "basis": {
+            "type": "string",
+            "description": "어긋난 기준 — direction.yaml 규칙 문장, ref:<참고 자료>, DEC·REQ 번호"
+          },
+          "impact": {
+            "type": "string",
+            "description": "사용자·표현에 주는 실제 영향"
+          },
+          "fix": {
+            "type": "string",
+            "description": "핵심 표현을 유지하면서 해결할 방법"
+          },
+          "keep": {
+            "type": "string",
+            "description": "유지할 매력 — 살려야 할 핵심 표현과 장점(화면·요소 위치)"
+          },
+          "changes": {
+            "type": "string",
+            "description": "해결 과정에서 바뀌는 부분과 그 이유"
+          },
+          "decision": {
+            "type": "string",
+            "pattern": "^DEC-\\d{3,4}(-[a-z0-9]{6})?$",
+            "description": "이탈을 새 방향으로 받아들인 결정 번호"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>디자인 스타일 가이드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --sg-bg: #f7f8fa; --sg-panel: #ffffff; --sg-line: #e2e5ea; --sg-text: #1a1d21; --sg-muted: #5c6470; --sg-accent: #2f5bd3;
+    --sg-ok: #1f7a4d; --sg-ok-bg: #e7f5ee; --sg-bad: #b42318; --sg-bad-bg: #fdecea; --sg-warn: #a35a00; --sg-warn-bg: #fff3e0;
+  }
+  :root{--color-primary: #1f4fb8;--color-primary-strong: #163a87;--color-secondary: #0f766e;--color-danger: #b42318;--color-text: #1a1d21;--color-text-muted: #5c6470;--color-surface: #ffffff;--color-background: #f5f7fa;--color-line: #d9dee5;--color-link: #1f4fb8;--font-family-base: Pretendard, "Malgun Gothic", sans-serif;--font-heading-1-font-family: Pretendard, "Malgun Gothic", sans-serif;--font-heading-1-font-size: 32px;--font-heading-1-font-weight: 700;--font-heading-1-line-height: 1.3;--font-heading-2-font-family: Pretendard, "Malgun Gothic", sans-serif;--font-heading-2-font-size: 24px;--font-heading-2-font-weight: 700;--font-heading-2-line-height: 1.35;--font-body-font-family: Pretendard, "Malgun Gothic", sans-serif;--font-body-font-size: 17px;--font-body-font-weight: 400;--font-body-line-height: 1.6;--font-caption-font-family: Pretendard, "Malgun Gothic", sans-serif;--font-caption-font-size: 14px;--font-caption-font-weight: 400;--font-caption-line-height: 1.5;--space-xs: 4px;--space-sm: 8px;--space-md: 16px;--space-lg: 24px;--space-xl: 40px;--radius-sm: 4px;--radius-md: 8px}
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sg-bg); color: var(--sg-text); font: 15px/1.6 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
+  .sg-head { background: var(--sg-panel); border-bottom: 1px solid var(--sg-line); padding: 24px 16px 16px; }
+  .sg-title { margin: 0; font-size: 24px; }
+  .sg-meta { margin: 6px 0 0; color: var(--sg-muted); font-size: 13px; overflow-wrap: anywhere; }
+  .sg-nav { display: flex; gap: 4px; overflow-x: auto; padding: 8px 16px; background: var(--sg-panel); border-bottom: 1px solid var(--sg-line); position: sticky; top: 0; z-index: 1; }
+  .sg-nav a { color: var(--sg-muted); text-decoration: none; padding: 6px 10px; border-radius: 6px; white-space: nowrap; font-size: 14px; }
+  .sg-nav a:hover, .sg-nav a:focus-visible { background: var(--sg-bg); color: var(--sg-text); outline: 2px solid var(--sg-accent); outline-offset: -2px; }
+  main.sg-main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  .sg-section { background: var(--sg-panel); border: 1px solid var(--sg-line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .sg-section h2 { margin: 0 0 4px; font-size: 19px; }
+  .sg-lead { margin: 0 0 12px; color: var(--sg-muted); font-size: 14px; }
+  .sg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; list-style: none; margin: 0; padding: 0; }
+  .sg-swatch { border: 1px solid var(--sg-line); border-radius: 10px; overflow: hidden; }
+  .sg-chip { height: 64px; }
+  .sg-swatch p { margin: 0; padding: 8px 10px; font-size: 13px; }
+  .sg-swatch code, .sg-row code { font-size: 12px; color: var(--sg-muted); }
+  .sg-badge { display: inline-block; border-radius: 999px; padding: 0 8px; font-size: 12px; margin: 2px 4px 0 0; background: var(--sg-bg); color: var(--sg-muted); }
+  .sg-badge.ok { background: var(--sg-ok-bg); color: var(--sg-ok); } .sg-badge.bad { background: var(--sg-bad-bg); color: var(--sg-bad); } .sg-badge.warn { background: var(--sg-warn-bg); color: var(--sg-warn); }
+  .sg-list { list-style: none; margin: 0; padding: 0; }
+  .sg-row { display: grid; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--sg-line); }
+  .sg-row:last-child { border-bottom: 0; }
+  .sg-bar { height: 12px; background: var(--sg-accent); border-radius: 3px; }
+  .sg-cmp { border: 1px solid var(--sg-line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .sg-cmp h3 { margin: 0; font-size: 17px; }
+  .sg-preview { width: 100%; min-height: 96px; border: 1px dashed var(--sg-line); border-radius: 8px; background: #fff; margin: 10px 0; }
+  .sg-cmp dl { display: grid; grid-template-columns: 1fr; gap: 2px 12px; margin: 0; font-size: 14px; }
+  .sg-cmp dt { color: var(--sg-muted); font-weight: 600; margin-top: 6px; }
+  .sg-cmp dd { margin: 0; }
+  .sg-cmp ul { margin: 0; padding-left: 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--sg-line); vertical-align: top; }
+  th { color: var(--sg-muted); }
+  .sg-table-wrap { overflow-x: auto; }
+  .sg-foot { color: var(--sg-muted); font-size: 13px; text-align: center; padding: 8px 16px 32px; }
+  @media (min-width: 640px) { .sg-grid { grid-template-columns: repeat(3, 1fr); } .sg-row { grid-template-columns: 220px 1fr; align-items: center; } }
+  @media (min-width: 960px) { .sg-grid { grid-template-columns: repeat(5, 1fr); } .sg-cmp dl { grid-template-columns: 140px 1fr; } .sg-cmp dt { margin-top: 0; } }
+</style>
+</head>
+<body>
+<header class="sg-head">
+  <h1 class="sg-title" id="sg-title">디자인 스타일 가이드</h1>
+  <p class="sg-meta" id="sg-meta"></p>
+</header>
+<nav class="sg-nav" aria-label="스타일 가이드 목차" id="sg-nav"></nav>
+<main class="sg-main" id="sg-main"></main>
+<p class="sg-foot" id="sg-foot"></p>
+<script type="application/json" id="sg-data">{"title":"해든시립도서관 좌석 예약 디자인 스타일 가이드","project":"해든시립도서관(가상) 해든시립도서관 좌석 예약(예시)","basis":"KRDS 표준형(판본은 질의서 Q-003 답변 기준) + 해든시립도서관 CI","version":"1.0","principles":["누구나 한 번에 좌석을 찾고 예약할 수 있게, 정보는 잔여석 → 예약 → 확인 순서로 보인다","색만으로 상태를 구분하지 않는다(글자·아이콘 함께)"],"generated":"2026-11-19 10:35","tokens":[{"name":"color.primary","type":"color","text":"#1F4FB8","description":"주요 버튼·링크·강조","css":"#1f4fb8","contrast":{"white":7.32,"black":2.87}},{"name":"color.primary-strong","type":"color","text":"#163A87","description":"주요 버튼 눌림·호버","css":"#163a87","contrast":{"white":10.56,"black":1.99}},{"name":"color.secondary","type":"color","text":"#0F766E","description":"보조 강조(좌석 가능)","css":"#0f766e","contrast":{"white":5.47,"black":3.84}},{"name":"color.danger","type":"color","text":"#B42318","description":"오류·마감","css":"#b42318","contrast":{"white":6.57,"black":3.19}},{"name":"color.text","type":"color","text":"#1A1D21","description":null,"css":"#1a1d21","contrast":{"white":16.91,"black":1.24}},{"name":"color.text-muted","type":"color","text":"#5C6470","description":null,"css":"#5c6470","contrast":{"white":5.98,"black":3.51}},{"name":"color.surface","type":"color","text":"#FFFFFF","description":null,"css":"#ffffff","contrast":{"white":1,"black":21}},{"name":"color.background","type":"color","text":"#F5F7FA","description":null,"css":"#f5f7fa","contrast":{"white":1.07,"black":19.57}},{"name":"color.line","type":"color","text":"#D9DEE5","description":null,"css":"#d9dee5","contrast":{"white":1.35,"black":15.53}},{"name":"color.link","type":"color","text":"#1F4FB8","description":null,"css":"#1f4fb8","contrast":{"white":7.32,"black":2.87}},{"name":"font.family.base","type":"fontFamily","text":"Pretendard, \"Malgun Gothic\", sans-serif","description":null,"style":"font-family:Pretendard, \"Malgun Gothic\", sans-serif"},{"name":"font.heading-1","type":"typography","text":"fontFamily Pretendard,Malgun Gothic,sans-serif · fontSize 32px · fontWeight 700 · lineHeight 1.3","description":null,"style":"font-family:Pretendard, \"Malgun Gothic\", sans-serif;font-size:32px;font-weight:700;line-height:1.3"},{"name":"font.heading-2","type":"typography","text":"fontFamily Pretendard,Malgun Gothic,sans-serif · fontSize 24px · fontWeight 700 · lineHeight 1.35","description":null,"style":"font-family:Pretendard, \"Malgun Gothic\", sans-serif;font-size:24px;font-weight:700;line-height:1.35"},{"name":"font.body","type":"typography","text":"fontFamily Pretendard,Malgun Gothic,sans-serif · fontSize 17px · fontWeight 400 · lineHeight 1.6","description":null,"style":"font-family:Pretendard, \"Malgun Gothic\", sans-serif;font-size:17px;font-weight:400;line-height:1.6"},{"name":"font.caption","type":"typography","text":"fontFamily Pretendard,Malgun Gothic,sans-serif · fontSize 14px · fontWeight 400 · lineHeight 1.5","description":null,"style":"font-family:Pretendard, \"Malgun Gothic\", sans-serif;font-size:14px;font-weight:400;line-height:1.5"},{"name":"space.xs","type":"dimension","text":"4px","description":null,"px":4},{"name":"space.sm","type":"dimension","text":"8px","description":null,"px":8},{"name":"space.md","type":"dimension","text":"16px","description":null,"px":16},{"name":"space.lg","type":"dimension","text":"24px","description":null,"px":24},{"name":"space.xl","type":"dimension","text":"40px","description":null,"px":40},{"name":"radius.sm","type":"dimension","text":"4px","description":null,"px":4},{"name":"radius.md","type":"dimension","text":"8px","description":null,"px":8}],"components":[{"id":"CMP-001","name":"기본 버튼","group":"버튼","origin":"official","source":"KRDS 버튼(기본형)","description":"화면의 주된 행동 하나에만 쓴다.","usage":["한 화면에 하나","문구는 동사로 끝낸다(예약하기)"],"dont":["두 개 이상 나란히 두지 않는다"],"states":["기본","호버","포커스","눌림","비활성"],"tokens":["color.primary","color.primary-strong","radius.md","space.md"],"a11y":["명도 대비 4.5:1 이상","키보드 포커스 표시","최소 터치 영역 44px"],"screens":["SCR-002"],"reqs":["REQ-002"],"preview":"\u003cbutton style=\"background:var(--color-primary);color:#fff;border:0;border-radius:var(--radius-md);padding:12px var(--space-md);font-size:17px\">좌석 예약하기\u003c/button> \u003cbutton disabled style=\"background:var(--color-line);color:var(--color-text-muted);border:0;border-radius:var(--radius-md);padding:12px var(--space-md);font-size:17px\">예약 마감\u003c/button>","status":"review"},{"id":"CMP-002","name":"좌석 배치도 칸","group":"콘텐츠","origin":"custom","change_reason":"KRDS에 좌석 배치 컴포넌트가 없어 새로 만듦. 잔여·예약·선택 상태를 글자와 모양으로 함께 구분","description":"좌석 하나의 상태를 보여 주고 고를 수 있게 한다.","states":["이용 가능","예약됨","선택함","이용 불가"],"tokens":["color.secondary","color.line","color.danger","radius.sm"],"a11y":["상태를 글자로도 표시","화면 낭독기에 좌석 번호와 상태를 읽어 줌"],"screens":["SCR-002"],"reqs":["REQ-003"],"preview":"\u003cspan style=\"display:inline-grid;place-items:center;width:56px;height:56px;margin:4px;border:2px solid var(--color-secondary);border-radius:var(--radius-sm);color:var(--color-secondary);font-weight:700\">A12\u003cbr>\u003csmall>가능\u003c/small>\u003c/span>\u003cspan style=\"display:inline-grid;place-items:center;width:56px;height:56px;margin:4px;background:var(--color-line);border-radius:var(--radius-sm);color:var(--color-text-muted)\">A13\u003cbr>\u003csmall>예약됨\u003c/small>\u003c/span>","status":"draft"}],"issues":["CMP-002 좌석 배치도 칸: KRDS 프로젝트 전용 컴포넌트 — 사용성·접근성·시각 일관성 별도 검토 필요"],"exceptions":[],"cssVars":"--color-primary: #1f4fb8;--color-primary-strong: #163a87;--color-secondary: #0f766e;--color-danger: #b42318;--color-text: #1a1d21;--color-text-muted: #5c6470;--color-surface: #ffffff;--color-background: #f5f7fa;--color-line: #d9dee5;--color-link: #1f4fb8;--font-family-base: Pretendard, \"Malgun Gothic\", sans-serif;--font-heading-1-font-family: Pretendard, \"Malgun Gothic\", sans-serif;--font-heading-1-font-size: 32px;--font-heading-1-font-weight: 700;--font-heading-1-line-height: 1.3;--font-heading-2-font-family: Pretendard, \"Malgun Gothic\", sans-serif;--font-heading-2-font-size: 24px;--font-heading-2-font-weight: 700;--font-heading-2-line-height: 1.35;--font-body-font-family: Pretendard, \"Malgun Gothic\", sans-serif;--font-body-font-size: 17px;--font-body-font-weight: 400;--font-body-line-height: 1.6;--font-caption-font-family: Pretendard, \"Malgun Gothic\", sans-serif;--font-caption-font-size: 14px;--font-caption-font-weight: 400;--font-caption-line-height: 1.5;--space-xs: 4px;--space-sm: 8px;--space-md: 16px;--space-lg: 24px;--space-xl: 40px;--radius-sm: 4px;--radius-md: 8px","fontLinks":"\u003clink rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css\">"}</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById('sg-data').textContent);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  if (!D) { $('sg-main').textContent = '데이터가 없습니다. paxis styleguide로 다시 만드세요.'; return; }
+  document.title = D.title;
+  $('sg-title').textContent = D.title;
+  $('sg-meta').textContent = [D.project, D.basis && `기준: ${D.basis}`, D.version && `판 ${D.version}`, `토큰 ${D.tokens.length}개 · 컴포넌트 ${D.components.length}개`, `${D.generated} 생성`].filter(Boolean).join(' · ');
+  const ORIGIN = { official: ['공식 그대로', 'ok'], modified: ['허용 범위 변경', 'warn'], custom: ['프로젝트 전용', 'bad'] };
+  const STATUS = { draft: '초안', review: '검토 중', approved: '승인', exception: '예외 검토' };
+  const sections = [];
+  const sec = (id, title, lead, body) => { if (!body) return; sections.push([id, title]); return `<section class="sg-section" id="${id}" aria-labelledby="${id}-h"><h2 id="${id}-h">${title}</h2>${lead ? `<p class="sg-lead">${lead}</p>` : ''}${body}</section>`; };
+  const by = (type) => D.tokens.filter((t) => t.type === type);
+  const html = [];
+  if (D.principles.length) html.push(sec('principles', '디자인 원칙', '', `<ul>${D.principles.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`));
+  const colors = by('color');
+  if (colors.length) html.push(sec('color', '색상', '명도 대비는 흰 배경·검은 배경 위 글자 기준(접근성 기준 일반 글자 4.5:1, 큰 글자 3:1).',
+    `<ul class="sg-grid">${colors.map((t) => `<li class="sg-swatch"><div class="sg-chip" style="background:${esc(t.css)}" role="img" aria-label="${esc(t.name)} 색 견본"></div><p><strong>${esc(t.name)}</strong><br><code>${esc(t.css)}</code><br>
+      <span class="sg-badge ${t.contrast.white >= 4.5 ? 'ok' : t.contrast.white >= 3 ? 'warn' : 'bad'}">흰 배경 ${t.contrast.white}:1</span><span class="sg-badge ${t.contrast.black >= 4.5 ? 'ok' : t.contrast.black >= 3 ? 'warn' : 'bad'}">검은 배경 ${t.contrast.black}:1</span>${t.description ? `<br>${esc(t.description)}` : ''}</p></li>`).join('')}</ul>`));
+  const typo = D.tokens.filter((t) => ['typography', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight'].includes(t.type));
+  if (typo.length) html.push(sec('type', '글꼴', '', `<ul class="sg-list">${typo.map((t) => `<li class="sg-row"><span><strong>${esc(t.name)}</strong><br><code>${esc(t.type)} · ${esc(t.text)}</code></span><span style="${esc(t.style)}">가나다라마바사 ABC 123 — 누구나 같은 기준으로</span></li>`).join('')}</ul>`));
+  const dims = by('dimension');
+  if (dims.length) html.push(sec('space', '간격·크기', '', `<ul class="sg-list">${dims.map((t) => `<li class="sg-row"><span><strong>${esc(t.name)}</strong><br><code>${esc(t.text)}</code></span><span><span class="sg-bar" style="display:block;width:min(100%, ${t.px}px)" aria-hidden="true"></span></span></li>`).join('')}</ul>`));
+  const other = D.tokens.filter((t) => !['color', 'dimension', 'typography', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight'].includes(t.type));
+  if (other.length) html.push(sec('other', '그 밖의 토큰', '', `<div class="sg-table-wrap"><table><thead><tr><th scope="col">이름</th><th scope="col">유형</th><th scope="col">값</th></tr></thead><tbody>${other.map((t) => `<tr><td>${esc(t.name)}</td><td>${esc(t.type)}</td><td><code>${esc(t.text)}</code></td></tr>`).join('')}</tbody></table></div>`));
+  if (D.components.length) {
+    const groups = [...new Set(D.components.map((c) => c.group || '기타'))];
+    const counts = Object.keys(ORIGIN).map((k) => `${ORIGIN[k][0]} ${D.components.filter((c) => c.origin === k).length}`).join(' · ');
+    html.push(sec('components', '컴포넌트', `구분: ${counts}. 허용 범위 변경·프로젝트 전용은 바꾼 이유와 사용성·접근성 검토가 필요합니다.`, groups.map((g) => `<h3 style="margin:16px 0 8px">${esc(g)}</h3>` + D.components.filter((c) => (c.group || '기타') === g).map((c) => `<article class="sg-cmp" id="${esc(c.id)}">
+      <h3>${esc(c.name)} <span class="sg-badge ${ORIGIN[c.origin][1]}">${ORIGIN[c.origin][0]}</span>${c.status ? `<span class="sg-badge">${esc(STATUS[c.status] || c.status)}</span>` : ''}<span class="sg-badge">${esc(c.id)}</span></h3>
+      ${c.description ? `<p>${esc(c.description)}</p>` : ''}
+      ${c.preview ? `<iframe class="sg-preview" title="${esc(c.name)} 미리보기" sandbox srcdoc="${esc(`<!doctype html><meta charset=utf-8>${D.fontLinks}<style>:root{${D.cssVars}}body{margin:16px;font-family:var(--font-family-base, system-ui, sans-serif)}${c.preview_css || ''}</style>${c.preview}`)}"></iframe>` : ''}
+      <dl>
+        ${c.source ? `<dt>기준</dt><dd>${esc(c.source)}</dd>` : ''}
+        ${c.change_reason ? `<dt>바꾼 이유</dt><dd>${esc(c.change_reason)}</dd>` : ''}
+        ${c.usage?.length ? `<dt>쓰는 법</dt><dd><ul>${c.usage.map((u) => `<li>${esc(u)}</li>`).join('')}</ul></dd>` : ''}
+        ${c.dont?.length ? `<dt>하지 말 것</dt><dd><ul>${c.dont.map((u) => `<li>${esc(u)}</li>`).join('')}</ul></dd>` : ''}
+        ${c.states?.length ? `<dt>상태</dt><dd>${c.states.map(esc).join(' · ')}</dd>` : ''}
+        ${c.tokens?.length ? `<dt>토큰</dt><dd>${c.tokens.map((t) => `<code>${esc(t)}</code>`).join(' ')}</dd>` : ''}
+        ${c.a11y?.length ? `<dt>접근성</dt><dd><ul>${c.a11y.map((u) => `<li>${esc(u)}</li>`).join('')}</ul></dd>` : ''}
+        ${c.screens?.length || c.reqs?.length ? `<dt>쓰이는 곳</dt><dd>${[...(c.screens || []), ...(c.reqs || [])].map(esc).join(', ')}</dd>` : ''}
+      </dl></article>`).join('')).join('')));
+  }
+  if (D.issues.length) html.push(sec('check', '점검', '', `<ul>${D.issues.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`));
+  if (D.exceptions.length) html.push(sec('exceptions', '예외 목록', '토큰 이탈 검사에서 허용한 값(tokens/exceptions.yaml).', `<div class="sg-table-wrap"><table><thead><tr><th scope="col">값·파일</th><th scope="col">이유</th></tr></thead><tbody>${D.exceptions.map((e) => `<tr><td><code>${esc(e.value || e.file)}</code></td><td>${esc(e.reason)}</td></tr>`).join('')}</tbody></table></div>`));
+  html.push(sec('css', '개발용 CSS 변수', '토큰 원본에서 자동 생성. 개발에서는 이 변수만 씁니다.', `<pre style="white-space:pre-wrap;overflow-x:auto;font-size:12px;background:var(--sg-bg);padding:12px;border-radius:8px"><code>:root {\n${esc(D.cssVars.split(';').filter(Boolean).map((l) => '  ' + l.trim() + ';').join('\n'))}\n}</code></pre>`));
+  $('sg-main').innerHTML = html.filter(Boolean).join('');
+  $('sg-nav').innerHTML = sections.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('');
+  $('sg-foot').textContent = `원본: tokens/*.tokens.json · 03-design/components.yaml — 이 문서는 자동 생성됩니다. 고칠 때는 원본을 고치고 paxis styleguide로 다시 만드세요.`;
+})();
+</script>
+</body>
+</html>

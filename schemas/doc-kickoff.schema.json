@@ -1,0 +1,322 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paxis.local/schemas/doc-kickoff.schema.json",
+  "title": "기획 문서 내용 — kickoff (2026-12-04 설계안 2차 4-1)",
+  "description": "문서 내용(데이터). 겉모습은 templates/doc/plan/<템플릿>/template.html이 그림. 화면 번호는 공유 화면 목록(기획 버전 또는 화면 목록 초안)과 같아야 함 — doc plan make가 대조. 자료에 없는 수치·일정은 지어내지 않고 assumptions에.",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "screen": {
+          "type": "string",
+          "pattern": "^SCR-[0-9]{2,3}$"
+        },
+        "estimated": {
+          "type": "boolean"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          },
+          "maxItems": 30
+        }
+      },
+      "required": [
+        "name"
+      ]
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "kickoff"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "plan_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 40
+        },
+        "screens_from": {
+          "enum": [
+            "plan",
+            "draft",
+            "none"
+          ]
+        },
+        "materials": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "screens_from"
+      ]
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "maxItems": 20
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "maxItems": 10
+    },
+    "overview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "name",
+              "value"
+            ]
+          },
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "maxItems": 10,
+      "minItems": 1
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "in": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "maxItems": 20,
+          "minItems": 1
+        },
+        "out": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "in"
+      ]
+    },
+    "team": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "duty": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "maxItems": 16,
+      "minItems": 1
+    },
+    "schedule": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "phase": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "period": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "output": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phase"
+        ]
+      },
+      "maxItems": 16,
+      "minItems": 1
+    },
+    "deliverables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "stage": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "form": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "maxItems": 30,
+      "minItems": 1
+    },
+    "comms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "how": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "when": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "what"
+        ]
+      },
+      "maxItems": 12,
+      "minItems": 1
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "risk": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "plan": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "risk"
+        ]
+      },
+      "maxItems": 12,
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "title",
+    "basis",
+    "overview",
+    "goals",
+    "scope",
+    "team",
+    "schedule",
+    "deliverables",
+    "comms",
+    "risks"
+  ]
+}

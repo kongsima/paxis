@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "screens.yaml — 화면 목록",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "screens"
+  ],
+  "properties": {
+    "screens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "reqs"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^SCR-\\d{3,4}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "reqs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^REQ-\\d{3,4}$"
+            }
+          },
+          "notes": {
+            "type": "string"
+          },
+          "parent": {
+            "type": "string",
+            "pattern": "^SCR-\\d{3,4}$",
+            "description": "IA 상위 화면"
+          },
+          "kind": {
+            "enum": [
+              "page",
+              "section",
+              "popup",
+              "admin",
+              "external"
+            ],
+            "description": "화면 종류"
+          },
+          "functions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "이 화면의 주요 기능(기능정의 요약)"
+          },
+          "audience": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "주 사용자"
+          }
+        }
+      }
+    }
+  }
+}

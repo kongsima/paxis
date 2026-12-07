@@ -1,0 +1,16 @@
+# 고객 리뷰 묶음 — paxis review pack이 만듦. 고객에게 보인 파일의 지문(sha256)을 남겨 어떤 판을 보였는지 증명한다.
+round: 2
+title: 2차 시안 검토(제품 사진 확대 반영)
+created_at: 2026-11-19T02:01:08.065Z
+due: 2026-12-01
+contact: 박디자인(아트디렉터)
+asks:
+  - 제품 사진 크기(CR-001 반영)가 원하신 정도인지
+  - 색 느낌과 제품 정보 배치를 이대로 진행해도 되는지
+items:
+  - file: SCR-002-winter-new.html
+    from: 03-design/SCR-002-winter-new.html
+    sha256: 139b30f3af754a1bffe671141f5e4ab3dadb72978f232c6d97d18d88d9cbbc44
+  - file: tokens.css
+    from: 03-design/tokens.css
+    sha256: 3d0d11bf22a81e4fee45d4b96e9aa119e13cd4f2ea5cd277b03e694bd9bd55a4

@@ -1,0 +1,8 @@
+rfp_files: [sources/rfp.pdf]
+client: 한빛문화재단(가상)
+submission_deadline: 2026-12-05
+scope_notes: 누리집 디자인·구축 전체. 서버 인프라는 기관 제공.
+known_constraints: [서버는 기관 제공]
+design_profile_hint: krds
+reference_sites: []
+contact: 홍길동 주무관(가상)

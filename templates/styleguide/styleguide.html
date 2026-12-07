@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>디자인 스타일 가이드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
+<!--__FONTS__-->
+<style>
+  /* 바깥 틀 = P.AXIS 화면 공용 토큰(팀데스크와 같은 원본, --px- 접두어 — 고객 토큰과 겹치지 않게). 고객 디자인 토큰은 아래 별도 자리에 들어간다 */
+  /*__UI_TOKENS__*/
+  :root {
+    --sg-bg: var(--px-color-background); --sg-panel: var(--px-color-surface); --sg-subtle: var(--px-color-surface-subtle); --sg-line: var(--px-color-border); --sg-text: var(--px-color-text-primary); --sg-muted: var(--px-color-text-secondary); --sg-accent: var(--px-color-primary); --sg-shadow: var(--px-shadow-card);
+    --sg-ok: var(--px-color-success); --sg-ok-bg: var(--px-color-success-subtle); --sg-bad: var(--px-color-danger); --sg-bad-bg: var(--px-color-danger-subtle); --sg-warn: var(--px-color-warning); --sg-warn-bg: var(--px-color-warning-subtle);
+  }
+  /*__TOKENS_CSS__*/
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sg-bg); color: var(--sg-text); font: 15px/1.6 var(--px-font-family-base); letter-spacing: -0.01em; word-break: keep-all; }
+  .sg-head { background: var(--sg-panel); border-bottom: 1px solid var(--sg-line); padding: 24px 16px 16px; }
+  .sg-title { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.3; }
+  .sg-meta { margin: 6px 0 0; color: var(--sg-muted); font-size: 13px; overflow-wrap: anywhere; }
+  .sg-nav { display: flex; gap: 4px; overflow-x: auto; padding: 8px 16px; background: var(--sg-panel); border-bottom: 1px solid var(--sg-line); position: sticky; top: 0; z-index: 1; }
+  .sg-nav a { color: var(--sg-muted); text-decoration: none; padding: 6px 10px; border-radius: 6px; white-space: nowrap; font-size: 14px; }
+  .sg-nav a:hover { background: var(--sg-subtle); color: var(--sg-text); }
+  .sg-nav a:focus-visible { background: var(--sg-subtle); color: var(--sg-text); outline: 2px solid var(--sg-accent); outline-offset: -2px; }
+  main.sg-main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+  .sg-section { background: var(--sg-panel); border-radius: 16px; box-shadow: var(--sg-shadow); padding: 16px; margin-bottom: 24px; }
+  @media (min-width: 640px) { .sg-section { padding: 20px 24px; } main.sg-main { padding: 24px; } .sg-head { padding: 32px max(24px, calc((100% - 1100px) / 2 + 24px)) 24px; } .sg-nav { padding-left: max(16px, calc((100% - 1100px) / 2 + 16px)); padding-right: 16px; } }
+  .sg-section h2 { margin: 0 0 4px; font-size: 18px; font-weight: 700; }
+  .sg-lead { margin: 0 0 12px; color: var(--sg-muted); font-size: 14px; }
+  .sg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; list-style: none; margin: 0; padding: 0; }
+  .sg-swatch { border: 1px solid var(--sg-line); border-radius: 10px; overflow: hidden; }
+  .sg-chip { height: 64px; }
+  .sg-swatch p { margin: 0; padding: 8px 10px; font-size: 13px; }
+  .sg-swatch code, .sg-row code { font-size: 12px; color: var(--sg-muted); }
+  .sg-badge { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 500; margin: 2px 4px 0 0; background: var(--sg-subtle); color: var(--sg-muted); }
+  .sg-badge.ok { background: var(--sg-ok-bg); color: var(--sg-ok); } .sg-badge.bad { background: var(--sg-bad-bg); color: var(--sg-bad); } .sg-badge.warn { background: var(--sg-warn-bg); color: var(--sg-warn); }
+  .sg-list { list-style: none; margin: 0; padding: 0; }
+  .sg-row { display: grid; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--sg-line); }
+  .sg-row:last-child { border-bottom: 0; }
+  .sg-bar { height: 12px; background: var(--sg-accent); border-radius: 3px; }
+  .sg-cmp { border: 1px solid var(--sg-line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .sg-cmp h3 { margin: 0; font-size: 17px; }
+  .sg-preview { width: 100%; min-height: 96px; border: 1px dashed var(--sg-line); border-radius: 8px; background: #fff; margin: 10px 0; }
+  .sg-cmp dl { display: grid; grid-template-columns: 1fr; gap: 2px 12px; margin: 0; font-size: 14px; }
+  .sg-cmp dt { color: var(--sg-muted); font-weight: 600; margin-top: 6px; }
+  .sg-cmp dd { margin: 0; }
+  .sg-cmp ul { margin: 0; padding-left: 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--sg-line); vertical-align: top; }
+  th { color: var(--sg-muted); }
+  .sg-table-wrap { overflow-x: auto; }
+  .sg-foot { color: var(--sg-muted); font-size: 13px; text-align: center; padding: 8px 16px 32px; }
+  @media (min-width: 640px) { .sg-grid { grid-template-columns: repeat(3, 1fr); } .sg-row { grid-template-columns: 220px 1fr; align-items: center; } }
+  @media (min-width: 960px) { .sg-grid { grid-template-columns: repeat(5, 1fr); } .sg-cmp dl { grid-template-columns: 140px 1fr; } .sg-cmp dt { margin-top: 0; } }
+</style>
+</head>
+<body>
+<header class="sg-head">
+  <h1 class="sg-title" id="sg-title">디자인 스타일 가이드</h1>
+  <p class="sg-meta" id="sg-meta"></p>
+</header>
+<nav class="sg-nav" aria-label="스타일 가이드 목차" id="sg-nav"></nav>
+<main class="sg-main" id="sg-main"></main>
+<p class="sg-foot" id="sg-foot"></p>
+<script type="application/json" id="sg-data">/*__DATA__*/null</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById('sg-data').textContent);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  if (!D) { $('sg-main').textContent = '데이터가 없습니다. paxis styleguide로 다시 만드세요.'; return; }
+  document.title = D.title;
+  $('sg-title').textContent = D.title;
+  $('sg-meta').textContent = [D.project, D.basis && `기준: ${D.basis}`, D.version && `판 ${D.version}`, `토큰 ${D.tokens.length}개 · 컴포넌트 ${D.components.length}개`, `${D.generated} 생성`].filter(Boolean).join(' · ');
+  const ORIGIN = { official: ['공식 그대로', 'ok'], modified: ['허용 범위 변경', 'warn'], custom: ['프로젝트 전용', 'bad'] };
+  const STATUS = { draft: '초안', review: '검토 중', approved: '승인', exception: '예외 검토' };
+  const sections = [];
+  const sec = (id, title, lead, body) => { if (!body) return; sections.push([id, title]); return `<section class="sg-section" id="${id}" aria-labelledby="${id}-h"><h2 id="${id}-h">${title}</h2>${lead ? `<p class="sg-lead">${lead}</p>` : ''}${body}</section>`; };
+  const by = (type) => D.tokens.filter((t) => t.type === type);
+  const html = [];
+  if (D.principles.length) html.push(sec('principles', '디자인 원칙', '', `<ul>${D.principles.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`));
+  const colors = by('color');
+  if (colors.length) html.push(sec('color', '색상', '글자·강조 색은 흰 배경·검은 배경 위 대비(일반 글자 4.5:1, 큰 글자 3:1), 선·테두리 색은 3:1 기준. 바탕색은 그 위 글자색으로 확인합니다.',
+    `<ul class="sg-grid">${colors.map((t) => `<li class="sg-swatch"><div class="sg-chip" style="background:${esc(t.css)}" role="img" aria-label="${esc(t.name)} 색 견본"></div><p><strong>${esc(t.name)}</strong><br><code>${esc(t.css)}</code><br>
+      ${t.role === 'background' ? '<span class="sg-badge">바탕색 — 위에 올리는 글자색으로 대비 확인</span>' : t.role === 'border' ? `<span class="sg-badge ${t.contrast.white >= 3 ? 'ok' : 'warn'}">선·테두리 ${t.contrast.white}:1 (기준 3:1)</span>` : `<span class="sg-badge ${t.contrast.white >= 4.5 ? 'ok' : t.contrast.white >= 3 ? 'warn' : 'bad'}">흰 배경 ${t.contrast.white}:1</span><span class="sg-badge ${t.contrast.black >= 4.5 ? 'ok' : t.contrast.black >= 3 ? 'warn' : 'bad'}">검은 배경 ${t.contrast.black}:1</span>`}${t.description ? `<br>${esc(t.description)}` : ''}</p></li>`).join('')}</ul>`));
+  const typo = D.tokens.filter((t) => ['typography', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight'].includes(t.type));
+  if (typo.length) html.push(sec('type', '글꼴', '', `<ul class="sg-list">${typo.map((t) => `<li class="sg-row"><span><strong>${esc(t.name)}</strong><br><code>${esc(t.type)} · ${esc(t.text)}</code></span><span style="${esc(t.style)}">가나다라마바사 ABC 123 — 누구나 같은 기준으로</span></li>`).join('')}</ul>`));
+  const dims = by('dimension');
+  if (dims.length) html.push(sec('space', '간격·크기', '', `<ul class="sg-list">${dims.map((t) => `<li class="sg-row"><span><strong>${esc(t.name)}</strong><br><code>${esc(t.text)}</code></span><span><span class="sg-bar" style="display:block;width:min(100%, ${t.px}px)" aria-hidden="true"></span></span></li>`).join('')}</ul>`));
+  const other = D.tokens.filter((t) => !['color', 'dimension', 'typography', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight'].includes(t.type));
+  if (other.length) html.push(sec('other', '그 밖의 토큰', '', `<div class="sg-table-wrap"><table><thead><tr><th scope="col">이름</th><th scope="col">유형</th><th scope="col">값</th></tr></thead><tbody>${other.map((t) => `<tr><td>${esc(t.name)}</td><td>${esc(t.type)}</td><td><code>${esc(t.text)}</code></td></tr>`).join('')}</tbody></table></div>`));
+  if (D.components.length) {
+    const groups = [...new Set(D.components.map((c) => c.group || '기타'))];
+    const counts = Object.keys(ORIGIN).map((k) => `${ORIGIN[k][0]} ${D.components.filter((c) => c.origin === k).length}`).join(' · ');
+    html.push(sec('components', '컴포넌트', `구분: ${counts}. 허용 범위 변경·프로젝트 전용은 바꾼 이유와 사용성·접근성 검토가 필요합니다.`, groups.map((g) => `<h3 style="margin:16px 0 8px">${esc(g)}</h3>` + D.components.filter((c) => (c.group || '기타') === g).map((c) => `<article class="sg-cmp" id="${esc(c.id)}">
+      <h3>${esc(c.name)} <span class="sg-badge ${ORIGIN[c.origin][1]}">${ORIGIN[c.origin][0]}</span>${c.status ? `<span class="sg-badge">${esc(STATUS[c.status] || c.status)}</span>` : ''}<span class="sg-badge">${esc(c.id)}</span></h3>
+      ${c.description ? `<p>${esc(c.description)}</p>` : ''}
+      ${c.preview ? `<iframe class="sg-preview" title="${esc(c.name)} 미리보기" sandbox srcdoc="${esc(`<!doctype html><meta charset=utf-8>${D.fontLinks}<style>:root{${D.cssVars}}body{margin:16px;font-family:var(--font-family-base, system-ui, sans-serif)}${c.preview_css || ''}</style>${c.preview}`)}"></iframe>` : ''}
+      <dl>
+        ${c.source ? `<dt>기준</dt><dd>${esc(c.source)}</dd>` : ''}
+        ${c.change_reason ? `<dt>바꾼 이유</dt><dd>${esc(c.change_reason)}</dd>` : ''}
+        ${c.usage?.length ? `<dt>쓰는 법</dt><dd><ul>${c.usage.map((u) => `<li>${esc(u)}</li>`).join('')}</ul></dd>` : ''}
+        ${c.dont?.length ? `<dt>하지 말 것</dt><dd><ul>${c.dont.map((u) => `<li>${esc(u)}</li>`).join('')}</ul></dd>` : ''}
+        ${c.states?.length ? `<dt>상태</dt><dd>${c.states.map(esc).join(' · ')}</dd>` : ''}
+        ${c.tokens?.length ? `<dt>토큰</dt><dd>${c.tokens.map((t) => `<code>${esc(t)}</code>`).join(' ')}</dd>` : ''}
+        ${c.a11y?.length ? `<dt>접근성</dt><dd><ul>${c.a11y.map((u) => `<li>${esc(u)}</li>`).join('')}</ul></dd>` : ''}
+        ${c.screens?.length || c.reqs?.length ? `<dt>쓰이는 곳</dt><dd>${[...(c.screens || []), ...(c.reqs || [])].map(esc).join(', ')}</dd>` : ''}
+      </dl></article>`).join('')).join('')));
+  }
+  if (D.issues.length) html.push(sec('check', '점검', '', `<ul>${D.issues.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`));
+  if (D.exceptions.length) html.push(sec('exceptions', '예외 목록', '토큰 이탈 검사에서 허용한 값(tokens/exceptions.yaml).', `<div class="sg-table-wrap"><table><thead><tr><th scope="col">값·파일</th><th scope="col">이유</th></tr></thead><tbody>${D.exceptions.map((e) => `<tr><td><code>${esc(e.value || e.file)}</code></td><td>${esc(e.reason)}</td></tr>`).join('')}</tbody></table></div>`));
+  html.push(sec('css', '개발용 CSS 변수', '토큰 원본에서 자동 생성. 개발에서는 이 변수만 씁니다.', `<pre style="white-space:pre-wrap;overflow-x:auto;font-size:12px;background:var(--sg-bg);padding:12px;border-radius:8px"><code>:root {\n${esc(D.cssVars.split(';').filter(Boolean).map((l) => '  ' + l.trim() + ';').join('\n'))}\n}</code></pre>`));
+  $('sg-main').innerHTML = html.filter(Boolean).join('');
+  $('sg-nav').innerHTML = sections.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('');
+  $('sg-foot').textContent = `원본: tokens/*.tokens.json · 03-design/components.yaml — 이 문서는 자동 생성됩니다. 고칠 때는 원본을 고치고 paxis styleguide로 다시 만드세요.`;
+})();
+</script>
+</body>
+</html>

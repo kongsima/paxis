@@ -1,0 +1,4 @@
+# 공개 묶음(paxis release export)에서 뺄 경로 — 한 줄에 하나(폴더는 끝에 /). 팀 내부 기록·담당자 PC 전용 파일.
+evals/internal-test/
+config/*.local.txt
+evals/closed-beta/

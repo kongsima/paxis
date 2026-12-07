@@ -1,0 +1,50 @@
+# P.AXIS 공통 검수표 — 기본 품질 / 일관성 / 디자인 완성도
+# 화면·컴포넌트·흐름에 맞는 항목만 골라 쓴다(applies_to). 결과는 paxis qa add로 남긴다.
+# how: tool(도구로 확인) · screenshot(캡처로 확인) · interaction(실제 조작으로 확인) · source-review(코드·문서 대조) · manual(사람 판단)
+# 캡처만으로 키보드·포커스·동작 항목을 통과로 판정하지 않는다(그런 항목은 interaction 근거가 필요하고, 없으면 unverified).
+# 출처: 팀 작성. 외부 체크리스트(Design Guide for AI, Vercel Web Interface Guidelines 등)는 원문을 옮기지 않고 우리 말로 다시 썼다 — 도입할 때 원문·라이선스 확인.
+checks:
+  # ---------- 기본 품질 (basic) ----------
+  - { id: B-01, area: basic, applies_to: [page, all], how: screenshot, check: "모바일(360~390px)에서 가로 넘침·글자 잘림이 없다" }
+  - { id: B-02, area: basic, applies_to: [page, all], how: tool, check: "글자·배경 명도 대비 4.5:1(큰 글자 3:1), 선·테두리 3:1" }
+  - { id: B-03, area: basic, applies_to: [form, nav, all], how: interaction, check: "키보드만으로 모든 행동에 닿고 포커스 표시가 보인다" }
+  - { id: B-04, area: basic, applies_to: [form], how: source-review, check: "입력마다 레이블·필수 표시·도움말·오류 안내가 있다" }
+  - { id: B-05, area: basic, applies_to: [page, list, table], how: screenshot, check: "빈 화면·로딩·오류·권한 제한 상태가 설계돼 있다" }
+  - { id: B-06, area: basic, applies_to: [page], how: screenshot, check: "화면의 주요 행동이 하나로 분명히 보인다" }
+  - { id: B-07, area: basic, applies_to: [media], how: source-review, check: "의미 있는 이미지에 대체 텍스트, 장식 이미지는 숨김" }
+  - { id: B-08, area: basic, applies_to: [all], how: source-review, check: "아이콘 버튼에 접근 가능한 이름이 있다" }
+  - { id: B-09, area: basic, applies_to: [all], how: source-review, check: "움직임 줄이기 설정을 따른다" }
+  - { id: B-10, area: basic, applies_to: [all], how: screenshot, check: "색만으로 상태를 구분하지 않는다(글자·아이콘 함께)" }
+  # 한국어 콘텐츠
+  - { id: K-01, area: basic, applies_to: [page, list, all], how: screenshot, check: "긴 한국어 제목(30자 이상)이 줄바꿈·말줄임으로 깨지지 않는다" }
+  - { id: K-02, area: basic, applies_to: [all], how: screenshot, check: "어절 중간·조사 앞에서 어색하게 줄이 바뀌지 않는다(word-break: keep-all 등)" }
+  - { id: K-03, area: basic, applies_to: [all], how: screenshot, check: "한영·숫자 혼용 문장의 글꼴·기준선·간격이 고르다" }
+  - { id: K-04, area: basic, applies_to: [table, list], how: screenshot, check: "숫자·금액·날짜가 정렬되고 단위·형식이 일관된다(천 단위 쉼표, YYYY.MM.DD 등)" }
+  - { id: K-06, area: basic, applies_to: [page, all], how: screenshot, check: "외곽선(아웃라인) 글자는 실제 문구·글꼴·굵기·선 두께로, 글꼴 로딩이 끝난 브라우저 화면을 확대해 세 가지를 따로 확인했다 — ① 한 글자 안의 불필요한 교차선(가변 글꼴의 겹친 윤곽: A M N W K R 4 8 등) ② 인접 글자 간 겹침 ③ 굵은 선으로 막힌 안쪽 공간. 최종 크기와 모바일 축소 화면에서도 다시 본다. 자간을 넓혔다고 ①이 해결된 것으로 보지 않는다. 문제가 있으면 아웃라인 표현을 금지하지 않고 ①은 글꼴·정적 굵기 파일 교체나 윤곽을 합친 SVG 경로(단순 SVG text 변환은 해결 아님), ②는 자간·커닝·선 두께, ③은 선 두께·크기로 고친다" }
+  - { id: K-05, area: basic, applies_to: [all], how: source-review, check: "실제 행정·업무 용어와 실제 콘텐츠 길이로 확인했다(가짜 짧은 문구 아님)" }
+  # 모션·3D 크리에이티브(skills/dev/references/motion.md) — applies_to: motion(반복 영상), scene3d(실시간 3D). stage: dev = 개발 단계 검수(디자인 체계 3판 — 디자인은 장면표까지, 구현·기술 검수는 개발)
+  - { id: M-01, area: basic, stage: dev, applies_to: [motion], how: tool, check: "포스터(대체 이미지)가 있고(공통), 프로젝트 출력 사양(길이·fps·해상도·형식)을 지킨다 — 사양이 없으면 확인 못함(paxis motion check --spec)" }
+  - { id: M-02, area: basic, stage: dev, applies_to: [motion], how: tool, check: "반복 영상이면 이음매가 보이지 않는다(공통, paxis motion check)" }
+  - { id: M-03, area: basic, stage: dev, applies_to: [motion, scene3d], how: tool, check: "프로젝트 출력 사양의 용량 예산(영상 max_mb, 실시간 3D 첫 로딩)을 지킨다 — 예산이 없으면 확인 못함" }
+  - { id: M-04, area: basic, stage: dev, applies_to: [scene3d], how: interaction, check: "화면 밖에서 멈추고 실패하면 영상·이미지로 대체된다(공통), 프로젝트 성능 목표(fps_target)를 지킨다" }
+  - { id: M-05, area: basic, stage: dev, applies_to: [motion, scene3d], how: interaction, check: "움직임 줄이기 설정이면 멈춘 이미지로 보이고, 5초 넘게 자동으로 움직이면 정지·숨김 수단이 있다(WCAG 2.2.2)" }
+  - { id: M-06, area: basic, stage: dev, applies_to: [motion, scene3d], how: tool, check: "밝기가 크게 바뀌는 깜빡임이 초당 3회 미만이다" }
+  - { id: M-07, area: basic, stage: dev, applies_to: [motion, scene3d], how: screenshot, check: "모션 위 글자가 가장 밝은 프레임에서도 4.5:1 대비를 지킨다" }
+  # 화면 등장·전환 모션(UI) — 코드에 animation이 있다는 것만으로 통과가 아님
+  - { id: M-08, area: basic, stage: dev, applies_to: [page, all], how: interaction, check: "화면 등장·전환 모션을 실제 화면에서 확인했다 — 언제 시작하는지, 움직이는 순서가 읽는 순서·설명 순서와 같은지, 실제로 인지되는지(너무 약해 없는 것처럼 보이지 않음), 다시 보기 수단, 끝없는 반복·자동 넘김이 없는지" }
+  # ---------- 일관성 (consistency) — 승인 기준과 대조 ----------
+  - { id: C-01, area: consistency, applies_to: [all], how: tool, check: "색·간격·글자 크기가 승인 토큰과 같다(paxis tokens check --dims)" }
+  - { id: C-02, area: consistency, applies_to: [all], how: source-review, check: "컴포넌트가 components.yaml의 구분·상태·쓰는 법과 같다" }
+  - { id: C-03, area: consistency, applies_to: [page], how: screenshot, check: "레이아웃(폭·그리드·정렬·밀도)이 direction.yaml의 레이아웃 규칙과 같다" }
+  - { id: C-04, area: consistency, applies_to: [page], how: screenshot, check: "정보 위계(주요 메시지·행동·보조 정보 순서)가 direction.yaml과 같다" }
+  - { id: C-05, area: consistency, applies_to: [media, page], how: screenshot, check: "이미지·아이콘이 승인 방향의 스타일·쓰임과 같다" }
+  - { id: C-06, area: consistency, applies_to: [all], how: source-review, check: "같은 것을 같은 말로 쓴다(용어 규칙)" }
+  - { id: C-07, area: consistency, applies_to: [all], how: screenshot, check: "상태 표현(빈 화면·로딩·오류·성공)이 화면마다 같은 방식이다" }
+  - { id: C-08, area: consistency, stage: dev, applies_to: [motion, scene3d], how: screenshot, check: "장면 색이 프로젝트 토큰 범위 안이다(색 수 같은 표현 조건은 브리프의 참고 자료로 판단)" }
+  - { id: C-09, area: consistency, applies_to: [page], how: screenshot, check: "제작 요청 묶음(handoff.md)의 기준 화면·고른 표현과 같은 장면을 나란히 캡처해 유지할 특징이 남았는지 대조했다" }
+  # ---------- 디자인 완성도 (craft) — 사람(AD) 판단, AI 평가로 대신하지 않음 ----------
+  - { id: D-01, area: craft, applies_to: [page], how: manual, check: "브랜드 방향에 맞는가" }
+  - { id: D-02, area: craft, applies_to: [page], how: manual, check: "정보 위계·화면 리듬이 설득력 있는가" }
+  - { id: D-03, area: craft, applies_to: [media], how: manual, check: "이미지 선택과 표현이 목적에 맞는가" }
+  - { id: D-04, area: craft, applies_to: [motion, scene3d], how: manual, check: "빛·재질·색이 브리프의 참고 자료와 자유도에 맞는 수준인가 — 같은 시점 장면표를 나란히 비교" }
+  - { id: D-05, area: craft, applies_to: [motion, scene3d], how: manual, check: "구성과 움직임의 양·속도가 장면의 목적·승인 방향에 맞는가" }

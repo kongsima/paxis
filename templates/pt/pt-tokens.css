@@ -1,0 +1,38 @@
+/* P.AXIS 발표 자료 공통 기준값 — PULIP 브랜드 레드(2026-11-20 사용자 제공 샘플 C:\web_directors\paxis-presentation-lab\pulip-red 기준).
+   발표(/pt)에만 쓴다. 웹 시안·팀데스크 등 다른 결과물에는 쓰지 않는다. 값을 바꿀 때는 여기만 고친다.
+   브랜드 기준색 #FF2266은 플립 공식 로고(ico_logo_main.svg) 채움색. 작은 글자는 대비를 확보한 짙은 파생 레드를 쓴다.
+   대비(밝은 종이 #FFFAFB 기준): --pt-red-text 6.4:1(작은 글자 가능) · --pt-red-title 4.3:1(24px 이상 제목만) · --pt-red 3.5:1(큰 글자·선·아웃라인만)
+   레드 색면 기준: 흰 글자 on --pt-red-deep 6.0:1(본문 가능) · --pt-red-ink on --pt-red 5.3:1(작은 글자) · 흰 글자 on --pt-red 3.5:1(큰 제목만) */
+:root {
+  /* 색 */
+  --pt-red: #FF2266;          /* 브랜드 기준색: 큰 글자·아웃라인·선·색면 */
+  --pt-red-title: #E71B58;    /* 밝은 바탕의 제목(24px 이상) */
+  --pt-red-text: #B71548;     /* 밝은 바탕의 작은 레드 글자·패널 제목 */
+  --pt-red-deep: #BF1648;     /* 레드 색면 본문 바탕(흰 글자 읽기용) */
+  --pt-red-ink: #300614;      /* 기준 레드 색면 위의 작은 글자 */
+  --pt-red-soft: #F6B4C8;     /* 밝은 바탕의 점선·옅은 구분선 */
+  --pt-red-chip: #F788AA;     /* 연결 표시(칩) 외곽선 */
+  --pt-paper: #FFFAFB;        /* 밝은 슬라이드 바탕 */
+  --pt-ink: #292824;          /* 밝은 바탕 본문 글자 */
+  --pt-muted: #6F6259;        /* 밝은 바탕 보조 글자(6.0:1) */
+  --pt-stage: #E9E8E5;        /* 발표 화면 바깥 바탕 */
+  --pt-control: #6E635A;      /* 조작 버튼 글자 */
+  --pt-control-line: #CBC6BD;
+  /* 글꼴 */
+  --pt-font: Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --pt-font-outline: Arial, Helvetica, sans-serif; /* 아웃라인 글자 전용 — 커닝 끔·자간 .035em(획이 겹치지 않게) */
+  --pt-outline-tracking: .035em;
+  --pt-outline-stroke: .09cqw;
+  /* 간격·모양(16:9 무대 기준 cqw) */
+  --pt-pad-y: 3cqw;
+  --pt-pad-x: 4.7cqw;
+  --pt-radius: 1.5cqw;
+  --pt-line: 1.2px;
+  /* 모션 — 자동 넘김·무한 반복 없음, 움직임 줄이기 설정이면 끔 */
+  --pt-ease: cubic-bezier(.22, .65, .3, 1);
+  --pt-dur-rise: .62s;
+  --pt-dur-wipe: .9s;
+  --pt-dur-line: .8s;
+  --pt-dur-scene: .35s;
+  --pt-stagger: .1s;
+}

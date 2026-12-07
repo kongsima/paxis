@@ -1,0 +1,188 @@
+guide:
+  title: P.AXIS 팀 화면 디자인 시스템
+  version: "0.2"
+  basis: 사용자 제공 P.AXIS 팀데스크 디자인 적용 지침(Kleon 관리자 UI 스타일 참고, 수치는 P.AXIS용 초기 제안값)
+  principles:
+    - 지금 확인하고 처리할 일을 먼저 보인다
+    - 흰색·중립색이 주가 되고 보라색은 행동과 선택을 안내한다
+    - 실제 데이터만 보인다 — 연결 안 된 기능·예시는 표시한다
+    - 상태는 글자와 색을 함께 쓴다
+  fonts:
+    - https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css
+components:
+  - id: CMP-001
+    name: 버튼
+    group: 버튼
+    origin: custom
+    change_reason: P.AXIS 자체 화면 컴포넌트(기준 디자인 시스템 없음)
+    usage:
+      - 주요 버튼은 보라색 채움, 한 작업 영역에 하나
+      - 보조 버튼은 흰 바탕·테두리
+    states:
+      - 기본
+      - 호버
+      - 포커스
+      - 비활성
+    tokens:
+      - color.primary
+      - color.primary-hover
+      - color.border-strong
+      - radius.control
+    a11y:
+      - 포커스 표시 2px
+      - 최소 높이 44px
+      - 버튼 이름은 동사
+    preview: <button style="background:var(--color-primary);color:#fff;border:0;border-radius:var(--radius-control);padding:10px 16px;font:600 14px var(--font-family-base)">작업 요청</button> <button style="background:#fff;color:var(--color-text-primary);border:1px solid var(--color-border-strong);border-radius:var(--radius-control);padding:10px 16px;font:600 14px var(--font-family-base)">보조 행동</button>
+    status: draft
+  - id: CMP-002
+    name: 상태 배지
+    group: 피드백
+    origin: custom
+    change_reason: P.AXIS 상태 체계(단계·실행·승인)를 글자+색+모양으로 구분
+    usage:
+      - 진행 중=정보
+      - 검토 대기·조건부=주의
+      - 승인 완료=성공
+      - 수정 요청·실패·재검토 필요=위험
+    dont:
+      - 다른 상태를 같은 색으로 표시하지 않는다
+    tokens:
+      - color.info
+      - color.info-subtle
+      - color.success
+      - color.success-subtle
+      - color.warning
+      - color.warning-subtle
+      - color.danger
+      - color.danger-subtle
+      - radius.pill
+    a11y:
+      - 연한 바탕·진한 글자 대비 4.5:1 이상
+      - 색 외에 글자로 상태 표시
+    preview: <span style="display:inline-block;margin:2px;padding:2px 10px;border-radius:999px;background:var(--color-info-subtle);color:var(--color-info);font:500 12px var(--font-family-base)">● 진행 중</span><span style="display:inline-block;margin:2px;padding:2px 10px;border-radius:999px;background:var(--color-warning-subtle);color:var(--color-warning);font:500 12px var(--font-family-base)">◐ 검토 대기</span><span style="display:inline-block;margin:2px;padding:2px 10px;border-radius:999px;background:var(--color-success-subtle);color:var(--color-success);font:500 12px var(--font-family-base)">✓ 승인 완료</span><span style="display:inline-block;margin:2px;padding:2px 10px;border-radius:999px;background:var(--color-danger-subtle);color:var(--color-danger);font:500 12px var(--font-family-base)">! 실행 실패</span>
+    status: draft
+  - id: CMP-003
+    name: 요약 카드
+    group: 콘텐츠
+    origin: custom
+    change_reason: P.AXIS 자체 화면 컴포넌트
+    usage:
+      - 짧은 제목·핵심 숫자·필요한 보조 설명
+    tokens:
+      - color.surface
+      - color.border
+      - radius.card
+      - space.card
+    status: draft
+  - id: CMP-004
+    name: 단계 진행 표시
+    group: 탐색
+    origin: custom
+    change_reason: P.AXIS 6단계 상태 표시 — 단계 상태와 실행 상태를 구분
+    states:
+      - 완료
+      - 현재
+      - 대기
+      - 재검토 필요
+      - 조건부
+    tokens:
+      - color.primary
+      - color.success
+      - color.danger
+      - color.border
+    a11y:
+      - 순서 목록(ol)으로, 현재 단계에 aria-current
+    status: draft
+  - id: CMP-005
+    name: 담당자 아바타
+    group: 콘텐츠
+    origin: custom
+    change_reason: 사람(이니셜)과 AI 실행 주체(청록 AI 표시)를 구분
+    tokens:
+      - size.avatar
+      - color.ai
+      - color.ai-subtle
+      - color.primary-subtle
+    a11y:
+      - 아바타 옆에 이름을 함께 표시하거나 접근 가능한 이름 제공
+    status: draft
+  - id: CMP-006
+    name: 아이콘 받침
+    group: 콘텐츠
+    origin: custom
+    change_reason: 채움형 아이콘을 연한 색 받침 위에 두어 카드·목록 항목의 성격을 보이게 함
+    usage:
+      - 48px(요약 카드·프로젝트 카드), 40px(목록)
+      - "색은 의미에 따라: 보라 핵심, 하늘색 진행, 분홍 주의, 주황 검토 대기, 초록 승인"
+    tokens:
+      - size.icon-tile
+      - size.icon-tile-sm
+      - color.accent-violet-subtle
+      - color.accent-cyan
+      - color.accent-cyan-subtle
+      - color.accent-pink
+      - color.accent-pink-subtle
+    a11y:
+      - 아이콘은 장식(aria-hidden), 의미는 옆 글자로
+    status: draft
+  - id: CMP-007
+    name: 요약 카드(변형)
+    group: 콘텐츠
+    origin: custom
+    change_reason: "카드마다 정보에 맞는 구성: 진행 링+숫자 / 아이콘 받침+숫자 / 숫자+세부 세 숫자"
+    usage:
+      - 진행 링은 실제 비율일 때만
+      - 큰 숫자 28/800, 항목명 14/600, 보조 12
+    tokens:
+      - shadow.card
+      - radius.card
+      - font.stat
+      - color.track
+    status: draft
+  - id: CMP-008
+    name: 프로젝트 카드
+    group: 콘텐츠
+    origin: custom
+    change_reason: 프로젝트명·상태 → 현재 단계와 6칸 진행 → 담당·다음 검토 → 주의·보기 순서로 묶음
+    tokens:
+      - color.background
+      - color.primary
+      - color.accent-cyan
+      - color.accent-pink
+      - color.track
+    a11y:
+      - 6칸 진행에 단계별 상태를 읽어 주는 이름
+      - 보기 버튼은 링크
+    status: draft
+  - id: CMP-009
+    name: 작업 목록 항목
+    group: 콘텐츠
+    origin: custom
+    change_reason: "검토 대기·최근 활동: 아이콘 받침 + 굵은 업무명 + 흐린 보조 줄 + 오른쪽 상태·시간·행동"
+    tokens:
+      - font.item-title
+      - color.text-secondary
+    status: draft
+  - id: CMP-010
+    name: 상세 화면 머리
+    group: 탐색
+    origin: custom
+    change_reason: "프로젝트·검토 상세: 아이콘 받침(단계 색) + 제목 + 상태 배지 + 보조 줄(고객사·번호) + 목록으로 돌아가기"
+    tokens:
+      - size.icon-tile
+      - font.page-title
+    a11y:
+      - 제목은 h1 하나, 상태는 글자+모양
+    status: draft
+  - id: CMP-011
+    name: 보기 전환 필터
+    group: 탐색
+    origin: custom
+    change_reason: "범위(전체·진행 중)·보기 방식(카드·표)·상태 거르기를 알약형 묶음으로"
+    tokens:
+      - color.surface-subtle
+      - color.primary
+      - radius.pill
+    a11y:
+      - 버튼 묶음(role=group, aria-label), 선택은 aria-pressed
+    status: draft

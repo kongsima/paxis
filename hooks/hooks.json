@@ -1,0 +1,11 @@
+{
+  "description": "P.AXIS 기본 모드 작업 기록 — 요청할 때와 응답이 끝날 때 프로젝트 파일 변화를 work-log.yaml에 자동으로 남긴다(프로젝트 폴더 밖에서는 아무것도 하지 않음).",
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/work-hook.mjs\" prompt", "timeout": 20 } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/work-hook.mjs\" stop", "timeout": 20 } ] }
+    ]
+  }
+}

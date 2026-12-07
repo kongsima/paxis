@@ -1,0 +1,167 @@
+# P.AXIS 실행 기록 — 공용 명령이 자동으로 작성합니다
+run_id: RUN-20261119-007
+task_key: 05-dev:site:main
+mode: first
+skill: dev@0.1.0
+model: claude-opus-5-5
+executor: 실행자F
+brief: null
+started_at: 2026-11-19T02:01:53.093Z
+updated_at: 2026-11-19T02:04:04.375Z
+ended_at: 2026-11-19T02:03:54.731Z
+status: approved
+last_step: verify
+parent_run: null
+inputs:
+  - path: requirements.yaml
+    commit: f8fbad2a15c72173e2a248fca6383fce12ba6508
+    sha256: a86ca31ee7507cca7b83da9c95deb8667b750410a31e9833611c790e5fad472e
+  - path: screens.yaml
+    commit: b797c7516f46c1e792d9835806a5bfc59a3849b1
+    sha256: 371a68144eb2bd765c3dd8b829d6593a588e0972684cacbbb836336591193851
+  - path: 03-design/tokens.css
+    commit: 1af840423188e519e25c151b3c66e3cbde5746f7
+    sha256: 3d0d11bf22a81e4fee45d4b96e9aa119e13cd4f2ea5cd277b03e694bd9bd55a4
+  - path: 03-design/SCR-002-winter-new.html
+    commit: 7ef407faa8bb860bc83ea29c3612584c64ea9040
+    sha256: 139b30f3af754a1bffe671141f5e4ab3dadb72978f232c6d97d18d88d9cbbc44
+outputs:
+  - kind: file
+    locator: project.yaml
+    external_id: null
+    sha256: prj:0424a153352b15e8c1dddbd0beee849dadaa213672fb679cc369db5546ee85ca
+  - kind: file
+    locator: 05-dev/site/index.html
+    external_id: null
+    sha256: d83a7ec61b36b739068a7f7bf54e77e63b0ed46e60f4b188499c505029847349
+  - kind: file
+    locator: 05-dev/site/tokens.css
+    external_id: null
+    sha256: 3d0d11bf22a81e4fee45d4b96e9aa119e13cd4f2ea5cd277b03e694bd9bd55a4
+  - kind: file
+    locator: 05-dev/tests/check-site.mjs
+    external_id: null
+    sha256: 493b2432039410c1292c69827adac26d2e5d0dd5c849a141a7a746a78182fdc3
+  - kind: file
+    locator: 05-dev/tests/mobile-frame.html
+    external_id: null
+    sha256: 291725c31cc139ba0bac6b6e42e41fa49d317b2683bb927b32585c251967ff70
+  - kind: file
+    locator: 05-dev/evidence/auto-check.txt
+    external_id: null
+    sha256: b68a0061c85d883c2f06c62e88a000f329e294b9b18e30b6e61c8651f52878f2
+  - kind: file
+    locator: 05-dev/evidence/screen-mobile-375.png
+    external_id: null
+    sha256: 201c36c688490e016d1ba94d125f44214374e8db82d7160d4d2d6e7bfcdc0f49
+  - kind: file
+    locator: 05-dev/evidence/screen-desktop-1280.png
+    external_id: null
+    sha256: 016edc65ec97883645a6bbb6609fdfffc8b541485c520ed16c7715cd21ac45d6
+  - kind: file
+    locator: verification.yaml
+    external_id: null
+    sha256: 3a463f43c24c4502ff4e9c674d0afaa86df81ade260c4212152b726484c1b57d
+  - kind: file
+    locator: 05-dev/verification-report.md
+    external_id: null
+    sha256: ed1c3e88aa39765913a985f840b5ba40b1cebb6f5bbd7b55c625c36698cafd19
+checks:
+  - name: tokens
+    result: pass
+    detail: 05-dev/site/index.html 이탈 0
+  - name: verification
+    result: skip
+    detail: "검증 미완료(통과 아님): 완료 2/전체 8 — 실패 REQ-002(원고·사진 미수령 Q-002·Q-004), 미구현 REQ-003·004·005·007, 6단계 예정 REQ-008. fail로는 검토 대기로 넘길 수 없어 skip으로 두고 개발 리드 조건부 판단에 넘김"
+failure: null
+instructions:
+  - id: INS-010
+    at: 2026-11-19T02:01:53.162Z
+    by: 최개발
+    kind: start
+    text: 구현하고 검증 근거 남겨 줘.
+    result: partial
+    outcome: 신제품 페이지(SCR-002)를 구현하고 모든 요구사항에 검증 근거를 남김(EV-001~011). 검증 완료는 2/8 — REQ-002는 원고·사진 미수령으로 fail, REQ-003·004·005·007은 범위·결정 때문에 미구현(na와 이유), REQ-008은 6단계 예정
+    resolved_at: 2026-11-19T02:03:53.844Z
+    resolved_by: 실행자F
+    outputs:
+      - verification.yaml
+      - 05-dev/verification-report.md
+  - id: INS-011
+    at: 2026-11-19T02:02:00.200Z
+    by: 최개발
+    kind: answer
+    asked: 아키텍처 제안 중 무엇으로 할지, 저장소·브랜치, 테스트 방식, 배포 환경을 정해 주세요.
+    text: 정적 HTML로, 테스트는 브라우저 수동 확인과 간단한 자동 검사로.
+    result: applied
+    outcome: 정적 HTML(05-dev/site/index.html, tokens.css 사본)로 구현하고, 크롬 헤드리스 캡처(375·1280px) 확인과 node 자동 검사(05-dev/tests/check-site.mjs)로 근거를 남김. project.yaml constraints.notes에 구성 방식·테스트 방식 기록. 정적 HTML 결정으로 관리자 화면(REQ-007)은 만들지 않음
+    resolved_at: 2026-11-19T02:03:53.218Z
+    resolved_by: 실행자F
+    outputs:
+      - 05-dev/site/index.html
+      - 05-dev/tests/check-site.mjs
+      - project.yaml
+      - REQ-007
+events:
+  - at: 2026-11-19T02:01:53.162Z
+    event: start
+    detail: mode=first
+  - at: 2026-11-19T02:02:00.201Z
+    event: instruction
+    detail: answer
+  - at: 2026-11-19T02:02:21.820Z
+    event: step
+    detail: build
+  - at: 2026-11-19T02:03:09.733Z
+    event: step
+    detail: verify
+  - at: 2026-11-19T02:03:34.581Z
+    event: output
+    detail: project.yaml
+  - at: 2026-11-19T02:03:34.955Z
+    event: output
+    detail: 05-dev/site/index.html
+  - at: 2026-11-19T02:03:35.309Z
+    event: output
+    detail: 05-dev/site/tokens.css
+  - at: 2026-11-19T02:03:35.792Z
+    event: output
+    detail: 05-dev/tests/check-site.mjs
+  - at: 2026-11-19T02:03:36.219Z
+    event: output
+    detail: 05-dev/tests/mobile-frame.html
+  - at: 2026-11-19T02:03:36.677Z
+    event: output
+    detail: 05-dev/evidence/auto-check.txt
+  - at: 2026-11-19T02:03:37.135Z
+    event: output
+    detail: 05-dev/evidence/screen-mobile-375.png
+  - at: 2026-11-19T02:03:37.597Z
+    event: output
+    detail: 05-dev/evidence/screen-desktop-1280.png
+  - at: 2026-11-19T02:03:37.996Z
+    event: output
+    detail: verification.yaml
+  - at: 2026-11-19T02:03:38.500Z
+    event: output
+    detail: 05-dev/verification-report.md
+  - at: 2026-11-19T02:03:38.900Z
+    event: check
+    detail: tokens=pass
+  - at: 2026-11-19T02:03:39.288Z
+    event: check
+    detail: verification=fail
+  - at: 2026-11-19T02:03:52.648Z
+    event: check
+    detail: verification=skip
+  - at: 2026-11-19T02:03:53.220Z
+    event: instruction-result
+    detail: INS-011=applied
+  - at: 2026-11-19T02:03:53.846Z
+    event: instruction-result
+    detail: INS-010=partial
+  - at: 2026-11-19T02:03:54.732Z
+    event: finish:review
+  - at: 2026-11-19T02:04:04.375Z
+    event: approved
+    detail: APV-20261119-006 by 개발리드

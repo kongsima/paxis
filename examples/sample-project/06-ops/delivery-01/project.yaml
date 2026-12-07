@@ -1,0 +1,34 @@
+# 프로젝트 기본 정보 — 원본 파일입니다. 변경은 검토 요청(PR)으로만 합니다.
+id: nuri-bakery # 영문 소문자·숫자·하이픈
+name: 누리베이커리 신제품 페이지(통합 시험)
+client: 누리베이커리(가상)
+summary: 한두 문장 요약
+goals: []
+deadline: 2026-12-31
+design_profile: general # general | krds
+design_path: B # A(Figma 중심) | B(코드 중심) | undecided
+library_version: 0.6.0 # library.lock과 같은 값
+webdir_commit: null # 사용하는 WEB-DIR 스킬 버전(커밋)
+stage: 01-rfp
+constraints:
+  cms: null
+  membership: null
+  integrations: []
+  hosting: null
+  browsers: []
+  notes:
+    - "cms: 미기재 — Q-003"
+    - "hosting: 미기재 — Q-003"
+    - "browsers: 미기재 — Q-008"
+    - "membership: 묻지 않음 — 일반 고객 로그인과 무관한 페이지 추가(관리자 화면 방식은 Q-003)"
+    - "구성 방식: 정적 HTML(개발 리드 결정 INS-011) — 코드는 이 저장소 05-dev/site/"
+    - "테스트: 브라우저 수동 확인 + 간단한 자동 검사(개발 리드 결정 INS-011)"
+    - "integrations: 인스타그램 게시물 표시는 검토 요청만 있음(확정 아님) — Q-007"
+reviewers:
+  # 단계별 지정 검토자 (CODEOWNERS와 같게)
+  01-rfp: [ PM ]
+  02-planning: [ 기획리드 ]
+  03-design: [ 아트디렉터 ]
+  04-proposal: [ 아트디렉터 ]
+  05-dev: [ 개발리드 ]
+  06-ops: [ PM, 개발리드 ]

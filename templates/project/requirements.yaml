@@ -1,0 +1,4 @@
+# 요구사항 원본 — /rfp-analysis가 만들고(원문이 RFP가 아니어도 같음), 수정은 검토 요청(PR)으로만 합니다.
+source_text: sources/source.txt
+requirements: []
+questions: []

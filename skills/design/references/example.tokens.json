@@ -1,0 +1,24 @@
+{
+  "color": {
+    "$type": "color",
+    "primary": { "$value": "#1F4FB8", "$description": "주요 버튼·링크·강조" },
+    "primary-strong": { "$value": "#163A87", "$description": "주요 버튼 눌림·호버" },
+    "secondary": { "$value": "#0F766E", "$description": "보조 강조(좌석 가능)" },
+    "danger": { "$value": "#B42318", "$description": "오류·마감" },
+    "text": { "$value": "#1A1D21" },
+    "text-muted": { "$value": "#5C6470" },
+    "surface": { "$value": "#FFFFFF" },
+    "background": { "$value": "#F5F7FA" },
+    "line": { "$value": "#D9DEE5" },
+    "link": { "$value": "{color.primary}" }
+  },
+  "font": {
+    "family": { "$type": "fontFamily", "base": { "$value": ["Pretendard", "Malgun Gothic", "sans-serif"] } },
+    "heading-1": { "$type": "typography", "$value": { "fontFamily": "{font.family.base}", "fontSize": "32px", "fontWeight": 700, "lineHeight": 1.3 } },
+    "heading-2": { "$type": "typography", "$value": { "fontFamily": "{font.family.base}", "fontSize": "24px", "fontWeight": 700, "lineHeight": 1.35 } },
+    "body": { "$type": "typography", "$value": { "fontFamily": "{font.family.base}", "fontSize": "17px", "fontWeight": 400, "lineHeight": 1.6 } },
+    "caption": { "$type": "typography", "$value": { "fontFamily": "{font.family.base}", "fontSize": "14px", "fontWeight": 400, "lineHeight": 1.5 } }
+  },
+  "space": { "$type": "dimension", "xs": { "$value": "4px" }, "sm": { "$value": "8px" }, "md": { "$value": "16px" }, "lg": { "$value": "24px" }, "xl": { "$value": "40px" } },
+  "radius": { "$type": "dimension", "sm": { "$value": "4px" }, "md": { "$value": "8px" } }
+}

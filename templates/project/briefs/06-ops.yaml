@@ -1,0 +1,24 @@
+# 6단계 요청 양식 — /handover가 시작할 때 먼저 읽습니다. 비워 둔 필수 항목은 /handover가 실행 시작 전에 PM에게 한 번에 모아 묻습니다.
+# 이 양식은 납품 형식과 인계 문서(운영가이드·인수인계서·장애 대응 순서표·관리자 교육 자료·교육 실시 기록)를 쓰는 데 필요한 사실만 받습니다.
+# 비밀번호·접속 키는 여기에도 쓰지 않습니다 — 전달 방법만 적습니다.
+deliverables: []              # 필수. 무엇을 어떤 형태로 넘기는지: { what: 소스 | 디자인 원본 | 문서 | 계정 | 기타, form: "저장소 이전·압축 파일·Figma 권한 이전 등", note }
+warranty:                     # 하자보수(인수인계서·완료 보고서에 씀)
+  start: null                 #   필수. 시작일 YYYY-MM-DD(보통 검수 완료일)
+  months: null                #   기간(요구사항에 있으면 그 번호와 같게)
+  scope: null                 #   범위 메모(요구사항 번호)
+training:                     # 관리자 교육 — 교육 실시 기록은 실제로 실시한 뒤에만 씀
+  sessions: []                #   필수. 회차별 { date: YYYY-MM-DD, audience: 대상, place: 장소·온라인, trainer: 강사 }
+  material_format: null       #   교육 자료 형태: 문서 | 발표 | 둘 다
+admin_screens: []             # 운영가이드·교육 자료에 넣을 관리 화면 번호(SCR-…) — 비우면 screens.yaml의 관리 화면 전체
+capture_sizes: [desktop, mobile]   # 화면 캡처 크기: desktop | mobile — 파일 이름 captures/<화면id>-<desktop|mobile>.png(3단계 shots와 같은 이름, 옛 이름 pc도 인정)
+access:                       # 접속 정보(운영가이드 1·4절) — 주소와 전달 방법만
+  site_url: null              #   운영 주소
+  admin_url: null             #   관리자 주소
+  browsers: []                #   지원 브라우저
+  account_handoff: null       #   필수. 계정·비밀번호 전달 방법(예: 대면 전달, 고객 담당자에게 따로 메일) — 값 자체는 쓰지 않음
+operations:                   # 백업·장애 대응(운영가이드 5절, 장애 대응 순서표)
+  backup: null                #   백업 주기·위치·보관 기간
+  hosting: null               #   서버·호스팅 담당(고객 쪽 | 우리 쪽 | 외부 업체)
+  contacts: []                #   필수. 장애 연락 순서 { order: 1, who: 역할, how: 연락 방법, hours: 연락 가능 시간 } — 개인 전화번호 대신 대표 연락처 권장
+client_acceptor: null         # 필수. 고객 검수확인서에 서명·회신할 사람(이름·부서)
+remaining: []                 # 납품 뒤에도 남는 일(인수인계서 “남은 일”) — 미완료 검증·보류된 수정 요청 번호

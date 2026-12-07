@@ -1,0 +1,47 @@
+# P.AXIS 승인 묶음
+approval_id: APV-20261119-005
+task_key: 04-proposal:review:main
+run_id: RUN-20261119-006
+stage: 04-proposal
+inputs:
+  - path: 03-design/SCR-002-winter-new.html
+    commit: 7ef407faa8bb860bc83ea29c3612584c64ea9040
+    sha256: 139b30f3af754a1bffe671141f5e4ab3dadb72978f232c6d97d18d88d9cbbc44
+  - path: 03-design/tokens.css
+    commit: 1af840423188e519e25c151b3c66e3cbde5746f7
+    sha256: 3d0d11bf22a81e4fee45d4b96e9aa119e13cd4f2ea5cd277b03e694bd9bd55a4
+source_commit: 7ef407faa8bb860bc83ea29c3612584c64ea9040
+artifacts:
+  - locator: 04-proposal/review-02/index.html
+    archive: null
+    sha256: d8e44011aa591e6e4b9cba1bb138648f89fb3d1424083f05ae1ad6ede57a3c26
+    deploy_url: null
+  - locator: 04-proposal/review-02/manifest.yaml
+    archive: null
+    sha256: 1a1a9705703b122308d93119221990d0df834361f1c5d4fb71e8d962c52f29b0
+    deploy_url: null
+  - locator: 04-proposal/review-02/SCR-002-winter-new.html
+    archive: null
+    sha256: 139b30f3af754a1bffe671141f5e4ab3dadb72978f232c6d97d18d88d9cbbc44
+    deploy_url: null
+  - locator: 04-proposal/review-02/tokens.css
+    archive: null
+    sha256: 3d0d11bf22a81e4fee45d4b96e9aa119e13cd4f2ea5cd277b03e694bd9bd55a4
+    deploy_url: null
+  - locator: 04-proposal/review-02/feedback.md
+    archive: null
+    sha256: a5810faeeccef9155098fa2ce2b26d566dafebd9d75a429ad3f05e191a8ea4a6
+    deploy_url: null
+checks:
+  - name: client-feedback
+    result: pass
+    detail: "누적 2건 중 반영 1(고객 확인)·보류 0·견적 1·반영 안 함 0, 결정 전 0. 2회차 회신: 승인"
+approver: 아트디렉터
+approved_at: 2026-11-19T02:01:21.901Z
+conditions: []
+client_evidence: sources/approvals/client-ok-1.txt
+status: approved
+invalidated_by:
+  requirements: []
+  req_hashes: {}
+  tokens: false

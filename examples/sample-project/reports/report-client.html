@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프로젝트 보고서</title>
+<style>
+  :root { --bg: #f6f7f9; --panel: #fff; --line: #e2e5ea; --text: #1a1d21; --muted: #5c6470; --accent: #2f5bd3; --ok: #1f7a4d; --ok-bg: #e7f5ee; --bad: #b42318; --bad-bg: #fdecea; --warn: #a35a00; --warn-bg: #fff3e0; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #12151a; --panel: #1a1e25; --line: #2b313b; --text: #e7eaee; --muted: #9aa4b2; --accent: #7c9cf5; --ok: #5cc995; --ok-bg: #173225; --bad: #f2786d; --bad-bg: #3b1c1a; --warn: #f0a94b; --warn-bg: #3a2a12; } }
+  * { box-sizing: border-box; }
+  html, body { overflow-x: hidden; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 "Pretendard", "Malgun Gothic", system-ui, sans-serif; }
+  header.rp-head { background: var(--panel); border-bottom: 1px solid var(--line); padding: 24px 16px 16px; }
+  .rp-kicker { margin: 0; color: var(--muted); font-size: 13px; }
+  .rp-title { margin: 4px 0; font-size: 24px; }
+  .rp-meta { margin: 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  main.rp-main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  .rp-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; list-style: none; margin: 0 0 16px; padding: 0; }
+  .rp-kpis li { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .rp-kpis strong { display: block; font-size: 22px; }
+  .rp-kpis span { color: var(--muted); font-size: 13px; }
+  section.rp-sec { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .rp-sec h2 { margin: 0 0 8px; font-size: 18px; }
+  .rp-lead { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+  .rp-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); white-space: nowrap; }
+  .chip { display: inline-block; border-radius: 999px; padding: 0 8px; font-size: 12px; background: var(--bg); color: var(--muted); white-space: nowrap; }
+  .chip.ok { background: var(--ok-bg); color: var(--ok); } .chip.bad { background: var(--bad-bg); color: var(--bad); } .chip.warn { background: var(--warn-bg); color: var(--warn); }
+  .rp-stages { display: grid; grid-template-columns: 1fr; gap: 8px; list-style: none; margin: 0; padding: 0; }
+  .rp-stages li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .rp-stages b { display: block; }
+  .rp-bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .rp-bar span { display: block; height: 100%; background: var(--accent); }
+  .rp-quote { margin: 4px 0 0; padding-left: 10px; border-left: 3px solid var(--line); color: var(--muted); white-space: pre-wrap; }
+  .rp-foot { color: var(--muted); font-size: 13px; text-align: center; padding: 8px 16px 32px; }
+  @media (min-width: 640px) { .rp-kpis { grid-template-columns: repeat(3, 1fr); } .rp-stages { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 960px) { .rp-kpis { grid-template-columns: repeat(6, 1fr); } .rp-stages { grid-template-columns: repeat(6, 1fr); } }
+  @media print { body { background: #fff; } section.rp-sec, .rp-kpis li { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header class="rp-head">
+  <p class="rp-kicker" id="rp-kicker"></p>
+  <h1 class="rp-title" id="rp-title">프로젝트 보고서</h1>
+  <p class="rp-meta" id="rp-meta"></p>
+</header>
+<main class="rp-main" id="rp-main"></main>
+<p class="rp-foot" id="rp-foot"></p>
+<script type="application/json" id="rp-data">{"audience":"client","generated":"2026-11-19 11:06","project":{"name":"누리베이커리 신제품 페이지(통합 시험)","client":"누리베이커리(가상)"},"current_stage":"6 납품·운영 승인 완료","period":{"from":"2026-11-19","to":"2026-11-19","days":1},"kpis":{"reqs":8,"verified":2,"stages_approved":6,"crs":2,"crs_confirmed":1,"reject_rate":25,"instr_rate":63},"stages":[{"stage":"01-rfp","label":"1 요청 분석","runs":1,"approval":{"id":"APV-20261119-001","approver":"PM","approved_at":"2026-11-19","client_evidence":false}},{"stage":"02-planning","label":"2 기획","runs":1,"approval":{"id":"APV-20261119-002","approver":"기획리드","approved_at":"2026-11-19","client_evidence":false}},{"stage":"03-design","label":"3 디자인","runs":2,"approval":{"id":"APV-20261119-004","approver":"아트디렉터","approved_at":"2026-11-19","client_evidence":false}},{"stage":"04-proposal","label":"4 고객 시안","runs":2,"approval":{"id":"APV-20261119-005","approver":"아트디렉터","approved_at":"2026-11-19","client_evidence":true}},{"stage":"05-dev","label":"5 개발","runs":1,"approval":{"id":"APV-20261119-006","approver":"개발리드","approved_at":"2026-11-19","client_evidence":false}},{"stage":"06-ops","label":"6 납품·운영","runs":4,"approval":{"id":"APV-20261119-008","approver":"PM","approved_at":"2026-11-19","client_evidence":true}}],"req_types":[{"type":"feature","n":4,"must":3,"verified":1},{"type":"content","n":1,"must":1,"verified":0},{"type":"design","n":2,"must":1,"verified":1},{"type":"delivery","n":1,"must":1,"verified":0}],"cr":{"defect":0,"in_scope":1,"addition":1,"accept":1,"defer":0,"quote":1,"reject":0,"avg_days":0,"items":[{"id":"CR-001","text":"제품 사진을 더 크게 보여 주세요.","category":"범위 내 수정","decision":"반영","status":"고객 확인"},{"id":"CR-002","text":"가격 옆에 할인 표시도 넣어 주세요.","category":"추가 요청","decision":"별도 견적","status":"종료"}]},"prompts":null,"decisions":[],"quality":[],"delivery":{"rel":"06-ops/delivery-01","items":32,"approvals":5,"created_at":"2026-11-19"}}</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById('rp-data').textContent);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  if (!D) { $('rp-main').textContent = '데이터가 없습니다. paxis report로 다시 만드세요.'; return; }
+  const client = D.audience === 'client';
+  document.title = `${D.project.name} — ${client ? '진행 보고서' : '내부 보고서'}`;
+  $('rp-kicker').textContent = `${D.project.client} · ${client ? '고객용(승인된 정보만)' : '내부용'}`;
+  $('rp-title').textContent = D.project.name;
+  $('rp-meta').textContent = `기간 ${D.period.from || '-'} ~ ${D.period.to || '-'}(${D.period.days ?? '-'}일) · 현재 ${D.current_stage} · ${D.generated} 생성`;
+  const table = (head, rows) => rows.length ? `<div class="rp-wrap"><table><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : '<p class="rp-lead">없음</p>';
+  const sec = (id, title, lead, body) => `<section class="rp-sec" aria-labelledby="${id}"><h2 id="${id}">${title}</h2>${lead ? `<p class="rp-lead">${lead}</p>` : ''}${body}</section>`;
+  const K = D.kpis;
+  const kpis = [
+    ['요구사항', K.reqs], ['검증 완료', `${K.verified}/${K.reqs}`], ['승인된 단계', `${K.stages_approved}/6`],
+    ['수정 요청', K.crs], ...(client ? [['고객 확인 완료', K.crs_confirmed]] : [['검수 반려율', K.reject_rate === null ? '-' : `${K.reject_rate}%`], ['지시 반영률', K.instr_rate === null ? '-' : `${K.instr_rate}%`]]),
+  ];
+  const html = [`<ul class="rp-kpis" aria-label="핵심 지표">${kpis.map(([k, v]) => `<li><strong>${esc(v)}</strong><span>${esc(k)}</span></li>`).join('')}</ul>`];
+  html.push(sec('stages', '단계별 진행', '단계는 지정 검토자의 승인으로 넘어갑니다.', `<ul class="rp-stages">${D.stages.map((s) => `<li><b>${esc(s.label)}</b>${s.approval ? `<span class="chip ok">승인</span> <span class="rp-lead">${esc(s.approval.approved_at)}${client ? '' : ` · ${esc(s.approval.approver)}`}</span>${s.approval.client_evidence ? '<br><span class="chip">고객 승인 근거 있음</span>' : ''}` : s.runs ? '<span class="chip warn">진행 중</span>' : '<span class="chip">시작 전</span>'}${client ? '' : `<br><span class="rp-lead">실행 ${s.runs}건</span>`}</li>`).join('')}</ul>`));
+  html.push(sec('reqs', '요구사항과 검증', `유형별 건수와 검증 근거 완료(${K.verified}/${K.reqs}).`, table(['유형', '건수', '필수', '검증 완료', ''], D.req_types.map((t) => `<tr><td>${esc(t.type)}</td><td>${t.n}</td><td>${t.must}</td><td>${t.verified}/${t.n}</td><td style="min-width:120px"><div class="rp-bar" aria-hidden="true"><span style="width:${t.n ? Math.round(t.verified / t.n * 100) : 0}%"></span></div></td></tr>`))));
+  html.push(sec('crs', '수정 요청 처리', `결함 ${D.cr.defect} · 범위 내 수정 ${D.cr.in_scope} · 추가 요청 ${D.cr.addition} / 반영 ${D.cr.accept} · 보류 ${D.cr.defer} · 별도 견적 ${D.cr.quote} · 반영 안 함 ${D.cr.reject}${D.cr.avg_days !== null ? ` · 접수→고객 확인 평균 ${D.cr.avg_days}일` : ''}`,
+    table(['번호', '요청', '분류', '결정', '상태'], D.cr.items.map((c) => `<tr><td>${esc(c.id)}</td><td>${esc(c.text)}</td><td>${esc(c.category)}</td><td>${esc(c.decision)}</td><td>${esc(c.status)}</td></tr>`))));
+  if (!client) {
+    html.push(sec('prompts', '지시(프롬프트)와 반영', `지시 ${D.prompts.total}건 · 반영 ${D.prompts.applied} · 일부 ${D.prompts.partial} · 반영 안 함 ${D.prompts.rejected} · 미기록 ${D.prompts.open}. 원문 전체는 PROMPTS.md.`,
+      table(['번호', '누가', '종류', '지시 원문', '반영'], D.prompts.items.map((i) => `<tr><td>${esc(i.id)}</td><td>${esc(i.by)}</td><td>${esc(i.kind)}</td><td>${esc(i.text)}</td><td>${esc(i.result)}${i.outcome ? `<p class="rp-quote">${esc(i.outcome)}</p>` : ''}</td></tr>`))));
+    html.push(sec('decisions', '결정', '', table(['번호', '날짜', '결정', '이유', '정한 사람'], D.decisions.map((d) => `<tr><td>${esc(d.id)}</td><td>${esc(d.date)}</td><td>${esc(d.decision)}</td><td>${esc(d.reason)}</td><td>${esc(d.by)}</td></tr>`))));
+    html.push(sec('quality', '품질 지표(설계안)', '사람 수정 시간은 기록만 합니다(설계안 합격 기준).', table(['지표', '값', '계산'], D.quality.map((q) => `<tr><td>${esc(q.name)}</td><td>${esc(q.value)}</td><td>${esc(q.how)}</td></tr>`))));
+  }
+  html.push(sec('deliver', '납품', '', D.delivery ? `<p>${esc(D.delivery.rel)} · 파일 ${D.delivery.items}개 · 근거 승인 ${D.delivery.approvals}건 · ${esc(D.delivery.created_at)}</p>` : '<p class="rp-lead">아직 납품 묶음이 없습니다.</p>'));
+  $('rp-main').innerHTML = html.join('');
+  $('rp-foot').textContent = client ? '이 보고서는 승인된 정보만 담았습니다. 원본: 프로젝트 저장소의 YAML 기록.' : '내부용 — 지시 원문·결정·실행자 정보 포함. 외부로 보내지 않습니다. 원본: runs/, approvals/, change-requests.yaml, verification.yaml, decisions.yaml';
+})();
+</script>
+</body>
+</html>

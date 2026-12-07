@@ -1,0 +1,16 @@
+# 고객 리뷰 묶음 — paxis review pack이 만듦. 고객에게 보인 파일의 지문(sha256)을 남겨 어떤 판을 보였는지 증명한다.
+round: 1
+title: 1차 시안 검토
+created_at: 2026-11-19T01:59:16.545Z
+due: 2026-12-01
+contact: 박디자인(아트디렉터)
+asks:
+  - 색 느낌(크림 배경·갈색 주색)이 브랜드에 맞는지
+  - 제품 정보(사진·이름·가격·알레르기) 배치가 적절한지
+items:
+  - file: SCR-002-winter-new.html
+    from: 03-design/SCR-002-winter-new.html
+    sha256: c6c0a11cbbc93fde71b5104a58032fee085fdba6b566a35268cb2921db4cd2f4
+  - file: tokens.css
+    from: 03-design/tokens.css
+    sha256: 3d0d11bf22a81e4fee45d4b96e9aa119e13cd4f2ea5cd277b03e694bd9bd55a4

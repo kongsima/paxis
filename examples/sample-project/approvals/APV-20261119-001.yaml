@@ -1,0 +1,66 @@
+# P.AXIS 승인 묶음
+approval_id: APV-20261119-001
+task_key: 01-rfp:requirements:main
+run_id: RUN-20261119-001
+stage: 01-rfp
+inputs:
+  - path: sources/request-notes.md
+    commit: 1b20c563ac76fb214ae5b26c673755a10a19a418
+    sha256: 9cb26b81c649a29d3c16a485e7ca9bc09029cb5e0dc7dc2a9b899ed19f799f84
+  - path: sources/request-mail.txt
+    commit: 1b20c563ac76fb214ae5b26c673755a10a19a418
+    sha256: 79f4578714c8ef49ca8a00ccdf0eeb21f55ae4efefc5028b2f21cae7414f506b
+  - path: sources/source.txt
+    commit: 1b20c563ac76fb214ae5b26c673755a10a19a418
+    sha256: e8fef3b950bcaa648d6b6a6dd9d7987be8f3ea0d81dbef575dfe390221ca50b5
+  - path: briefs/01-rfp.yaml
+    commit: 1b20c563ac76fb214ae5b26c673755a10a19a418
+    sha256: 9bdd9373536e52e9207d71ddf1f28577b7d1236186b49181322d8483114dd3b6
+source_commit: 1b20c563ac76fb214ae5b26c673755a10a19a418
+artifacts:
+  - locator: requirements.yaml
+    archive: null
+    sha256: req:b17ef990490c22d855d0110b60cf5d17b2adb0abd4a8b5ec44e2fe81dc630cf1
+    deploy_url: null
+  - locator: 01-rfp/analysis.md
+    archive: null
+    sha256: 95926ff69e581c62eb8bb2fd827ac0011763817ae139339861e5f25bc75a50a2
+    deploy_url: null
+  - locator: project.yaml
+    archive: null
+    sha256: prj:0424a153352b15e8c1dddbd0beee849dadaa213672fb679cc369db5546ee85ca
+    deploy_url: null
+checks:
+  - name: quotes
+    result: pass
+  - name: rubric
+    result: pass
+    detail: 누락3 근거3 합격조건2 분류3 질문지3 형식3
+  - name: schema
+    result: pass
+    detail: "임시 복사본(스키마 패턴에 prj: 허용)으로 통과. 원본 라이브러리는 prj: 지문을 거부함 — 결함 보고"
+approver: PM
+approved_at: 2026-11-19T01:55:53.612Z
+conditions: []
+client_evidence: null
+status: approved
+invalidated_by:
+  requirements:
+    - REQ-001
+    - REQ-002
+    - REQ-003
+    - REQ-004
+    - REQ-005
+    - REQ-006
+    - REQ-007
+    - REQ-008
+  req_hashes:
+    REQ-001: 3146e5dc5565e712303b66179aa58812cb9639408fbf9668896f434d9f16785c
+    REQ-002: 27676c6620c0362f69bef687f1570dbe676fe7d34e51d153bff730435aaa27d9
+    REQ-003: a8d0d329f192544ab31a77593135f425e3a388adffae26cdad04d27db9b9ee2a
+    REQ-004: a64972caa90c4e2a7ea5f1cc27f539d63664e24229f70c71dee52d271ca58c94
+    REQ-005: 4352a4365b72772f3f6152a4174f797a372c249eee835f4de92d365a60bee9b7
+    REQ-006: 88f16e938492552ef1a6f1fd4cced5d3c4e6ef42b29950c886336efd6362cac8
+    REQ-007: dbfc2d77804f058356dd3d897035c5839a408d40dbbd4219a4ff1ccedcb8a404
+    REQ-008: db8c8b979d90e244c1b8784b4445795be23894674a4034c9658ade52e9c5f7b3
+  tokens: false

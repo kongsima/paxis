@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "decisions.yaml — 결정 기록",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "decisions"
+  ],
+  "properties": {
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "date",
+          "decision",
+          "reason",
+          "by"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^DEC-\\d{3,4}(-[a-z0-9]{6})?$"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "decision": {
+            "type": "string"
+          },
+          "alternatives": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "01-rfp",
+              "02-planning",
+              "03-design",
+              "04-proposal",
+              "05-dev",
+              "06-ops"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "public": {
+            "description": "고객용 자료에 보일 정제된 이유(decision share). 없으면 고객용에서 이유 칸을 뺀다",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "by"],
+            "properties": { "text": { "type": "string" }, "by": { "type": "string" }, "at": { "type": "string", "format": "date-time" } }
+          },
+          "run": {
+            "type": "string",
+            "pattern": "^RUN-\\d{8}-\\d{3}(-[a-z0-9]{6})?$"
+          },
+          "about": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(REQ-\\d{3,4}|Q-\\d{3,4}|SCR-\\d{3,4}|INS-\\d{3,4}(-[a-z0-9]{6})?|DIR-[A-Z]|V\\d+|REF-\\d{2,3}|PRN-\\d{3,4})$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

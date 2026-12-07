@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.pdf binary
+# 팀 협업: 덧붙이기만 하는 기록은 두 PC의 추가분을 모두 남기며 자동으로 합친다(번호 끝 무작위 6글자로 겹치지 않음)
+decisions.yaml merge=union
+qa.yaml merge=union
+verification.yaml merge=union
+deployments.yaml merge=union

@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P.AXIS 팀데스크</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+  /* P.AXIS UI 토큰 — design-system/tokens/paxis-ui.tokens.json에서 생성(paxis desk가 넣음). 화면에서 임의 값을 더하지 않는다. */
+  
+:root {
+  --color-background: #f7f8fa;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f2f4f7;
+  --color-border: #e5e7ef;
+  --color-border-strong: #80879a;
+  --color-text-primary: #202331;
+  --color-text-secondary: #5f6678;
+  --color-primary: #6d28d9;
+  --color-primary-hover: #5b21b6;
+  --color-primary-subtle: #f3edff;
+  --color-info: #0369a1;
+  --color-info-subtle: #e0f2fe;
+  --color-success: #15803d;
+  --color-success-subtle: #dcfce7;
+  --color-warning: #b45309;
+  --color-warning-subtle: #fef3c7;
+  --color-danger: #b91c1c;
+  --color-danger-subtle: #fee2e2;
+  --color-ai: #0f766e;
+  --color-ai-subtle: #ccfbf1;
+  --color-accent-cyan: #1fb6e0;
+  --color-accent-cyan-subtle: #e2f6fc;
+  --color-accent-pink: #e0409c;
+  --color-accent-pink-subtle: #fce8f3;
+  --color-accent-violet-subtle: #eee7fd;
+  --color-track: #eceaf4;
+  --font-family-base: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-page-title-font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-page-title-font-size: 28px;
+  --font-page-title-font-weight: 700;
+  --font-page-title-line-height: 1.3;
+  --font-section-title-font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-section-title-font-size: 18px;
+  --font-section-title-font-weight: 600;
+  --font-section-title-line-height: 1.4;
+  --font-body-font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-body-font-size: 15px;
+  --font-body-font-weight: 400;
+  --font-body-line-height: 1.6;
+  --font-body-strong-font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-body-strong-font-size: 15px;
+  --font-body-strong-font-weight: 600;
+  --font-body-strong-line-height: 1.6;
+  --font-supporting-font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-supporting-font-size: 13px;
+  --font-supporting-font-weight: 400;
+  --font-supporting-line-height: 1.5;
+  --font-caption-font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-caption-font-size: 12px;
+  --font-caption-font-weight: 500;
+  --font-caption-line-height: 1.4;
+  --font-stat-font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-stat-font-size: 28px;
+  --font-stat-font-weight: 800;
+  --font-stat-line-height: 1.1;
+  --font-item-title-font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-item-title-font-size: 15px;
+  --font-item-title-font-weight: 700;
+  --font-item-title-line-height: 1.4;
+  --font-overline-font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-overline-font-size: 11px;
+  --font-overline-font-weight: 700;
+  --font-overline-line-height: 1.4;
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --radius-pill: 999px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-card: 20px;
+  --size-sidebar: 256px;
+  --size-topbar: 72px;
+  --size-avatar: 32px;
+  --size-avatar-sm: 24px;
+  --size-icon-tile: 48px;
+  --size-icon-tile-sm: 40px;
+  --size-ring: 56px;
+  --size-project-card-min: 380px;
+  --size-touch: 44px;
+  --shadow-card: 0px 8px 28px 0px #4F2AA314;
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+}
+
+  /* 어두운 화면 값(참여 창구와 같음) — 기기 설정이 어두운 화면일 때 */
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --color-background: #14151c; --color-surface: #1d1f29; --color-surface-subtle: #262938; --color-border: #2f3243; --color-border-strong: #6b7186;
+    --color-text-primary: #e8e9f0; --color-text-secondary: #a3a8ba; --color-primary: #a78bfa; --color-primary-hover: #c4b5fd; --color-primary-subtle: #2b2346;
+    --color-info: #7dd3fc; --color-info-subtle: #0c2a3a; --color-success: #86efac; --color-success-subtle: #12301f; --color-warning: #fcd34d; --color-warning-subtle: #3a2c0c; --color-danger: #fca5a5; --color-danger-subtle: #3b1616;
+    --color-ai: #5eead4; --color-ai-subtle: #0f2e2b; --color-accent-cyan-subtle: #0d2f3a; --color-accent-pink-subtle: #3a1530; --color-accent-violet-subtle: #2b2346; --color-track: #2f3243; color-scheme: dark; } }
+  :root[data-theme="dark"] {
+    --color-background: #14151c; --color-surface: #1d1f29; --color-surface-subtle: #262938; --color-border: #2f3243; --color-border-strong: #6b7186;
+    --color-text-primary: #e8e9f0; --color-text-secondary: #a3a8ba; --color-primary: #a78bfa; --color-primary-hover: #c4b5fd; --color-primary-subtle: #2b2346;
+    --color-info: #7dd3fc; --color-info-subtle: #0c2a3a; --color-success: #86efac; --color-success-subtle: #12301f; --color-warning: #fcd34d; --color-warning-subtle: #3a2c0c; --color-danger: #fca5a5; --color-danger-subtle: #3b1616;
+    --color-ai: #5eead4; --color-ai-subtle: #0f2e2b; --color-accent-cyan-subtle: #0d2f3a; --color-accent-pink-subtle: #3a1530; --color-accent-violet-subtle: #2b2346; --color-track: #2f3243; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow-x: hidden; }
+  body { background: var(--color-background); color: var(--color-text-primary); font: var(--font-body-font-weight) var(--font-body-font-size)/var(--font-body-line-height) var(--font-family-base); letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
+  h1, h2, .desk-stat-num { letter-spacing: -0.025em; }
+  a { color: var(--color-primary); }
+  button { font: inherit; }
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  #desk-main:focus, #desk-main:focus-visible { outline: none; }
+  .desk-icon { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .desk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* 레이아웃: 모바일 우선 */
+  .desk-shell { min-height: 100vh; }
+  .desk-nav { position: fixed; inset: 0 auto 0 0; width: var(--size-sidebar); background: var(--color-surface); border-right: 1px solid var(--color-border); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); transform: translateX(-100%); transition: transform var(--motion-base); z-index: 30; }
+  .desk-nav[data-open="true"] { transform: none; box-shadow: 0 8px 24px #1018281f; }
+  .desk-brand { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3) var(--space-4); font-weight: 700; font-size: 18px; color: var(--color-text-primary); text-decoration: none; }
+  .desk-brand b { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-control); background: var(--color-primary); color: #fff; font-size: 14px; }
+  .desk-nav a.desk-navlink { display: flex; align-items: center; gap: var(--space-3); min-height: var(--size-touch); padding: 0 var(--space-3); border-radius: var(--radius-control); color: var(--color-text-secondary); text-decoration: none; font-weight: 500; }
+  .desk-nav a.desk-navlink:hover { background: var(--color-surface-subtle); color: var(--color-text-primary); }
+  .desk-nav a.desk-navlink[aria-current="page"] { background: var(--color-primary-subtle); color: var(--color-primary); font-weight: 700; position: relative; }
+  .desk-nav a.desk-navlink[aria-current="page"]::after { content: ""; position: absolute; right: calc(var(--space-4) * -1); top: 8px; bottom: 8px; width: 4px; border-radius: 4px 0 0 4px; background: var(--color-primary); }
+  .desk-navlink small { margin-left: auto; font-size: var(--font-caption-font-size); color: var(--color-text-secondary); }
+  .desk-navlink .desk-navcount { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--color-accent-cyan); color: #fff; font-size: 12px; font-weight: 700; display: inline-grid; place-items: center; }
+  .desk-navcount:empty { display: none; }
+  .desk-overline { margin: var(--space-2) var(--space-3) var(--space-2); font-size: var(--font-overline-font-size); font-weight: 700; letter-spacing: 0.08em; color: var(--color-text-secondary); }
+  .desk-nav-bottom { margin-top: auto; border-top: 1px solid var(--color-border); padding-top: var(--space-3); }
+  .desk-scrim { position: fixed; inset: 0; background: #20233166; z-index: 20; }
+  .desk-scrim[hidden] { display: none; }
+  .desk-top { position: sticky; top: 0; z-index: 10; height: var(--size-topbar); display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-4); background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+  .desk-menu-btn, .desk-iconbtn { display: inline-grid; place-items: center; width: var(--size-touch); height: var(--size-touch); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-text-secondary); cursor: pointer; position: relative; }
+  .desk-iconbtn:hover, .desk-menu-btn:hover { background: var(--color-surface-subtle); }
+  .desk-where { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .desk-search { display: none; align-items: center; gap: var(--space-2); margin-right: auto; height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-primary); }
+  .desk-search:focus-within { background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-border), 0 4px 14px #4f2aa314; }
+  .desk-search input:focus, .desk-search input:focus-visible { outline: none; }
+  html[data-input="key"] .desk-search:focus-within { box-shadow: 0 0 0 2px var(--color-primary); }
+  .desk-search input { border: 0; background: transparent; outline: 0; width: 280px; font: inherit; font-size: 14px; color: var(--color-text-primary); }
+  .desk-search input::placeholder { color: var(--color-text-secondary); }
+  .desk-user { display: flex; align-items: center; gap: var(--space-2); padding-left: var(--space-3); margin-left: var(--space-2); border-left: 1px solid var(--color-border); }
+  .desk-user .desk-user-text { display: none; }
+  .desk-user-text b { display: block; font-size: 14px; } .desk-user-text span { display: block; font-size: var(--font-caption-font-size); color: var(--color-text-secondary); }
+  .desk-top-tools { display: flex; align-items: center; gap: var(--space-1); margin-left: auto; }
+  .desk-dot { position: absolute; top: 8px; right: 8px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--radius-pill); background: var(--color-danger); color: #fff; font-size: 11px; line-height: 18px; font-weight: 700; }
+  main.desk-main { width: 100%; max-width: none; margin: 0; padding: var(--space-4); }
+
+  /* 공통 */
+  .desk-pagehead { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin: var(--space-2) 0 var(--space-5); }
+  .desk-pagehead h1 { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.3; }
+  .desk-pagehead p { margin: 4px 0 0; color: var(--color-text-secondary); font-size: var(--font-supporting-font-size); }
+  .desk-pagehead .desk-actions { margin-left: auto; display: flex; gap: var(--space-2); }
+  .desk-btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--size-touch); padding: 0 var(--space-4); border-radius: var(--radius-control); border: 1px solid var(--color-border-strong); background: var(--color-surface); color: var(--color-text-primary); font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: none; transition: background var(--motion-fast); }
+  .desk-btn:hover { background: var(--color-surface-subtle); }
+  .desk-btn--primary { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+  .desk-btn--primary:hover { background: var(--color-primary-hover); }
+  /* 패널: 테두리 대신 그림자·여백으로 분리(대시보드와 같은 규칙). 패널 안에 다시 그림자 상자를 넣지 않는다 */
+  .desk-card { --desk-pad: var(--space-4); background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--desk-pad); }
+  .desk-card + .desk-card, .desk-grid + .desk-card, .desk-card + .desk-grid, .desk-grid + .desk-grid, .desk-stats + .desk-card, .desk-stats + .desk-grid { margin-top: var(--space-5); }
+  .desk-grid > * > .desk-card + .desk-card { margin-top: var(--space-5); }
+  .desk-grid > .desk-card { margin-top: 0; }
+  .desk-card h2 { margin: 0 0 var(--space-4); font-size: var(--font-section-title-font-size); font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .desk-card h2 .desk-count { font-size: var(--font-caption-font-size); color: var(--color-text-secondary); font-weight: 500; }
+  .desk-card h2 .desk-dash-link { margin-left: auto; }
+  .desk-grid { display: grid; gap: var(--space-5); }
+  .desk-grid > *, .desk-card, .desk-kv dd { min-width: 0; }
+  .desk-kv dd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .desk-tablewrap { overflow-x: auto; margin: 0 calc(var(--desk-pad, var(--space-4)) * -1); padding: 0 var(--desk-pad, var(--space-4)); }
+  table.desk-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .desk-table th { text-align: left; font-weight: 600; font-size: var(--font-caption-font-size); color: var(--color-text-secondary); background: var(--color-surface-subtle); padding: 10px 12px; white-space: nowrap; }
+  .desk-table th:first-child { border-radius: var(--radius-control) 0 0 var(--radius-control); } .desk-table th:last-child { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+  .desk-table td { padding: 12px; border-bottom: 1px solid var(--color-border); vertical-align: top; }
+  .desk-table td:first-child { min-width: 180px; }
+  .desk-table tr:last-child td { border-bottom: 0; }
+  .desk-table a { font-weight: 600; text-decoration: none; }
+  .desk-table a:hover { text-decoration: underline; }
+  .desk-sub { display: block; color: var(--color-text-secondary); font-size: var(--font-supporting-font-size); }
+  .desk-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: var(--radius-pill); font-size: var(--font-caption-font-size); font-weight: 500; white-space: nowrap; background: var(--color-surface-subtle); color: var(--color-text-secondary); }
+  .desk-badge--info { background: var(--color-info-subtle); color: var(--color-info); }
+  .desk-badge--success { background: var(--color-success-subtle); color: var(--color-success); }
+  .desk-badge--warning { background: var(--color-warning-subtle); color: var(--color-warning); }
+  .desk-badge--danger { background: var(--color-danger-subtle); color: var(--color-danger); }
+  .desk-badge--ai { background: var(--color-ai-subtle); color: var(--color-ai); }
+  .desk-badge--example { background: var(--color-surface-subtle); color: var(--color-text-secondary); border: 1px dashed var(--color-border-strong); }
+  .desk-person { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .desk-only-sm { display: inline-flex; margin-top: 4px; }
+  .desk-avatar { display: inline-grid; place-items: center; width: var(--size-avatar); height: var(--size-avatar); border-radius: 50%; background: var(--color-primary-subtle); color: var(--color-primary); font-size: 12px; font-weight: 700; flex: none; }
+  .desk-avatar--ai { background: var(--color-ai-subtle); color: var(--color-ai); }
+  .desk-empty { display: flex; align-items: center; gap: var(--space-3); color: var(--color-text-secondary); padding: var(--space-4) 0; }
+  .desk-note { font-size: var(--font-caption-font-size); color: var(--color-text-secondary); margin: var(--space-3) 0 0; }
+  .desk-activity { list-style: none; margin: 0; padding: 0; }
+  .desk-activity li { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: var(--space-3); padding: 10px 0; border-bottom: 1px solid var(--color-border); }
+  .desk-activity li:last-child { border-bottom: 0; }
+  .desk-activity time { color: var(--color-text-secondary); font-size: var(--font-caption-font-size); font-variant-numeric: tabular-nums; }
+
+  /* 단계 진행 표시 */
+  /* 단계 진행: 대시보드 6칸 막대와 같은 색(완료 보라·현재 하늘색·재검토 분홍·대기 트랙) + 글자로 상태 */
+  .desk-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); counter-reset: step; }
+  .desk-step { position: relative; padding: var(--space-4) 0 0; counter-increment: step; min-width: 0; }
+  .desk-step::before { content: ""; position: absolute; inset: 0 0 auto; height: 8px; border-radius: 4px; background: var(--color-track); }
+  .desk-step[data-s="done"]::before { background: var(--color-primary); }
+  .desk-step[data-s="current"]::before { background: var(--color-accent-cyan); }
+  .desk-step[data-s="recheck"]::before { background: var(--color-accent-pink); }
+  .desk-step b { display: block; font-size: 14px; font-weight: 700; }
+  .desk-step b::before { content: counter(step) " "; color: var(--color-text-secondary); font-weight: 600; }
+  .desk-step[aria-current="step"] b { color: var(--color-primary); }
+  .desk-step .desk-sub { font-size: var(--font-caption-font-size); }
+  .desk-mini { display: inline-grid; grid-template-columns: repeat(6, 18px); gap: 3px; }
+  .desk-mini i { display: block; height: 6px; border-radius: 3px; background: var(--color-track); }
+  .desk-mini i[data-s="done"] { background: var(--color-primary); } .desk-mini i[data-s="current"] { background: var(--color-accent-cyan); } .desk-mini i[data-s="recheck"] { background: var(--color-accent-pink); }
+  /* 상세 화면 머리: 아이콘 받침 + 제목 + 상태 */
+  .desk-pagehead-lead { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+  .desk-pagehead-lead h1 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+  .desk-viewtools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-4); }
+  .desk-viewtools p { margin: 0; color: var(--color-text-secondary); font-size: var(--font-supporting-font-size); }
+  .desk-viewtools .desk-dash-filter + .desk-dash-filter { margin-left: auto; }
+  .desk-section-title { margin: 0 0 var(--space-3); font-size: var(--font-section-title-font-size); font-weight: 700; }
+  .desk-cmd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+  .desk-libgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--space-4); list-style: none; margin: 0; padding: 0; }
+  .desk-libitem { display: flex; gap: var(--space-3); align-items: flex-start; background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--space-4); min-width: 0; }
+  .desk-libitem b { display: block; font-size: var(--font-item-title-font-size); }
+  .desk-libitem p { margin: 2px 0 6px; color: var(--color-text-secondary); font-size: var(--font-supporting-font-size); }
+
+  /* 상세·검토 */
+  details.desk-more { border-top: 1px solid var(--color-border); padding-top: var(--space-3); margin-top: var(--space-3); }
+  details.desk-more summary { cursor: pointer; font-weight: 600; min-height: var(--size-touch); display: flex; align-items: center; }
+  .desk-kv { display: grid; grid-template-columns: 1fr; gap: 4px var(--space-4); margin: 0; }
+  .desk-kv dt { color: var(--color-text-secondary); font-size: var(--font-supporting-font-size); }
+  .desk-kv dd { margin: 0 0 var(--space-2); }
+  .desk-quote { margin: 4px 0 0; padding-left: var(--space-3); border-left: 3px solid var(--color-border); color: var(--color-text-secondary); font-size: var(--font-supporting-font-size); white-space: pre-wrap; }
+  .desk-decision { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+  .desk-code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--color-surface-subtle); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
+  .desk-banner { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-radius: var(--radius-control); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: var(--font-supporting-font-size); margin-bottom: var(--space-4); }
+  .desk-hide-sm { display: none; }
+
+  /* ---------- 공통 화면 부품(대시보드에서 확정, 모든 화면에 적용) ---------- */
+  .desk-dash-panel { background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--space-4); min-width: 0; }
+  .desk-dash-panelhead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+  .desk-dash-panelhead h2 { margin: 0; font-size: 18px; font-weight: 700; }
+  .desk-dash-panelhead p { margin: 2px 0 0; color: var(--color-text-secondary); font-size: var(--font-supporting-font-size); }
+  .desk-dash-panelhead .desk-dash-tools { margin-left: auto; display: flex; gap: var(--space-2); align-items: center; }
+  .desk-dash-link { color: var(--color-primary); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; }
+  .desk-dash-link:hover { text-decoration: underline; }
+  .desk-dash-filter { display: inline-flex; background: var(--color-surface-subtle); border-radius: var(--radius-pill); padding: 3px; }
+  .desk-dash-filter button { white-space: nowrap; border: 0; background: transparent; border-radius: var(--radius-pill); padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--color-text-secondary); cursor: pointer; min-height: 32px; }
+  .desk-dash-filter button[aria-pressed="true"] { background: var(--color-surface); color: var(--color-primary); box-shadow: 0 1px 3px #20233114; }
+  .desk-tile { display: inline-grid; place-items: center; width: var(--size-icon-tile); height: var(--size-icon-tile); border-radius: 14px; flex: none; }
+  .desk-tile svg { width: 24px; height: 24px; fill: currentColor; stroke: none; }
+  .desk-tile--sm { width: var(--size-icon-tile-sm); height: var(--size-icon-tile-sm); border-radius: 12px; }
+  .desk-tile--sm svg { width: 20px; height: 20px; }
+  .desk-tile--violet { background: var(--color-accent-violet-subtle); color: var(--color-primary); }
+  .desk-tile--cyan { background: var(--color-accent-cyan-subtle); color: var(--color-accent-cyan); }
+  .desk-tile--pink { background: var(--color-accent-pink-subtle); color: var(--color-accent-pink); }
+  .desk-tile--amber { background: var(--color-warning-subtle); color: var(--color-warning); }
+  .desk-tile--green { background: var(--color-success-subtle); color: var(--color-success); }
+  .desk-tile--grey { background: var(--color-surface-subtle); color: var(--color-text-secondary); }
+
+  /* 요약 카드 */
+  .desk-stats { display: grid; grid-template-columns: 1fr; gap: var(--space-4); margin: 0 0 var(--space-5); padding: 0; list-style: none; }
+  .desk-stat { display: flex; align-items: center; gap: var(--space-4); background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--space-4) var(--space-5); min-width: 0; }
+  .desk-stat > div { min-width: 0; }
+  .desk-stat-num { font-size: var(--font-stat-font-size); font-weight: var(--font-stat-font-weight); line-height: var(--font-stat-line-height); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .desk-stat-label { font-weight: 600; font-size: 14px; margin-top: 2px; white-space: nowrap; }
+  .desk-stat-sub { color: var(--color-text-secondary); font-size: var(--font-caption-font-size); margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .desk-stat-sub i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin: 0 3px 1px 0; vertical-align: middle; }
+  .desk-stat-sub b { color: var(--color-text-primary); font-weight: 700; }
+  .desk-ring { position: relative; width: var(--size-ring); height: var(--size-ring); flex: none; }
+  .desk-ring svg { width: var(--size-ring); height: var(--size-ring); transform: rotate(-90deg); }
+  .desk-ring circle { fill: none; stroke-width: 7; }
+  .desk-ring .desk-ring-track { stroke: var(--color-track); }
+  .desk-ring .desk-ring-bar { stroke: var(--color-primary); stroke-linecap: round; }
+  .desk-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: var(--color-primary); }
+
+  /* 진행 프로젝트 카드 */
+  .desk-dash-section { min-width: 0; }
+  .desk-dash-section > .desk-dash-panelhead { margin-bottom: var(--space-3); }
+  .desk-projgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--size-project-card-min)), 1fr)); gap: var(--space-4); list-style: none; margin: 0; padding: 0; }
+  .desk-proj { border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--shadow-card); padding: var(--space-4); display: grid; grid-template-rows: auto auto auto 1fr; gap: var(--space-3); min-width: 0; }
+  .desk-proj-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-3); }
+  .desk-proj-head > div { flex: 1 1 calc(100% - var(--size-icon-tile) - var(--space-3)); min-width: 0; }
+  .desk-proj-head h3 { margin: 0; font-size: var(--font-item-title-font-size); font-weight: 700; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .desk-proj-head p { margin: 2px 0 0; color: var(--color-text-secondary); font-size: var(--font-caption-font-size); }
+  .desk-proj-head .desk-badge { order: 3; margin-left: calc(var(--size-icon-tile) + var(--space-3)); flex: none; }
+  .desk-proj-progress { display: grid; gap: 6px; }
+  .desk-proj-progress div:first-child { display: flex; justify-content: space-between; font-size: 13px; }
+  .desk-proj-progress div:first-child b { font-weight: 700; }
+  .desk-proj-progress div:first-child span { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+  .desk-segs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .desk-segs i { height: 8px; border-radius: 4px; background: var(--color-track); }
+  .desk-segs i[data-s="done"] { background: var(--color-primary); }
+  .desk-segs i[data-s="current"] { background: var(--color-accent-cyan); }
+  .desk-segs i[data-s="recheck"] { background: var(--color-accent-pink); }
+  .desk-proj-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); font-size: 13px; }
+  .desk-proj-meta .desk-gate { color: var(--color-text-secondary); }
+  .desk-proj-meta .desk-gate b { color: var(--color-text-primary); font-weight: 600; }
+  .desk-proj-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); align-self: end; }
+  .desk-proj-foot .desk-btn { margin-left: auto; min-height: 36px; padding: 0 var(--space-3); font-size: 13px; white-space: nowrap; }
+  .desk-stack { display: inline-flex; }
+  .desk-stack .desk-avatar { border: 2px solid var(--color-surface); margin-left: -8px; }
+  .desk-stack .desk-avatar:first-child { margin-left: 0; }
+  .desk-namecut { max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle; }
+
+  /* 검토·승인 대기 목록, 최근 활동 */
+  .desk-list { list-style: none; margin: 0; padding: 0; }
+  .desk-list > li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--color-border); min-width: 0; }
+  .desk-list > li:first-child { border-top: 0; padding-top: 0; }
+  .desk-list-main { min-width: 0; flex: 1; }
+  .desk-list-main b { display: block; font-size: var(--font-item-title-font-size); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .desk-list-main span { display: block; color: var(--color-text-secondary); font-size: var(--font-caption-font-size); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .desk-list-side { display: grid; justify-items: end; gap: 4px; flex: none; }
+  .desk-list-side time, .desk-time { color: var(--color-text-secondary); font-size: var(--font-caption-font-size); white-space: nowrap; }
+  .desk-list .desk-btn { min-height: 36px; padding: 0 var(--space-3); font-size: 13px; }
+  .desk-act-text { font-size: 14px; line-height: 1.45; }
+  .desk-act-text b { font-weight: 700; }
+  .desk-act-text span { display: block; color: var(--color-text-secondary); font-size: var(--font-caption-font-size); }
+  /* 좁은 칸(모바일·옆 열)에서는 목록 항목을 두 줄로: 업무명 한 줄, 상태·담당·행동 다음 줄 */
+  .desk-card, .desk-dash-panel { container-type: inline-size; }
+  @container (max-width: 520px) {
+    .desk-list > li { flex-wrap: wrap; }
+    .desk-list-main { flex: 1 1 calc(100% - var(--size-icon-tile-sm) - var(--space-3)); }
+    .desk-list-side { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-left: calc(var(--size-icon-tile-sm) + var(--space-3)); flex: 1 1 auto; justify-items: start; }
+    .desk-list .desk-btn { margin-left: auto; }
+  }
+  .desk-dash-rows { display: grid; gap: var(--space-5); margin-top: var(--space-6); }
+
+  /* 참여 창구(팀원 의견·질문·자료·답변) — 아티팩트 저장소가 있을 때만 동작 */
+  .talk-projects { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-5); }
+  .talk-col { display: grid; gap: var(--space-5); align-content: start; min-width: 0; }
+  .talk-feed > li { align-items: flex-start; }
+  .talk-feed .desk-list-main b.talk-who { display: inline; font-size: 15px; }
+  .talk-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-2); }
+  .talk-text { white-space: pre-wrap; margin-top: 4px; font-size: 14px; color: var(--color-text-primary); }
+  .talk-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+  .talk-answer { background: var(--color-surface-subtle); border-radius: var(--radius-control); padding: var(--space-2) var(--space-3); font-size: 13px; margin: var(--space-2) 0 0; }
+  .talk-replies { list-style: none; margin: var(--space-2) 0 0; padding: 0 0 0 var(--space-3); border-left: 2px solid var(--color-border); display: grid; gap: var(--space-2); }
+  .talk-replies li { display: flex; gap: var(--space-2); align-items: flex-start; }
+  .talk-replies .talk-rwho { font-size: 12px; color: var(--color-text-secondary); }
+  .talk-replies .talk-rwho b { color: var(--color-text-primary); font-size: 13px; }
+  .desk-badge--kind { background: var(--color-primary-subtle); color: var(--color-primary); }
+  .talk-form { display: grid; gap: var(--space-3); }
+  .talk-field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--color-text-primary); border: 0; margin: 0; padding: 0; min-width: 0; }
+  .talk-field legend { padding: 0; margin-bottom: 6px; }
+  .talk-field .talk-opt { font-weight: 400; color: var(--color-text-secondary); }
+  .desk-input { appearance: none; background: var(--color-surface-subtle); border: 1px solid transparent; border-radius: 12px; padding: 10px 14px; min-height: var(--size-touch); color: var(--color-text-primary); font: inherit; font-size: 14px; font-weight: 400; line-height: 1.5; width: 100%; transition: border-color var(--motion-fast), background var(--motion-fast), box-shadow var(--motion-fast); }
+  .desk-input::placeholder { color: var(--color-text-secondary); opacity: .8; }
+  .desk-input:hover { border-color: var(--color-border); }
+  .desk-input:focus, .desk-input:focus-visible { outline: none; background: var(--color-surface); border-color: var(--color-primary); box-shadow: 0 0 0 4px var(--color-primary-subtle); }
+  textarea.desk-input { min-height: 128px; resize: vertical; }
+  .talk-reply { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
+  .talk-reply textarea.desk-input { min-height: 88px; }
+  .desk-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .desk-chip { position: relative; }
+  .desk-chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  label.desk-chip > span, button.desk-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font: inherit; font-size: 13px; font-weight: 600; border: 1px solid transparent; cursor: pointer; transition: all var(--motion-fast); }
+  label.desk-chip > span svg, button.desk-chip > svg { width: 16px; height: 16px; fill: currentColor; }
+  .desk-chip input:hover + span, button.desk-chip:hover { color: var(--color-text-primary); }
+  .desk-chip input:checked + span, button.desk-chip[aria-pressed="true"] { background: var(--color-primary-subtle); color: var(--color-primary); border-color: var(--color-primary); }
+  .desk-chip input:focus-visible + span { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  button.desk-chip .desk-navcount { min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--color-accent-cyan); color: #fff; font-size: 11px; font-weight: 700; display: inline-grid; place-items: center; }
+  .talk-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); justify-content: space-between; }
+  .talk-count { font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+  .talk-status { font-size: 13px; color: var(--color-text-secondary); }
+  .talk-status:empty { display: none; }
+  .talk-status.bad { color: var(--color-danger); }
+  .talk-banner { border-radius: var(--radius-control); padding: var(--space-3) var(--space-4); font-size: 13px; background: var(--color-warning-subtle); color: var(--color-warning); margin: 0 0 var(--space-5); }
+  ol.talk-how { margin: 0; padding-left: 18px; font-size: 13px; color: var(--color-text-secondary); display: grid; gap: 4px; }
+  .desk-user img { width: var(--size-avatar); height: var(--size-avatar); border-radius: 50%; }
+
+  @media (min-width: 640px) {
+    .desk-stats { grid-template-columns: repeat(2, 1fr); }
+    .desk-dash-panel { padding: var(--space-5); }
+    .desk-proj { padding: var(--space-4) var(--space-5); }
+    .desk-proj-head { flex-wrap: nowrap; }
+    .desk-proj-head > div { flex: 1 1 auto; }
+    .desk-proj-head .desk-badge { order: 0; margin-left: auto; }
+    .desk-card { --desk-pad: var(--space-5); }
+    .desk-steps { grid-template-columns: repeat(3, 1fr); }
+    .desk-kv { grid-template-columns: 160px 1fr; }
+    .desk-hide-sm { display: table-cell; }
+    .desk-only-sm { display: none; }
+    main.desk-main { padding: var(--space-5); }
+    .desk-top { padding: 0 var(--space-5); }
+  }
+  @media (min-width: 1024px) {
+    .desk-nav { transform: none; box-shadow: none; }
+    .desk-scrim { display: none; }
+    .desk-shell { padding-left: var(--size-sidebar); }
+    .desk-menu-btn { display: none; }
+    .desk-search { display: flex; }
+    .desk-where { display: none; }
+    .desk-user .desk-user-text { display: block; }
+    .desk-top { padding: 0 var(--space-6); }
+    main.desk-main { padding: var(--space-5) var(--space-6); }
+    .desk-top-tools { margin-left: 0; }
+    .desk-steps { grid-template-columns: repeat(6, 1fr); }
+    .desk-pagehead h1 { font-size: var(--font-page-title-font-size); }
+  }
+  @media (min-width: 1280px) {
+    .desk-stats { grid-template-columns: repeat(4, 1fr); }
+    .desk-dash-rows { grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); align-items: start; }
+    .desk-grid--2 { grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); align-items: start; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-task" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></symbol>
+  <symbol id="i-review" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></symbol>
+  <symbol id="i-runs" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="f-help" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm.1 15.5a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm1.4-5.1c-.6.4-.8.6-.8 1.3h-2.4c0-1.6.7-2.3 1.6-2.9.6-.4 1-.7 1-1.3 0-.6-.5-1-1.2-1-.8 0-1.3.5-1.4 1.2H7.9C8 7.8 9.7 6.3 12 6.3c2.3 0 3.8 1.2 3.8 3 0 1.4-.8 2.3-2.3 3.1z"/></symbol>
+  <symbol id="i-empty" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></symbol>
+  <!-- 채움형 아이콘(아이콘 받침 안에서 사용) -->
+  <symbol id="f-folder" viewBox="0 0 24 24"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.6c.6 0 1.2.3 1.6.7l1.4 1.5H18.5A2.5 2.5 0 0 1 21 8.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></symbol>
+  <symbol id="f-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/></symbol>
+  <symbol id="f-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6.2c0 4.8-3.4 8.6-8 9.8-4.6-1.2-8-5-8-9.8V5.5z"/></symbol>
+  <symbol id="f-alert" viewBox="0 0 24 24"><path d="M10.3 3.6a2 2 0 0 1 3.4 0l8 13.8a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></symbol>
+  <symbol id="f-doc" viewBox="0 0 24 24"><path d="M6 2.5h8l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V4A1.5 1.5 0 0 1 6.5 2.5z"/></symbol>
+  <symbol id="f-map" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
+  <symbol id="f-palette" viewBox="0 0 24 24"><path d="M12 2.5a9.5 9.5 0 1 0 0 19c1.3 0 2-.8 2-1.8 0-1.3-1.2-1.6-1.2-2.8 0-1 .8-1.7 1.8-1.7h2.2a4.7 4.7 0 0 0 4.7-4.7C21.5 6 17.2 2.5 12 2.5z"/></symbol>
+  <symbol id="f-eye" viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.7 9.4 1.5 12c1.2 2.6 5 7 10.5 7s9.3-4.4 10.5-7C21.3 9.4 17.5 5 12 5z"/></symbol>
+  <symbol id="f-code" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/></symbol>
+  <symbol id="f-box" viewBox="0 0 24 24"><path d="M12 2l9 4.5v11L12 22l-9-4.5v-11z"/></symbol>
+  <symbol id="f-check" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 13.6-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4z"/></symbol>
+  <symbol id="f-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.4-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></symbol>
+</svg>
+<div class="desk-scrim" id="desk-scrim" hidden></div>
+<nav class="desk-nav" id="desk-nav" aria-label="주 메뉴" data-open="false">
+  <a class="desk-brand" href="#/"><b aria-hidden="true">P</b>P.AXIS 팀데스크</a>
+  <p class="desk-overline">주 메뉴</p>
+  <a class="desk-navlink" href="#/" data-nav="dash"><svg class="desk-icon" aria-hidden="true"><use href="#i-home"/></svg>대시보드</a>
+  <a class="desk-navlink" href="#/projects" data-nav="projects"><svg class="desk-icon" aria-hidden="true"><use href="#i-folder"/></svg>프로젝트</a>
+  <a class="desk-navlink" href="#/my" data-nav="my"><svg class="desk-icon" aria-hidden="true"><use href="#i-task"/></svg>내 작업<small>예시</small></a>
+  <a class="desk-navlink" href="#/reviews" data-nav="reviews"><svg class="desk-icon" aria-hidden="true"><use href="#i-review"/></svg>검토·승인<span class="desk-navcount" id="desk-review-count"></span></a>
+  <a class="desk-navlink" href="#/talk" data-nav="talk"><svg class="desk-icon" aria-hidden="true"><use href="#i-chat"/></svg>참여 창구<span class="desk-navcount" id="desk-talk-count"></span></a>
+  <a class="desk-navlink" href="#/library" data-nav="library"><svg class="desk-icon" aria-hidden="true"><use href="#i-book"/></svg>공용 라이브러리</a>
+  <a class="desk-navlink" href="#/runs" data-nav="runs"><svg class="desk-icon" aria-hidden="true"><use href="#i-runs"/></svg>실행 기록</a>
+  <div class="desk-nav-bottom">
+    <a class="desk-navlink" href="#/settings" data-nav="settings"><svg class="desk-icon" aria-hidden="true"><use href="#i-settings"/></svg>설정<small>예시</small></a>
+    <a class="desk-navlink" href="#/help" data-nav="help"><svg class="desk-icon" aria-hidden="true"><use href="#i-help"/></svg>도움말</a>
+  </div>
+</nav>
+<div class="desk-shell">
+  <header class="desk-top">
+    <button type="button" class="desk-menu-btn" id="desk-menu-btn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="desk-nav"><svg class="desk-icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <span class="desk-where" id="desk-where">대시보드</span>
+    <label class="desk-search"><svg class="desk-icon" aria-hidden="true"><use href="#i-search"/></svg><span class="desk-sr">프로젝트·산출물 검색</span><input type="search" id="desk-search" placeholder="프로젝트·산출물 검색"></label>
+    <div class="desk-top-tools">
+      <a class="desk-iconbtn" href="#/reviews" aria-label="알림: 검토·승인 대기" id="desk-bell"><svg class="desk-icon" aria-hidden="true"><use href="#i-bell"/></svg></a>
+      <span class="desk-user" id="desk-user"><span class="desk-avatar" aria-hidden="true">보</span><span class="desk-user-text"><b>보기 전용</b><span>사용자 연결 전</span></span></span>
+    </div>
+  </header>
+  <main class="desk-main" id="desk-main" tabindex="-1"></main>
+</div>
+<script type="application/json" id="desk-data">{"generated_at":"2026-11-19T08:17:02.482Z","projects":[{"path":"C:\\P.AXIS\\eval-runs\\20261119-full2","id":"nuri-bakery","name":"누리베이커리 신제품 페이지(통합 재시험)","client":"누리베이커리(가상)","stage":"06-ops","design_profile":"general","deadline":"2026-12-31","source_kind":"none","reqs":[{"id":"REQ-001","type":"feature","title":"겨울 신제품 소개 페이지 신규 제작","acceptance":"브랜드 사이트에 겨울 신제품 소개 페이지가 새로 만들어져 열린다(완료 확인 방법은 질의서 Q-001 답변 기준).","priority":"must","status":"approved","krds":false},{"id":"REQ-002","type":"content","title":"신제품 6종 사진·가격·알레르기 정보 표시","acceptance":"신제품 6종 각각의 사진·가격·알레르기 정보가 페이지에 보인다(사진·정보 전달 시점은 질의서 Q-002·Q-006 답변 기준).","priority":"must","status":"approved","krds":false},{"id":"REQ-003","type":"feature","title":"메인 상단 배너에서 신제품 페이지 바로가기","acceptance":"메인 화면 상단 배너를 누르면 신제품 페이지로 바로 이동한다(배너 이미지 제작 주체는 질의서 Q-007 답변 기준).","priority":"must","status":"approved","krds":false},{"id":"REQ-004","type":"design","title":"매장 위치 안내 페이지 디자인 개선","acceptance":"매장 위치 안내 페이지의 개선 디자인 시안이 요청자 확인을 받는다(손볼 범위는 질의서 Q-008 답변 기준).","priority":"should","status":"approved","krds":false},{"id":"REQ-005","type":"feature","title":"인스타그램 게시물 표시 검토","acceptance":"검토해 반영 여부를 요청자에게 알리고, 반영하면 페이지에 인스타그램 게시물이 보인다(계정·표시 방식은 질의서 Q-009 답변 기준).","priority":"could","status":"approved","krds":false},{"id":"REQ-006","type":"design","title":"모바일 우선 화면 구성","acceptance":"모바일 화면을 먼저 기준으로 설계하고, 모바일 기기에서 수동 확인을 통과한다(기준 기기·브라우저는 질의서 Q-005 답변 기준).","priority":"must","status":"approved","krds":false},{"id":"REQ-007","type":"feature","title":"관리자 화면에서 제품 정보 직접 수정","acceptance":"요청자 담당자가 관리자 화면에서 제품 정보를 고치면 페이지에 반영된다(관리자 화면 방식은 질의서 Q-003 답변 기준).","priority":"must","status":"approved","krds":false},{"id":"REQ-008","type":"delivery","title":"신제품 페이지 12월 3일 공개","acceptance":"신제품 페이지를 12월 3일에 공개한다(공개 반영 주체·환경은 질의서 Q-004 답변 기준).","priority":"must","status":"approved","krds":false}],"questions":[{"id":"Q-001","question":"작업 완료(검수)를 어떤 기준과 방법으로 확인하실지 알려 주실 수 있을까요?","about":["REQ-001","REQ-002","REQ-003"],"answer":null},{"id":"Q-002","question":"따로 촬영하시는 신제품 사진을 언제, 어떤 형식으로 전달해 주실 수 있을까요?","about":["REQ-002"],"answer":null},{"id":"Q-003","question":"지금 브랜드 사이트에 쓰시는 관리자 화면(CMS)이 있는지, 있다면 어떤 것인지 알려 주실 수 있을까요?","about":["REQ-007"],"answer":null},{"id":"Q-004","question":"브랜드 사이트의 서버(호스팅)는 어디이며, 12월 3일 공개 반영은 어느 쪽에서 하는지 알려 주실 수 있을까요?","about":["REQ-008"],"answer":null},{"id":"Q-005","question":"꼭 지원해야 하는 기기와 브라우저가 있으면 알려 주실 수 있을까요?","about":["REQ-006"],"answer":null},{"id":"Q-006","question":"신제품 6종의 이름·가격·알레르기 정보 문구를 언제 전달해 주실 수 있을까요?","about":["REQ-002"],"answer":null},{"id":"Q-007","question":"메인 화면 상단 배너 이미지는 저희가 만드는지, 보내 주시는 것을 쓰는지 알려 주실 수 있을까요?","about":["REQ-003"],"answer":null},{"id":"Q-008","question":"매장 위치 안내 페이지에서 손보기를 원하시는 범위(디자인만인지, 내용·기능도 포함인지)를 알려 주실 수 있을까요?","about":["REQ-004"],"answer":null},{"id":"Q-009","question":"인스타그램 게시물을 보여 준다면 어느 계정의 게시물을 몇 개 정도 보여 주기를 원하시는지 알려 주실 수 있을까요?","about":["REQ-005"],"answer":null}],"runs":[{"run_id":"RUN-20261119-001","task_key":"01-rfp:requirements:main","status":"approved","executor":"실행자F2","skill":"rfp-analysis@0.5.2","model":"claude-opus-5-5","last_step":"verify","failure":null,"mode":"first","started_at":"2026-11-19T02:17:49.704Z","ended_at":"2026-11-19T02:18:48.963Z","checks":[{"name":"schema","result":"pass"},{"name":"quotes","result":"pass"},{"name":"rubric","result":"pass","detail":"누락3 근거3 합격조건2 분류3 질문지3 형식3"}],"outputs":[{"kind":"file","locator":"requirements.yaml"},{"kind":"file","locator":"01-rfp/analysis.md"},{"kind":"file","locator":"project.yaml"}],"stale":false},{"run_id":"RUN-20261119-002","task_key":"02-planning:ia:main","status":"approved","executor":"실행자F2","skill":"planning@0.1.2","model":"claude-opus-5-5","last_step":"verify","failure":null,"mode":"first","started_at":"2026-11-19T02:19:07.511Z","ended_at":"2026-11-19T02:20:00.665Z","checks":[{"name":"rubric","result":"pass","detail":"연결3 구조3 근거3 기능정의3 수치3 아키텍처3"},{"name":"schema","result":"pass"}],"outputs":[{"kind":"file","locator":"screens.yaml"},{"kind":"file","locator":"02-planning/functional-spec.md"},{"kind":"file","locator":"02-planning/architecture.md"},{"kind":"file","locator":"project.yaml"}],"stale":false},{"run_id":"RUN-20261119-003","task_key":"03-design:system:main","status":"needs_review","executor":"실행자F2","skill":"design@0.1.1","model":"claude-opus-5-5","last_step":"verify","failure":null,"mode":"first","started_at":"2026-11-19T02:20:16.197Z","ended_at":"2026-11-19T02:21:25.781Z","checks":[{"name":"tokens","result":"pass","detail":"이탈 0, 예외 2(반응형 분기점)"},{"name":"styleguide","result":"pass"}],"outputs":[{"kind":"file","locator":"project.yaml"},{"kind":"file","locator":"tokens/nuri.tokens.json"},{"kind":"file","locator":"tokens/exceptions.yaml"},{"kind":"file","locator":"03-design/components.yaml"},{"kind":"file","locator":"03-design/styleguide.html"},{"kind":"file","locator":"03-design/tokens.css"},{"kind":"file","locator":"03-design/SCR-002-new-products.html"}],"stale":false},{"run_id":"RUN-20261119-004","task_key":"04-proposal:review:main","status":"review","executor":"실행자F2","skill":"proposal@0.1.1","model":"claude-opus-5-5","last_step":"feedback","failure":null,"mode":"first","started_at":"2026-11-19T02:21:38.507Z","ended_at":"2026-11-19T02:23:04.707Z","checks":[{"name":"client-feedback","result":"pass","detail":"2건 중 반영 1·보류 0·견적 1·반영 안 함 0, 결정 전 0"}],"outputs":[{"kind":"file","locator":"04-proposal/review-01/index.html"},{"kind":"file","locator":"04-proposal/review-01/manifest.yaml"},{"kind":"file","locator":"04-proposal/review-01/SCR-002-new-products.html"},{"kind":"file","locator":"04-proposal/review-01/tokens.css"},{"kind":"file","locator":"04-proposal/review-01/feedback.md"}],"stale":false},{"run_id":"RUN-20261119-005","task_key":"03-design:system:main","status":"approved","executor":"실행자F2","skill":"design@0.1.1","model":"claude-opus-5-5","last_step":"verify","failure":null,"mode":"revise","started_at":"2026-11-19T02:22:16.504Z","ended_at":"2026-11-19T02:22:44.533Z","checks":[{"name":"tokens","result":"pass","detail":"이탈 0, 예외 2(반응형 분기점)"},{"name":"styleguide","result":"pass"}],"outputs":[{"kind":"file","locator":"03-design/SCR-002-new-products.html"},{"kind":"file","locator":"03-design/components.yaml"},{"kind":"file","locator":"03-design/styleguide.html"},{"kind":"file","locator":"03-design/tokens.css"}],"stale":false},{"run_id":"RUN-20261119-006","task_key":"04-proposal:review:main","status":"approved","executor":"실행자F2","skill":"proposal@0.1.1","model":"claude-opus-5-5","last_step":"approval","failure":null,"mode":"revise","started_at":"2026-11-19T02:23:09.015Z","ended_at":"2026-11-19T02:23:25.219Z","checks":[{"name":"client-feedback","result":"pass","detail":"2건 중 반영 1·보류 0·견적 1·반영 안 함 0, 결정 전 0(2회차 회신은 승인)"}],"outputs":[{"kind":"file","locator":"04-proposal/review-02/index.html"},{"kind":"file","locator":"04-proposal/review-02/manifest.yaml"},{"kind":"file","locator":"04-proposal/review-02/SCR-002-new-products.html"},{"kind":"file","locator":"04-proposal/review-02/tokens.css"},{"kind":"file","locator":"04-proposal/review-02/feedback.md"}],"stale":false},{"run_id":"RUN-20261119-007","task_key":"05-dev:site:main","status":"approved","executor":"실행자F2","skill":"dev@0.1.1","model":"claude-opus-5-5","last_step":"verify","failure":null,"mode":"first","started_at":"2026-11-19T02:23:49.090Z","ended_at":"2026-11-19T02:25:08.626Z","checks":[{"name":"tokens","result":"pass","detail":"05-dev/site/index.html 이탈 0"},{"name":"verification","result":"conditional","detail":"완료 1/8, 남은 것: REQ-002(제품 자료 미수령 Q-002·Q-006), REQ-003(메인 화면 미수령 Q-007), REQ-004(범위 Q-008), REQ-005(검토 미통보 Q-009), REQ-006(실기기 수동 확인 미실시 Q-005), REQ-007(관리 방식 Q-003), REQ-008(공개 6단계 예정 Q-004)"}],"outputs":[{"kind":"file","locator":"05-dev/site/index.html"},{"kind":"file","locator":"05-dev/site/tokens.css"},{"kind":"file","locator":"05-dev/tests/check-page.mjs"},{"kind":"file","locator":"05-dev/evidence/auto-check.txt"},{"kind":"file","locator":"05-dev/evidence/mobile-390.png"},{"kind":"file","locator":"05-dev/evidence/desktop-1280.png"},{"kind":"file","locator":"verification.yaml"},{"kind":"file","locator":"05-dev/verification-report.md"},{"kind":"file","locator":"project.yaml"}],"stale":false},{"run_id":"RUN-20261119-008","task_key":"06-ops:handover:main","status":"approved","executor":"실행자F2","skill":"handover@0.1.1","model":"claude-opus-5-5","last_step":"acceptance","failure":null,"mode":"first","started_at":"2026-11-19T02:25:29.875Z","ended_at":"2026-11-19T02:26:37.942Z","checks":[{"name":"verification","result":"conditional","detail":"완료 1/8, 남은 것: REQ-002·003·004·005·006·007·008(자료 미수령·질문 미답·실기기 확인 미실시) — 5단계 승인 조건 미해소"}],"outputs":[{"kind":"file","locator":"06-ops/operation-guide.md"},{"kind":"file","locator":"06-ops/handover.md"},{"kind":"file","locator":"06-ops/verification-report.md"},{"kind":"file","locator":"06-ops/delivery-01/manifest.yaml"}],"stale":false},{"run_id":"RUN-20261119-009","task_key":"06-ops:report:internal","status":"review","executor":"실행자F2","skill":"report@0.1.0","model":"claude-opus-5-5","last_step":null,"failure":null,"mode":"new_variant","started_at":"2026-11-19T02:26:58.851Z","ended_at":"2026-11-19T02:27:11.885Z","checks":[{"name":"source","result":"pass","detail":"보고서 데이터는 기록에서 생성, audience=internal"}],"outputs":[{"kind":"file","locator":"reports/report-internal.html"}],"stale":false},{"run_id":"RUN-20261119-010","task_key":"06-ops:report:client","status":"review","executor":"실행자F2","skill":"report@0.1.0","model":"claude-opus-5-5","last_step":null,"failure":null,"mode":"new_variant","started_at":"2026-11-19T02:27:05.100Z","ended_at":"2026-11-19T02:27:12.262Z","checks":[{"name":"source","result":"pass","detail":"보고서 데이터는 기록에서 생성, audience=client"}],"outputs":[{"kind":"file","locator":"reports/report-client.html"}],"stale":false}],"approvals":[{"approval_id":"APV-20261119-001","task_key":"01-rfp:requirements:main","stage":"01-rfp","status":"approved","approver":"PM","approved_at":"2026-11-19T02:18:55.387Z","run_id":"RUN-20261119-001","executor":"실행자F2","model":"claude-opus-5-5","requested_at":"2026-11-19T02:18:48.963Z","source_commit":"831274e","artifacts":[{"locator":"requirements.yaml","sha":"baca3d1812","changed":false},{"locator":"01-rfp/analysis.md","sha":"fc7b98c5f8","changed":false},{"locator":"project.yaml","sha":"b8a6bf3185","changed":false}],"checks":[{"name":"schema","result":"pass"},{"name":"quotes","result":"pass"},{"name":"rubric","result":"pass","detail":"누락3 근거3 합격조건2 분류3 질문지3 형식3"}],"conditions":[],"client_evidence":null,"instructions":[{"id":"INS-001","kind":"start","by":"이피엠","text":"누리베이커리 요청 정리해 줘.","result":"applied","outcome":"요청 메모·메일에서 요구사항 8건(필수 6), 질문 9건, 분석 보고서와 기술 조건(project.yaml constraints)을 작성"}]},{"approval_id":"APV-20261119-002","task_key":"02-planning:ia:main","stage":"02-planning","status":"approved","approver":"기획리드","approved_at":"2026-11-19T02:20:06.220Z","run_id":"RUN-20261119-002","executor":"실행자F2","model":"claude-opus-5-5","requested_at":"2026-11-19T02:20:00.665Z","source_commit":"590f610","artifacts":[{"locator":"screens.yaml","sha":"5ff20f7036","changed":false},{"locator":"02-planning/functional-spec.md","sha":"e4e8055810","changed":false},{"locator":"02-planning/architecture.md","sha":"b5263d2405","changed":false},{"locator":"project.yaml","sha":"b8a6bf3185","changed":false}],"checks":[{"name":"rubric","result":"pass","detail":"연결3 구조3 근거3 기능정의3 수치3 아키텍처3"},{"name":"schema","result":"pass"}],"conditions":[],"client_evidence":null,"instructions":[{"id":"INS-002","kind":"start","by":"김기획","text":"기획 진행해 줘.","result":"applied","outcome":"IA(screens.yaml 4화면)·기능정의·아키텍처 검토를 작성, feature·content 요구사항 5건 모두 화면 연결"},{"id":"INS-003","kind":"answer","by":"김기획","text":"주 사용자는 일반 고객, 관리자는 마케팅 담당. 신제품 소개가 제일 중요해. 기술은 개발 리드가 정해.","result":"applied","outcome":"주 사용자(일반 고객)·관리자(마케팅 담당)·우선순위(신제품 소개)를 기능정의와 화면 audience에 반영, 기술은 확정하지 않고 개발 리드 결정 항목으로 architecture.md와 constraints notes에 적음"}]},{"approval_id":"APV-20261119-003","task_key":"03-design:system:main","stage":"03-design","status":"revoked","approver":"아트디렉터","approved_at":"2026-11-19T02:21:31.899Z","run_id":"RUN-20261119-003","executor":"실행자F2","model":"claude-opus-5-5","requested_at":"2026-11-19T02:21:25.781Z","source_commit":"8015c33","artifacts":[{"locator":"project.yaml","sha":"b8a6bf3185","changed":false},{"locator":"tokens/nuri.tokens.json","sha":"fc64e0f9ae","changed":false},{"locator":"tokens/exceptions.yaml","sha":"c9f5fbe810","changed":false},{"locator":"03-design/components.yaml","sha":"f859c3ae1b","changed":true},{"locator":"03-design/styleguide.html","sha":"f09c677537","changed":true},{"locator":"03-design/tokens.css","sha":"a557ac5b4f","changed":false},{"locator":"03-design/SCR-002-new-products.html","sha":"07b62cdf1b","changed":true}],"checks":[{"name":"tokens","result":"pass","detail":"이탈 0, 예외 2(반응형 분기점)"},{"name":"styleguide","result":"pass"}],"conditions":[],"client_evidence":null,"instructions":[{"id":"INS-004","kind":"start","by":"박디자인","text":"디자인 시스템이랑 신제품 페이지 시안 하나.","result":"applied","outcome":"디자인 토큰(DTCG 24개)·컴포넌트 3개(전용)·스타일 가이드와 신제품 페이지(SCR-002) 코드 시안 1개를 작성. 제품 이름·사진·가격·알레르기 정보는 원문에 없어 자리 표시로 둠(Q-002·Q-006)"},{"id":"INS-005","kind":"answer","by":"박디자인","text":"경로 B. 따뜻하고 깔끔한 베이커리 느낌, 주색은 갈색 계열.","result":"applied","outcome":"design_path를 B로 바꾸고, 크림색 바탕·갈색 주색(#7A4A2A)으로 토큰을 구성, 시안을 코드로 작성"}]},{"approval_id":"APV-20261119-004","task_key":"03-design:system:main","stage":"03-design","status":"approved","approver":"아트디렉터","approved_at":"2026-11-19T02:22:56.543Z","run_id":"RUN-20261119-005","executor":"실행자F2","model":"claude-opus-5-5","requested_at":"2026-11-19T02:22:44.533Z","source_commit":"7491e72","artifacts":[{"locator":"03-design/SCR-002-new-products.html","sha":"4e9532828f","changed":false},{"locator":"03-design/components.yaml","sha":"83e5dec2bf","changed":false},{"locator":"03-design/styleguide.html","sha":"11252624a5","changed":false},{"locator":"03-design/tokens.css","sha":"a557ac5b4f","changed":false}],"checks":[{"name":"tokens","result":"pass","detail":"이탈 0, 예외 2(반응형 분기점)"},{"name":"styleguide","result":"pass"}],"conditions":[],"client_evidence":null,"instructions":[]},{"approval_id":"APV-20261119-005","task_key":"04-proposal:review:main","stage":"04-proposal","status":"approved","approver":"아트디렉터","approved_at":"2026-11-19T02:23:28.579Z","run_id":"RUN-20261119-006","executor":"실행자F2","model":"claude-opus-5-5","requested_at":"2026-11-19T02:23:25.219Z","source_commit":"da2b33f","artifacts":[{"locator":"04-proposal/review-02/index.html","sha":"9199f59c2d","changed":false},{"locator":"04-proposal/review-02/manifest.yaml","sha":"7cf819d544","changed":false},{"locator":"04-proposal/review-02/SCR-002-new-products.html","sha":"4e9532828f","changed":false},{"locator":"04-proposal/review-02/tokens.css","sha":"a557ac5b4f","changed":false},{"locator":"04-proposal/review-02/feedback.md","sha":"cfdb179218","changed":false}],"checks":[{"name":"client-feedback","result":"pass","detail":"2건 중 반영 1·보류 0·견적 1·반영 안 함 0, 결정 전 0(2회차 회신은 승인)"}],"conditions":[],"client_evidence":"sources/approvals/client-ok-1.txt","instructions":[]},{"approval_id":"APV-20261119-006","task_key":"05-dev:site:main","stage":"05-dev","status":"approved","approver":"개발리드","approved_at":"2026-11-19T02:25:16.879Z","run_id":"RUN-20261119-007","executor":"실행자F2","model":"claude-opus-5-5","requested_at":"2026-11-19T02:25:08.626Z","source_commit":"1e5c216","artifacts":[{"locator":"05-dev/site/index.html","sha":"ca54e3dc41","changed":false},{"locator":"05-dev/site/tokens.css","sha":"a557ac5b4f","changed":false},{"locator":"05-dev/tests/check-page.mjs","sha":"2eff66131a","changed":false},{"locator":"05-dev/evidence/auto-check.txt","sha":"65450835c2","changed":false},{"locator":"05-dev/evidence/mobile-390.png","sha":"112cffff59","changed":false},{"locator":"05-dev/evidence/desktop-1280.png","sha":"2855c7e705","changed":false},{"locator":"verification.yaml","sha":"4a07e45801","changed":false},{"locator":"05-dev/verification-report.md","sha":"1b82a7bbb7","changed":false},{"locator":"project.yaml","sha":"b8a6bf3185","changed":false}],"checks":[{"name":"tokens","result":"pass","detail":"05-dev/site/index.html 이탈 0"},{"name":"verification","result":"conditional","detail":"완료 1/8, 남은 것: REQ-002(제품 자료 미수령 Q-002·Q-006), REQ-003(메인 화면 미수령 Q-007), REQ-004(범위 Q-008), REQ-005(검토 미통보 Q-009), REQ-006(실기기 수동 확인 미실시 Q-005), REQ-007(관리 방식 Q-003), REQ-008(공개 6단계 예정 Q-004)"}],"conditions":["남은 검증은 6단계 전 해소"],"client_evidence":null,"instructions":[{"id":"INS-008","kind":"start","by":"최개발","text":"구현하고 검증 근거 남겨 줘.","result":"partial","outcome":"05-dev/site/에 SCR-002 정적 페이지를 구현하고 검증 근거 10건을 남김. 검증 완료 1/8 — 나머지 7건은 자료 미수령·질문 미답·실기기 확인 미실시로 na와 이유를 기록(수치 지어내지 않음)"},{"id":"INS-009","kind":"answer","by":"최개발","text":"정적 HTML로, 테스트는 브라우저 수동 확인과 간단한 자동 검사로.","result":"applied","outcome":"정적 HTML로 구현(관리자 화면 없음), 자동 검사 스크립트(05-dev/tests/check-page.mjs)와 헤드리스 크롬 캡처를 남김. 사람의 브라우저 수동 확인은 아직 하지 않아 REQ-006 manual-check는 na"}]},{"approval_id":"APV-20261119-007","task_key":"06-ops:handover:main","stage":"06-ops","status":"approved","approver":"PM","approved_at":"2026-11-19T02:26:47.763Z","run_id":"RUN-20261119-008","executor":"실행자F2","model":"claude-opus-5-5","requested_at":"2026-11-19T02:26:37.942Z","source_commit":"ab64357","artifacts":[{"locator":"06-ops/operation-guide.md","sha":"9d465214c6","changed":false},{"locator":"06-ops/handover.md","sha":"d2fefbdb35","changed":false},{"locator":"06-ops/verification-report.md","sha":"c1ed7e8769","changed":false},{"locator":"06-ops/delivery-01/manifest.yaml","sha":"a9590dd60f","changed":false}],"checks":[{"name":"verification","result":"conditional","detail":"완료 1/8, 남은 것: REQ-002·003·004·005·006·007·008(자료 미수령·질문 미답·실기기 확인 미실시) — 5단계 승인 조건 미해소"}],"conditions":["검증 미완료 7건(REQ-002~REQ-008) 남음 — 해소 방법은 PM 결정 필요"],"client_evidence":"sources/approvals/acceptance.md","instructions":[{"id":"INS-010","kind":"start","by":"이피엠","text":"납품 준비해 줘.","result":"partial","outcome":"운영가이드·인수인계서·최종 검증 리포트·납품 묶음(06-ops/delivery-01)을 만들고 고객 검수확인서를 받음. 검증 미완료 7건은 해소하지 못해 조건부로 남김"},{"id":"INS-011","kind":"answer","by":"이피엠","text":"소스 폴더와 디자인 원본, 운영가이드·인수인계서. 교육은 없음. 하자보수는 검수일부터 3개월.","result":"applied","outcome":"소스 폴더(05-dev/site)·디자인 원본(토큰·컴포넌트·스타일 가이드·시안)·운영가이드·인수인계서를 묶음에 넣고, 교육 기록은 만들지 않음, 하자보수는 검수일부터 3개월로 인수인계서에 적음"}]}],"reviewers":{"01-rfp":["PM"],"02-planning":["기획리드"],"03-design":["아트디렉터"],"04-proposal":["아트디렉터"],"05-dev":["개발리드"],"06-ops":["PM","개발리드"]},"stages":[{"stage":"01-rfp","status":"done","runs":1,"approval":"APV-20261119-001","approved_at":"2026-11-19T02:18:55.387Z","conditional":false,"reviewers":["PM"]},{"stage":"02-planning","status":"done","runs":1,"approval":"APV-20261119-002","approved_at":"2026-11-19T02:20:06.220Z","conditional":false,"reviewers":["기획리드"]},{"stage":"03-design","status":"done","runs":2,"approval":"APV-20261119-004","approved_at":"2026-11-19T02:22:56.543Z","conditional":false,"reviewers":["아트디렉터"]},{"stage":"04-proposal","status":"done","runs":2,"approval":"APV-20261119-005","approved_at":"2026-11-19T02:23:28.579Z","conditional":false,"reviewers":["아트디렉터"]},{"stage":"05-dev","status":"done","runs":1,"approval":"APV-20261119-006","approved_at":"2026-11-19T02:25:16.879Z","conditional":true,"reviewers":["개발리드"]},{"stage":"06-ops","status":"done","runs":1,"approval":"APV-20261119-007","approved_at":"2026-11-19T02:26:47.763Z","conditional":true,"reviewers":["PM","개발리드"]}],"activity":[{"at":"2026-11-19T02:27:12.262Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"06-ops:report:client 검토 대기","ref":"RUN-20261119-010"},{"at":"2026-11-19T02:27:11.885Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"06-ops:report:internal 검토 대기","ref":"RUN-20261119-009"},{"at":"2026-11-19T02:27:05.100Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"06-ops:report:client 실행 시작","ref":"RUN-20261119-010"},{"at":"2026-11-19T02:26:58.851Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"06-ops:report:internal 실행 시작","ref":"RUN-20261119-009"},{"at":"2026-11-19T02:26:47.763Z","who":"PM","kind":"approve","text":"06-ops:handover:main 승인(조건부)","ref":"APV-20261119-007"},{"at":"2026-11-19T02:26:37.942Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"06-ops:handover:main 승인","ref":"RUN-20261119-008"},{"at":"2026-11-19T02:25:29.875Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"06-ops:handover:main 실행 시작","ref":"RUN-20261119-008"},{"at":"2026-11-19T02:25:16.879Z","who":"개발리드","kind":"approve","text":"05-dev:site:main 승인(조건부)","ref":"APV-20261119-006"},{"at":"2026-11-19T02:25:08.626Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"05-dev:site:main 승인","ref":"RUN-20261119-007"},{"at":"2026-11-19T02:23:49.090Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"05-dev:site:main 실행 시작","ref":"RUN-20261119-007"},{"at":"2026-11-19T02:23:32.861Z","who":"PM","kind":"cr","text":"수정 요청 CR-001 고객 확인","ref":"CR-001"},{"at":"2026-11-19T02:23:28.579Z","who":"아트디렉터","kind":"approve","text":"04-proposal:review:main 승인","ref":"APV-20261119-005"},{"at":"2026-11-19T02:23:25.219Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"04-proposal:review:main 승인","ref":"RUN-20261119-006"},{"at":"2026-11-19T02:23:09.015Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"04-proposal:review:main 실행 시작","ref":"RUN-20261119-006"},{"at":"2026-11-19T02:23:04.707Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"04-proposal:review:main 검토 대기","ref":"RUN-20261119-004"},{"at":"2026-11-19T02:22:56.543Z","who":"아트디렉터","kind":"approve","text":"03-design:system:main 승인","ref":"APV-20261119-004"},{"at":"2026-11-19T02:22:45.891Z","who":"실행자F2","kind":"cr","text":"수정 요청 CR-001 반영 완료","ref":"CR-001"},{"at":"2026-11-19T02:22:44.533Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"03-design:system:main 승인","ref":"RUN-20261119-005"},{"at":"2026-11-19T02:22:16.516Z","who":"실행자F2","kind":"cr","text":"수정 요청 CR-001 반영 실행","ref":"CR-001"},{"at":"2026-11-19T02:22:16.504Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"03-design:system:main 실행 시작","ref":"RUN-20261119-005"},{"at":"2026-11-19T02:22:08.201Z","who":"PM","kind":"cr","text":"수정 요청 CR-002 결정","ref":"CR-002"},{"at":"2026-11-19T02:22:07.534Z","who":"PM","kind":"cr","text":"수정 요청 CR-001 결정","ref":"CR-001"},{"at":"2026-11-19T02:22:01.012Z","who":"실행자F2","kind":"cr","text":"수정 요청 CR-002 분류","ref":"CR-002"},{"at":"2026-11-19T02:22:00.319Z","who":"실행자F2","kind":"cr","text":"수정 요청 CR-001 분류","ref":"CR-001"},{"at":"2026-11-19T02:21:55.678Z","who":"실행자F2","kind":"cr","text":"수정 요청 CR-002 접수","ref":"CR-002"},{"at":"2026-11-19T02:21:55.155Z","who":"실행자F2","kind":"cr","text":"수정 요청 CR-001 접수","ref":"CR-001"},{"at":"2026-11-19T02:21:38.507Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"04-proposal:review:main 실행 시작","ref":"RUN-20261119-004"},{"at":"2026-11-19T02:21:31.899Z","who":"아트디렉터","kind":"approve-old","text":"03-design:system:main 승인","ref":"APV-20261119-003"},{"at":"2026-11-19T02:21:25.781Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"03-design:system:main 재검토 필요","ref":"RUN-20261119-003"},{"at":"2026-11-19T02:20:16.197Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"03-design:system:main 실행 시작","ref":"RUN-20261119-003"},{"at":"2026-11-19T02:20:06.220Z","who":"기획리드","kind":"approve","text":"02-planning:ia:main 승인","ref":"APV-20261119-002"},{"at":"2026-11-19T02:20:00.665Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"02-planning:ia:main 승인","ref":"RUN-20261119-002"},{"at":"2026-11-19T02:19:07.511Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"02-planning:ia:main 실행 시작","ref":"RUN-20261119-002"},{"at":"2026-11-19T02:18:55.387Z","who":"PM","kind":"approve","text":"01-rfp:requirements:main 승인","ref":"APV-20261119-001"},{"at":"2026-11-19T02:18:48.963Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"01-rfp:requirements:main 승인","ref":"RUN-20261119-001"},{"at":"2026-11-19T02:17:49.704Z","who":"실행자F2","ai":"claude-opus-5-5","kind":"run","text":"01-rfp:requirements:main 실행 시작","ref":"RUN-20261119-001"}],"instructions":[{"id":"INS-001","at":"2026-11-19T02:17:49.709Z","by":"이피엠","kind":"start","asked":null,"text":"누리베이커리 요청 정리해 줘.","result":"applied","outcome":"요청 메모·메일에서 요구사항 8건(필수 6), 질문 9건, 분석 보고서와 기술 조건(project.yaml constraints)을 작성","run_id":"RUN-20261119-001"},{"id":"INS-002","at":"2026-11-19T02:19:07.544Z","by":"김기획","kind":"start","asked":null,"text":"기획 진행해 줘.","result":"applied","outcome":"IA(screens.yaml 4화면)·기능정의·아키텍처 검토를 작성, feature·content 요구사항 5건 모두 화면 연결","run_id":"RUN-20261119-002"},{"id":"INS-003","at":"2026-11-19T02:19:10.977Z","by":"김기획","kind":"answer","asked":"주 사용자와 우선순위, 기술 구조를 정해 주시겠어요?","text":"주 사용자는 일반 고객, 관리자는 마케팅 담당. 신제품 소개가 제일 중요해. 기술은 개발 리드가 정해.","result":"applied","outcome":"주 사용자(일반 고객)·관리자(마케팅 담당)·우선순위(신제품 소개)를 기능정의와 화면 audience에 반영, 기술은 확정하지 않고 개발 리드 결정 항목으로 architecture.md와 constraints notes에 적음","run_id":"RUN-20261119-002"},{"id":"INS-004","at":"2026-11-19T02:20:16.241Z","by":"박디자인","kind":"start","asked":null,"text":"디자인 시스템이랑 신제품 페이지 시안 하나.","result":"applied","outcome":"디자인 토큰(DTCG 24개)·컴포넌트 3개(전용)·스타일 가이드와 신제품 페이지(SCR-002) 코드 시안 1개를 작성. 제품 이름·사진·가격·알레르기 정보는 원문에 없어 자리 표시로 둠(Q-002·Q-006)","run_id":"RUN-20261119-003"},{"id":"INS-005","at":"2026-11-19T02:20:29.844Z","by":"박디자인","kind":"answer","asked":"디자인 경로(A Figma 중심 / B 코드 중심)와 컨셉 방향(브랜드 자료·참고·피할 것)을 정해 주시겠어요?","text":"경로 B. 따뜻하고 깔끔한 베이커리 느낌, 주색은 갈색 계열.","result":"applied","outcome":"design_path를 B로 바꾸고, 크림색 바탕·갈색 주색(#7A4A2A)으로 토큰을 구성, 시안을 코드로 작성","run_id":"RUN-20261119-003"},{"id":"INS-006","at":"2026-11-19T02:21:38.579Z","by":"박디자인","kind":"start","asked":null,"text":"고객한테 1차 시안 보여 줘.","result":"applied","outcome":"1차 리뷰 묶음(04-proposal/review-01: 시안 사본·지문·안내 페이지)을 만들고 고객 회신 2건을 수정 요청 CR-001·CR-002로 접수·분류","run_id":"RUN-20261119-004"},{"id":"INS-007","at":"2026-11-19T02:21:44.113Z","by":"박디자인","kind":"answer","asked":"제시 범위(어느 시안·몇 안), 고객에게 확인받을 것, 회신 기한, 고객 쪽 담당자, 전달 방법을 알려 주시겠어요?","text":"신제품 페이지 시안 하나, 확인할 것은 색 느낌과 제품 정보 배치, 회신 기한 12월 1일.","result":"applied","outcome":"제시 범위(SCR-002 시안 1개), 확인 항목(색 느낌·제품 정보 배치), 회신 기한 2026-12-01을 묶음에 반영. 우리 쪽 담당자는 답에 없어 비워 둠","run_id":"RUN-20261119-004"},{"id":"INS-008","at":"2026-11-19T02:23:49.166Z","by":"최개발","kind":"start","asked":null,"text":"구현하고 검증 근거 남겨 줘.","result":"partial","outcome":"05-dev/site/에 SCR-002 정적 페이지를 구현하고 검증 근거 10건을 남김. 검증 완료 1/8 — 나머지 7건은 자료 미수령·질문 미답·실기기 확인 미실시로 na와 이유를 기록(수치 지어내지 않음)","run_id":"RUN-20261119-007"},{"id":"INS-009","at":"2026-11-19T02:23:54.438Z","by":"최개발","kind":"answer","asked":"구현 방식(아키텍처 제안 A/B), 저장소·브랜치, 테스트 방식, 배포 환경을 정해 주시겠어요?","text":"정적 HTML로, 테스트는 브라우저 수동 확인과 간단한 자동 검사로.","result":"applied","outcome":"정적 HTML로 구현(관리자 화면 없음), 자동 검사 스크립트(05-dev/tests/check-page.mjs)와 헤드리스 크롬 캡처를 남김. 사람의 브라우저 수동 확인은 아직 하지 않아 REQ-006 manual-check는 na","run_id":"RUN-20261119-007"},{"id":"INS-010","at":"2026-11-19T02:25:29.951Z","by":"이피엠","kind":"start","asked":null,"text":"납품 준비해 줘.","result":"partial","outcome":"운영가이드·인수인계서·최종 검증 리포트·납품 묶음(06-ops/delivery-01)을 만들고 고객 검수확인서를 받음. 검증 미완료 7건은 해소하지 못해 조건부로 남김","run_id":"RUN-20261119-008"},{"id":"INS-011","at":"2026-11-19T02:25:57.687Z","by":"이피엠","kind":"answer","asked":"납품 형식(무엇을 어떤 형태로), 교육 일정, 하자보수 시작일을 알려 주시겠어요?","text":"소스 폴더와 디자인 원본, 운영가이드·인수인계서. 교육은 없음. 하자보수는 검수일부터 3개월.","result":"applied","outcome":"소스 폴더(05-dev/site)·디자인 원본(토큰·컴포넌트·스타일 가이드·시안)·운영가이드·인수인계서를 묶음에 넣고, 교육 기록은 만들지 않음, 하자보수는 검수일부터 3개월로 인수인계서에 적음","run_id":"RUN-20261119-008"},{"id":"INS-012","at":"2026-11-19T02:26:58.941Z","by":"이피엠","kind":"start","asked":null,"text":"내부용이랑 고객용 보고서 만들어 줘.","result":"applied","outcome":"내부용 종합 보고서 reports/report-internal.html을 기록에서 생성(빈 곳 그대로)","run_id":"RUN-20261119-009"},{"id":"INS-013","at":"2026-11-19T02:27:05.205Z","by":"이피엠","kind":"start","asked":null,"text":"내부용이랑 고객용 보고서 만들어 줘.","result":"applied","outcome":"고객용 종합 보고서 reports/report-client.html을 승인된 정보만으로 생성(INS-012와 같은 요청의 고객용 실행)","run_id":"RUN-20261119-010"}],"decisions":[{"id":"DEC-001","date":"2026-11-19","decision":"공개일은 메일의 12월 3일만 요구사항으로 두고 전화 메모의 12월 1일은 위험에 기록","reason":"나중 문장(메일)이 앞 문장을 바꿈 — 스킬 3절 규칙","by":"실행자F2"},{"id":"DEC-002","date":"2026-11-19","decision":"제품 사진 촬영(요청자 일)은 요구사항으로 두지 않고 전달 시점 질문으로 처리","reason":"요청자가 하는 일이지만 일정에 영향","by":"실행자F2"},{"id":"DEC-003","date":"2026-11-19","decision":"매장 위치 안내(SCR-003)는 화면으로 두되 reqs는 비우고 REQ-004를 공통 기준에서 확인","reason":"REQ-004는 design 유형이라 화면에 억지 연결하지 않음 — 스킬 2절","by":"실행자F2"},{"id":"DEC-004","date":"2026-11-19","decision":"시안의 제품 이름·가격·알레르기 정보는 지어내지 않고 자리 표시 문구로 둠","reason":"원문에 제품 정보가 없음 — 질문 Q-006 답변 뒤 채움","by":"실행자F2"},{"id":"DEC-005","date":"2026-11-19","decision":"반응형 분기점 640px·1024px은 토큰이 아닌 예외로 등록","reason":"미디어 쿼리 기준값은 디자인 값이 아님","by":"실행자F2"},{"id":"DEC-006","date":"2026-11-19","decision":"사진을 카드 폭 가득 정사각형으로 키우고 넓은 화면은 3열→2열로 줄여 사진을 크게 보임","reason":"CR-001(제품 사진을 더 크게) 반영 방법 — 토큰·요구사항 변경 없음","by":"실행자F2"},{"id":"DEC-007","date":"2026-11-19","decision":"tokens.css를 05-dev/site/에 사본으로 두고 03-design/tokens.css와 같게 유지","reason":"납품 소스 폴더가 혼자 열려야 함(상대 경로로 03-design을 가리키면 깨짐)","by":"실행자F2"},{"id":"DEC-008","date":"2026-11-19","decision":"헤드리스 모바일 캡처는 뷰포트 폭을 보장 못 해 REQ-006 판정에 쓰지 않음","reason":"캡처 오른쪽이 잘림 — 창 최소 폭 제한 의심","by":"실행자F2"},{"id":"DEC-009","date":"2026-11-19","decision":"납품 묶음에 tokens/nuri.tokens.json·tokens/exceptions.yaml을 --files로 추가(미등록 1차 묶음을 지우고 다시 생성)","reason":"3단계 재승인 APV-20261119-004가 수정 실행에서 다시 등록한 4개 파일만 담아, 디자인 원본(토큰)이 묶음에서 빠짐 — PM 지시 INS-011 '디자인 원본' 충족","by":"실행자F2"}],"changes":[{"id":"CR-001","received_at":"2026-11-19T02:21:55.154Z","from":"이가상","channel":"메일","text":"제품 사진을 더 크게 보여 주세요.","category":"in_scope","decision":"accept","decision_note":"범위 내 수정, 일정 영향 없음","due":null,"status":"confirmed","impact":{"reqs":["REQ-002"],"screens":["SCR-002"],"approvals":["APV-20261119-001","APV-20261119-002","APV-20261119-003"],"outputs":["requirements.yaml","01-rfp/analysis.md","project.yaml","tokens/nuri.tokens.json","tokens/exceptions.yaml","03-design/components.yaml","03-design/styleguide.html","03-design/tokens.css","03-design/SCR-002-new-products.html","04-proposal/review-01/index.html","04-proposal/review-01/manifest.yaml","04-proposal/review-01/SCR-002-new-products.html","04-proposal/review-01/tokens.css"],"questions":["Q-002"]},"runs":["RUN-20261119-005"]},{"id":"CR-002","received_at":"2026-11-19T02:21:55.678Z","from":"이가상","channel":"메일","text":"가격 옆에 할인 표시도 넣어 주세요.","category":"addition","decision":"quote","decision_note":"할인 기능은 요구사항에 없음","due":null,"status":"closed","impact":{"reqs":["REQ-002"],"screens":["SCR-002"],"approvals":["APV-20261119-001","APV-20261119-002","APV-20261119-003"],"outputs":["requirements.yaml","01-rfp/analysis.md","project.yaml","tokens/nuri.tokens.json","tokens/exceptions.yaml","03-design/components.yaml","03-design/styleguide.html","03-design/tokens.css","03-design/SCR-002-new-products.html","04-proposal/review-01/index.html","04-proposal/review-01/manifest.yaml","04-proposal/review-01/SCR-002-new-products.html","04-proposal/review-01/tokens.css"]},"runs":[]}],"key":"nuri-bakery"}]}</script>
+<script>
+(() => {
+  // 자료: 내 컴퓨터용(paxis desk)은 HTML 안에 들어 있고, 아티팩트용은 공유 저장소(desk/)에서 읽는다.
+  let DATA = (() => { const raw = document.getElementById('desk-data').textContent.trim(); try { return raw.startsWith('/*') ? null : JSON.parse(raw); } catch { return null; } })();
+  const LOCAL = !!DATA;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const t = (iso) => (iso ? new Date(iso).toLocaleString('sv-SE').slice(0, 16).replace('T', ' ') : '-');
+  const STAGE = { '01-rfp': '요청 분석', '02-planning': '기획', '03-design': '디자인', '04-proposal': '고객 시안', '05-dev': '개발', '06-ops': '납품·운영' };
+  const STEP = { done: '완료', current: '현재', waiting: '대기', recheck: '재검토 필요' };
+  const RUN = { running: ['진행 중', 'info', '●'], checking: ['자동 검사', 'info', '●'], review: ['검토 대기', 'warning', '◐'], approved: ['승인 완료', 'success', '✓'], changes_requested: ['수정 요청', 'danger', '↺'], failed: ['실행 실패', 'danger', '!'], cancelled: ['취소', '', '–'], needs_review: ['재검토 필요', 'danger', '!'] };
+  const APV = { draft: ['검토 대기', 'warning', '◐'], approved: ['승인 완료', 'success', '✓'], needs_review: ['재검토 필요', 'danger', '!'], revoked: ['대체됨', '', '–'] };
+  const badge = (map, k) => { const [l, c, m] = map[k] || [k || '-', '', '•']; return `<span class="desk-badge ${c ? 'desk-badge--' + c : ''}"><span aria-hidden="true">${m}</span>${esc(l)}</span>`; };
+  const initials = (n) => esc(String(n || '?').replace(/^실행자/, '').trim().slice(0, 1) || '?');
+  const person = (n, ai) => ai ? `<span class="desk-person"><span class="desk-avatar">${initials(n)}</span>${esc(n)} <span class="desk-badge desk-badge--ai" title="AI 실행: ${esc(ai)}"><span aria-hidden="true">✦</span>AI ${esc(String(ai).replace(/^claude-/, ''))}</span></span>` : `<span class="desk-person"><span class="desk-avatar" aria-hidden="true">${initials(n)}</span>${esc(n || '-')}</span>`;
+  const empty = (msg) => `<p class="desk-empty"><svg class="desk-icon" aria-hidden="true"><use href="#i-empty"/></svg>${esc(msg)}</p>`;
+  const example = '<span class="desk-badge desk-badge--example">예시</span>';
+  // 작업 이름표(06-ops:report:client)를 사람이 읽는 이름으로
+  const human = (txt) => String(txt || '').replace(/(0[1-6]-[a-z]+):([\w.-]+):([\w.-]+)/g, (m, st, tg, v) => `${STAGE[st] || st} · ${tg}${v === 'main' ? '' : ` (${v})`}`);
+  let P = [], queue = [], blocked = [];
+  function setData(d) {
+  DATA = d; P = d.projects;
+  // 파생 데이터
+  queue = P.flatMap((p, pi) => p.approvals.filter((a) => ['draft', 'needs_review'].includes(a.status)).map((a) => ({ p, pi, a })));
+  blocked = P.flatMap((p, pi) => [...p.runs.filter((r) => r.stale).map((r) => ({ p, pi, why: `중단 의심 ${r.run_id}` })), ...p.runs.filter((r) => r.status === 'failed' && !p.runs.some((x) => x.task_key === r.task_key && x.started_at > r.started_at)).map((r) => ({ p, pi, why: `실행 실패 ${r.run_id}${r.failure ? ' — ' + r.failure : ''}` })), ...p.stages.filter((s) => s.status === 'recheck').map((s) => ({ p, pi, why: `${STAGE[s.stage]} 재검토 필요` }))]);
+  $('desk-review-count').textContent = queue.length || '';
+  $('desk-bell').querySelector('.desk-dot')?.remove();
+  if (queue.length) $('desk-bell').insertAdjacentHTML('beforeend', `<span class="desk-dot">${queue.length}</span>`);
+  }
+  const nextGate = (p) => { const s = p.stages.find((x) => x.status !== 'done'); return s ? { label: STAGE[s.stage], who: s.reviewers } : null; };
+  const cautions = (p) => [...p.stages.filter((s) => s.conditional).map((s) => `${STAGE[s.stage]} 조건부 승인`), ...p.changes.filter((c) => c.decision === 'accept' && !['applied', 'confirmed', 'closed'].includes(c.status)).map((c) => `수정 요청 ${c.id} 반영 전`), ...p.questions.filter((q) => !q.answer).length ? [`답변 대기 질문 ${p.questions.filter((q) => !q.answer).length}건`] : []];
+  const people = (p) => [...new Set(p.runs.map((r) => r.executor).filter(Boolean))];
+  const mini = (p) => `<span class="desk-mini" role="img" aria-label="${esc(p.stages.map((s) => `${STAGE[s.stage]} ${STEP[s.status]}`).join(', '))}">${p.stages.map((s) => `<i data-s="${s.status}"></i>`).join('')}</span>`;
+
+  const head = (title, sub, actions = '', lead = '') => `<div class="desk-pagehead">${lead ? `<div class="desk-pagehead-lead">${lead}<div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div></div>` : `<div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>`}${actions ? `<div class="desk-actions">${actions}</div>` : ''}</div>`;
+  const table = (cols, rows, hideSm = []) => `<div class="desk-tablewrap"><table class="desk-table"><thead><tr>${cols.map((c, i) => `<th scope="col"${hideSm.includes(i) ? ' class="desk-hide-sm"' : ''}>${c}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${hideSm.includes(i) ? ' class="desk-hide-sm"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const projTable = (list) => list.length ? table(['프로젝트', '단계', '담당', '다음 검토', '주의'], list.map(({ p, pi }) => { const g = nextGate(p); const c = cautions(p); return [`<a href="#/project/${pi}">${esc(p.name)}</a><span class="desk-sub">${esc(p.client)}</span>`, `${mini(p)}<span class="desk-sub">${esc(STAGE[p.stage] || p.stage)}</span>`, people(p).slice(0, 2).map((n) => person(n)).join('<br>') || '-', g ? `${esc(g.label)} 승인<span class="desk-sub">${esc(g.who.join(', ') || '-')}</span>` : badge(APV, 'approved'), c.length ? c.map((x) => `<span class="desk-badge desk-badge--warning">${esc(x)}</span>`).join(' ') : '-']; }), [2, 4]) : empty('프로젝트가 없습니다.');
+
+  // 공통 화면 부품(대시보드에서 확정한 구성 — 모든 화면이 함께 쓴다)
+  const TARGET = { requirements: '요구사항', questions: '질의서', notes: '요청 메모', ia: '정보 구조·기능정의', system: '디자인 시스템·시안', review: '고객 리뷰 묶음', site: '개발 결과·검증', handover: '납품 묶음', report: '보고서' };
+  const TILE = { '01-rfp': ['f-doc', 'violet'], '02-planning': ['f-map', 'cyan'], '03-design': ['f-palette', 'pink'], '04-proposal': ['f-eye', 'amber'], '05-dev': ['f-code', 'cyan'], '06-ops': ['f-box', 'green'] };
+  const tileOf = (ic, c, sm = true) => `<span class="desk-tile ${sm ? 'desk-tile--sm ' : ''}desk-tile--${c}" aria-hidden="true"><svg><use href="#${ic}"/></svg></span>`;
+  const tile = (stage, sm = true) => { const [ic, c] = TILE[stage] || ['f-doc', 'grey']; return tileOf(ic, c, sm); };
+  const what = (a) => { const [, tg, v] = a.task_key.split(':'); return `${STAGE[a.stage] || a.stage} · ${TARGET[tg] || tg}${v && v !== 'main' ? ` (${v})` : ''}`; };
+  const ago = (iso) => { if (!iso) return '-'; const m = Math.round(((LOCAL ? new Date(DATA.generated_at) : new Date()) - new Date(iso)) / 60000); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`; };
+  const shortName = (n) => String(n || '-').replace(/\s*\(.*\)$/, '');
+  const avatar = (n, ai) => `<span class="desk-avatar${ai ? ' desk-avatar--ai' : ''}" title="${ai ? 'AI ' + esc(ai) : esc(n)}" aria-hidden="true">${ai ? '✦' : initials(n)}</span>`;
+  const isOpen = (p) => p.stages.some((s) => s.status !== 'done' || s.conditional);
+  const ring = (v, label) => { const r = 27, c = 2 * Math.PI * r; return `<span class="desk-ring" role="img" aria-label="${esc(label)} ${v}%"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="desk-ring-track" cx="32" cy="32" r="${r}"/><circle class="desk-ring-bar" cx="32" cy="32" r="${r}" stroke-dasharray="${(c * v) / 100} ${c}"/></svg><b>${v}%</b></span>`; };
+  const stat = (lead, num, label, sub = '') => `<li class="desk-stat">${lead}<div><div class="desk-stat-num">${num}</div><div class="desk-stat-label">${label}</div>${sub ? `<div class="desk-stat-sub">${sub}</div>` : ''}</div></li>`;
+  const stats = (items) => `<ul class="desk-stats" aria-label="요약">${items.join('')}</ul>`;
+  const dot = (color) => `<i style="background:var(--color-${color})"></i>`;
+  const statusOf = (p) => { const cur = p.stages.find((s) => s.status !== 'done'); if (p.stages.some((s) => s.status === 'recheck')) return ['재검토 필요', 'danger', '!']; if (!cur) return p.stages.some((s) => s.conditional) ? ['조건부 완료', 'warning', '◐'] : ['완료', 'success', '✓']; if (p.runs.some((r) => r.status === 'running')) return ['진행 중', 'info', '●']; if (queue.some((q) => q.p === p)) return ['검토 대기', 'warning', '◐']; return ['진행 중', 'info', '●']; };
+  const pill = ([l, c, m]) => `<span class="desk-badge${c ? ' desk-badge--' + c : ''}"><span aria-hidden="true">${m}</span>${esc(l)}</span>`;
+  const panelHead = (id, title, sub = '', tools = '') => `<div class="desk-dash-panelhead"><div><h2 id="${id}">${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div>${tools ? `<div class="desk-dash-tools">${tools}</div>` : ''}</div>`;
+  const filter = (label, attr, items) => `<span class="desk-dash-filter" role="group" aria-label="${label}">${items.map(([v, txt, on]) => `<button type="button" data-${attr}="${v}" aria-pressed="${on}">${txt}</button>`).join('')}</span>`;
+  const newBtn = `<button type="button" class="desk-btn desk-btn--primary" data-copy="node <라이브러리>/tools/paxis.mjs new projects/<고객사-프로젝트> --id <영문id> --name &quot;<이름>&quot; --client &quot;<고객사>&quot;"><svg class="desk-icon" aria-hidden="true"><use href="#i-plus"/></svg>새 프로젝트</button>`;
+  const projCard = (p, pi) => {
+    const g = nextGate(p); const c = cautions(p); const done = p.stages.filter((s) => s.status === 'done').length;
+    const cur = p.stages.find((s) => s.status !== 'done');
+    const ppl = people(p); const ai = p.runs.find((r) => r.model)?.model;
+    return `<li class="desk-proj"><div class="desk-proj-head">${tile(cur?.stage || '06-ops', false)}<div style="min-width:0"><h3 title="${esc(p.name)}">${esc(p.name)}</h3><p>${esc(p.client)}</p></div>${pill(statusOf(p))}</div>`
+      + `<div class="desk-proj-progress"><div><b>${cur ? `${STAGE[cur.stage]} ${cur.status === 'recheck' ? '재검토' : '진행'}` : '6단계 모두 승인'}</b><span>${done}/6 단계</span></div><span class="desk-segs" role="img" aria-label="${esc(p.stages.map((s) => `${STAGE[s.stage]} ${STEP[s.status]}`).join(', '))}">${p.stages.map((s) => `<i data-s="${s.status}"></i>`).join('')}</span></div>`
+      + `<div class="desk-proj-meta"><span class="desk-person"><span class="desk-stack">${ppl.slice(0, 3).map((n) => avatar(n)).join('')}${ai ? avatar('AI', ai) : ''}</span><span class="desk-namecut" title="${esc(ppl.join(', '))}">${esc(shortName(ppl[0]))}${ppl.length > 1 ? ` 외 ${ppl.length - 1}` : ''}</span></span><span class="desk-gate">${g ? `다음 검토 <b>${esc(g.label)} 승인</b> · ${esc(g.who.join(', ') || '-')}` : '다음 검토 없음'}</span></div>`
+      + `<div class="desk-proj-foot">${c.slice(0, 2).map((x) => `<span class="desk-badge desk-badge--warning">${esc(x)}</span>`).join('')}${c.length > 2 ? `<span class="desk-badge">+${c.length - 2}</span>` : ''}<a class="desk-btn" href="#/project/${pi}">프로젝트 보기</a></div></li>`;
+  };
+  // 검토·승인 목록 항목. withProject=false면 프로젝트 줄 대신 승인 묶음 번호를 보인다(프로젝트 상세 안)
+  const apvItem = ({ p, pi, a }, withProject = true) => {
+    const who = a.status === 'approved' && a.approver ? `${avatar(a.approver)}<span class="desk-namecut" style="max-width:7em">${esc(shortName(a.approver))}</span> · ${ago(a.approved_at)}` : `${avatar(a.executor, a.model)}<span class="desk-namecut" style="max-width:7em">${esc(shortName(a.executor))}</span> · ${ago(a.requested_at)}`;
+    const cond = a.conditions?.length ? ' <span class="desk-badge desk-badge--warning">◐ 조건부</span>' : '';
+    const act = ['draft', 'needs_review'].includes(a.status) ? '검토' : '보기';
+    return `<li>${tile(a.stage)}<div class="desk-list-main"><b>${esc(what(a))}</b><span>${withProject ? esc(p.name) : `${esc(a.approval_id)}${a.run_id ? ' · ' + esc(a.run_id) : ''}`}</span></div><div class="desk-list-side"><span>${badge(APV, a.status)}${cond}</span><span class="desk-time"><span class="desk-person">${who}</span></span></div><a class="desk-btn" href="#/review/${pi}/${esc(a.approval_id)}" aria-label="${esc(what(a))} ${act}하기">${act}</a></li>`;
+  };
+  const ACT = { run: ['f-play', 'cyan'], fail: ['f-alert', 'pink'], approve: ['f-check', 'green'], 'approve-old': ['f-check', 'grey'], cr: ['f-doc', 'amber'] };
+  const actItem = (x, withProject = true) => { const [ic, c] = ACT[x.kind] || ['f-doc', 'grey']; return `<li>${tileOf(ic, c)}<div class="desk-list-main desk-act-text"><b style="white-space:normal">${esc(shortName(x.who))}</b> ${esc(human(x.text))}${withProject ? `<span>${esc(x.p.name)}</span>` : x.ai ? '<span>AI 실행</span>' : ''}</div><time class="desk-time" datetime="${esc(x.at)}" title="${t(x.at)}">${ago(x.at)}</time></li>`; };
+  const list = (items, msg) => items.length ? `<ul class="desk-list">${items.join('')}</ul>` : empty(msg);
+
+  const views = {
+    dash() {
+      const active = P.filter(isOpen);
+      const doneStages = P.reduce((n, p) => n + p.stages.filter((s) => s.status === 'done').length, 0);
+      const pct = P.length ? Math.round((doneStages / (P.length * 6)) * 100) : 0;
+      const oldest = queue.map((q) => q.a.requested_at).filter(Boolean).sort()[0];
+      const condCount = P.reduce((n, p) => n + p.stages.filter((s) => s.conditional).length, 0);
+      const qCount = P.reduce((n, p) => n + p.questions.filter((q) => !q.answer).length, 0);
+      const showAll = window.__deskShowAll;
+      const projList = P.map((p, pi) => ({ p, pi })).filter(({ p }) => showAll || isOpen(p));
+      const act = P.flatMap((p, pi) => p.activity.map((x) => ({ ...x, p, pi }))).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 6);
+      return head('대시보드', `오늘 확인하고 처리할 일 · ${t(DATA.generated_at)} 기준 실제 기록`, newBtn)
+        + stats([
+          stat(ring(pct, '전체 단계 승인'), active.length, '진행 프로젝트', `전체 ${P.length}개 · 단계 승인 ${doneStages}/${P.length * 6}`),
+          stat(tileOf('f-user', 'grey', false), '<span aria-label="없음">–</span>', `내 작업 ${example}`, '사용자 연결 전'),
+          stat(tileOf('f-shield', 'violet', false), queue.length, '검토 대기', oldest ? `가장 오래 기다린 것 ${ago(oldest)}` : '기다리는 것 없음'),
+          stat(tileOf('f-alert', 'pink', false), blocked.length + condCount, '주의', `${dot('accent-pink')}막힘 <b>${blocked.length}</b> · ${dot('warning')}조건부 <b>${condCount}</b> · ${dot('accent-cyan')}질문 <b>${qCount}</b>`),
+        ])
+        + `<section class="desk-dash-section" aria-labelledby="h-proj">${panelHead('h-proj', '진행 프로젝트', '현재 단계·담당·다음 검토를 먼저 봅니다', filter('보기', 'projfilter', [['active', `진행 중 ${active.length}`, !showAll], ['all', `전체 ${P.length}`, !!showAll]]))}${projList.length ? `<ul class="desk-projgrid">${projList.map(({ p, pi }) => projCard(p, pi)).join('')}</ul>` : empty('진행 중인 프로젝트가 없습니다.')}</section>`
+        + `<div class="desk-dash-rows"><section class="desk-dash-panel" aria-labelledby="h-queue">${panelHead('h-queue', '검토·승인 대기', `${queue.length}건 · 버전·지문은 검토 화면에서`, '<a class="desk-dash-link" href="#/reviews">전체 보기</a>')}${list(queue.slice(0, 6).map((q) => apvItem(q)), '지금 검토·승인을 기다리는 산출물이 없습니다.')}</section>`
+        + `<section class="desk-dash-panel" aria-labelledby="h-act">${panelHead('h-act', '최근 활동', '', '<a class="desk-dash-link" href="#/runs">전체 기록</a>')}${list(act.map((x) => actItem(x)), '아직 활동이 없습니다.')}</section></div>`;
+    },
+    projects() {
+      const all = window.__deskPlist !== 'active'; const view = window.__deskPview || 'card';
+      const open = P.filter(isOpen).length;
+      const items = P.map((p, pi) => ({ p, pi })).filter(({ p }) => all || isOpen(p));
+      return head('프로젝트', `전체 ${P.length}개 · 진행 중 ${open}개 — 카드는 판단할 정보, 표는 여러 프로젝트 비교`, newBtn)
+        + `<div class="desk-viewtools">${filter('범위', 'plist', [['all', `전체 ${P.length}`, all], ['active', `진행 중 ${open}`, !all]])}${filter('보기 방식', 'pview', [['card', '카드', view === 'card'], ['table', '표', view === 'table']])}</div>`
+        + (!items.length ? empty('프로젝트가 없습니다.') : view === 'table' ? `<section class="desk-card">${projTable(items)}</section>` : `<ul class="desk-projgrid">${items.map(({ p, pi }) => projCard(p, pi)).join('')}</ul>`);
+    },
+    project(pi) {
+      const p = P[pi]; if (!p) return empty('없는 프로젝트입니다.');
+      const cur = p.stages.find((s) => s.status !== 'done');
+      const curRuns = cur ? p.runs.filter((r) => r.task_key.startsWith(cur.stage + ':')) : [];
+      const done = p.stages.filter((s) => s.status === 'done').length;
+      const pq = queue.filter((q) => q.p === p); const c = cautions(p);
+      const openQ = p.questions.filter((q) => !q.answer).length;
+      const crOpen = p.changes.filter((x) => !['closed', 'rejected'].includes(x.status)).length;
+      return head(`${esc(p.name)} ${pill(statusOf(p))}`, `${esc(p.client)} · 디자인 프로필 ${esc(p.design_profile)}${p.deadline ? ' · 마감 ' + esc(p.deadline) : ''} · 시작 자료 ${esc(p.source_kind || '-')}`, `${p.key && !LOCAL ? `<a class="desk-btn" href="#/talk/${esc(p.key)}">참여 창구${talkWait(p.key) ? ` · 대기 ${talkWait(p.key)}` : ''}</a>` : ''}<a class="desk-btn" href="#/projects">프로젝트 목록</a>`, tile(cur?.stage || '06-ops', false))
+        + stats([
+          stat(ring(Math.round((done / 6) * 100), '단계 승인'), `${done}/6`, '단계 승인', cur ? `현재 ${STAGE[cur.stage]}${cur.status === 'recheck' ? ' 재검토' : ''}` : '모든 단계 승인'),
+          stat(tileOf('f-shield', 'violet', false), pq.length, '검토 대기', pq.length ? `가장 오래 기다린 것 ${ago(pq.map((q) => q.a.requested_at).filter(Boolean).sort()[0])}` : '기다리는 것 없음'),
+          stat(tileOf('f-alert', 'pink', false), c.length, '주의', c.length ? esc(c.join(' · ')) : '없음'),
+          stat(tileOf('f-doc', 'cyan', false), p.reqs.length, '요구사항', `필수 <b>${p.reqs.filter((r) => r.priority === 'must').length}</b> · 답변 대기 질문 <b>${openQ}</b> · 열린 수정 요청 <b>${crOpen}</b>`),
+        ])
+        + `<section class="desk-card" aria-labelledby="h-steps"><h2 id="h-steps">6단계 진행</h2><ol class="desk-steps">${p.stages.map((s) => `<li class="desk-step" data-s="${s.status}"${cur && s.stage === cur.stage ? ' aria-current="step"' : ''}><b>${STAGE[s.stage]}</b><span class="desk-sub">${STEP[s.status]}${s.conditional ? ' · 조건부' : ''}${s.approved_at ? ' · ' + t(s.approved_at).slice(5, 10) : ''}</span><span class="desk-sub">검토 ${esc(s.reviewers.join(', ') || '-')}</span></li>`).join('')}</ol><p class="desk-note">단계 상태(완료·현재·대기·재검토 필요)는 승인 기준입니다. 실행 상태는 아래 기록에서 따로 봅니다.</p></section>`
+        + `<div class="desk-grid desk-grid--2"><div>`
+        + `<section class="desk-card" aria-labelledby="h-cur"><h2 id="h-cur">현재 단계${cur ? ' — ' + STAGE[cur.stage] : ''}</h2>${cur ? `<dl class="desk-kv"><dt>다음 검토</dt><dd>${esc(STAGE[cur.stage])} 승인 — ${esc(cur.reviewers.join(', ') || '-')}</dd><dt>최근 실행</dt><dd>${curRuns.length ? curRuns.slice(-3).reverse().map((r) => `${badge(RUN, r.stale ? 'running' : r.status)} ${esc(human(r.task_key))} <span class="desk-sub">${esc(r.run_id)} · ${ago(r.started_at)}</span>`).join('<br>') : '아직 실행 없음'}</dd><dt>주의</dt><dd>${c.map((x) => `<span class="desk-badge desk-badge--warning">${esc(x)}</span>`).join('') || '-'}</dd></dl>` : `<p>모든 단계가 승인되었습니다.</p>${c.length ? `<p>${c.map((x) => `<span class="desk-badge desk-badge--warning">${esc(x)}</span>`).join(' ')}</p>` : ''}`}</section>`
+        + `<section class="desk-card" aria-labelledby="h-apv"><h2 id="h-apv">검토·승인 <span class="desk-count">${p.approvals.length}건</span></h2>${list(p.approvals.slice().reverse().map((a) => apvItem({ p, pi, a }, false)), '승인 묶음이 없습니다.')}</section>`
+        + `<section class="desk-card" aria-labelledby="h-out"><h2 id="h-out">승인된 산출물</h2>${(() => { const latest = {}; for (const a of p.approvals.filter((x) => x.status === 'approved')) latest[a.task_key] = a; const items = Object.values(latest).flatMap((a) => a.artifacts.map((x) => ({ ...x, a }))); return items.length ? table(['파일', '승인', '지문'], items.map((x) => [`${esc(x.locator)}${x.changed ? ' <span class="desk-badge desk-badge--danger">! 승인 뒤 바뀜</span>' : ''}`, `<a href="#/review/${pi}/${esc(x.a.approval_id)}">${esc(what(x.a))}</a><span class="desk-sub">${esc(x.a.approval_id)}</span>`, `<span class="desk-code">${esc(x.sha)}</span>`]), [2]) : empty('승인된 산출물이 없습니다.'); })()}</section></div>`
+        + `<div><section class="desk-card" aria-labelledby="h-ov"><h2 id="h-ov">개요</h2><dl class="desk-kv"><dt>요구사항</dt><dd>${p.reqs.length}건(필수 ${p.reqs.filter((r) => r.priority === 'must').length})</dd><dt>질문</dt><dd>답변 대기 ${openQ} / ${p.questions.length}</dd><dt>수정 요청</dt><dd>${p.changes.length}건${crOpen ? ` · 열림 ${crOpen}` : ''}</dd><dt>지시·결정</dt><dd>지시 ${p.instructions.length} · 결정 ${p.decisions.length}</dd><dt>담당</dt><dd>${people(p).map((n) => person(n)).join('<br>') || '-'}</dd></dl></section>`
+        + `<section class="desk-card" aria-labelledby="h-log"><h2 id="h-log">최근 기록 <a class="desk-dash-link" href="#/runs">실행 기록</a></h2>${list(p.activity.slice(0, 8).map((x) => actItem(x, false)), '아직 기록이 없습니다.')}<details class="desk-more"><summary>요구사항 ${p.reqs.length}건 펼치기</summary>${table(['번호', '요구사항', '상태'], p.reqs.map((r) => [esc(r.id), `${esc(r.title)}<span class="desk-sub">${esc(r.type)} · ${esc(r.priority)}</span>`, esc(r.status)]))}</details></section></div></div>`;
+    },
+    reviews() {
+      const approved = P.flatMap((p, pi) => p.approvals.filter((a) => a.status === 'approved').map((a) => ({ p, pi, a }))).sort((x, y) => String(y.a.approved_at).localeCompare(String(x.a.approved_at)));
+      const re = queue.filter((q) => q.a.status === 'needs_review').length;
+      const cond = approved.filter((x) => x.a.conditions?.length).length;
+      const oldest = queue.map((q) => q.a.requested_at).filter(Boolean).sort()[0];
+      return head('검토·승인', '승인은 지정 검토자가 PR에서 확정합니다 — 여기서는 무엇을 볼지 고릅니다')
+        + stats([
+          stat(tileOf('f-shield', 'violet', false), queue.length, '검토 대기', oldest ? `가장 오래 기다린 것 ${ago(oldest)}` : '기다리는 것 없음'),
+          stat(tileOf('f-alert', 'pink', false), re, '재검토 필요', '승인 뒤 원본이 바뀐 것'),
+          stat(tileOf('f-check', 'amber', false), cond, '조건부 승인', '조건이 남은 승인'),
+          stat(tileOf('f-check', 'green', false), approved.length, '승인 완료', approved[0] ? `최근 ${ago(approved[0].a.approved_at)}` : '아직 없음'),
+        ])
+        + `<div class="desk-grid"><section class="desk-card" aria-labelledby="h-q"><h2 id="h-q">검토·승인 대기 <span class="desk-count">${queue.length}건</span></h2>${list(queue.map((q) => apvItem(q)), '지금 검토·승인을 기다리는 산출물이 없습니다.')}</section>`
+        + `<section class="desk-card" aria-labelledby="h-done"><h2 id="h-done">최근 승인 <span class="desk-count">${Math.min(10, approved.length)} / ${approved.length}건</span></h2>${list(approved.slice(0, 10).map((x) => apvItem(x)), '아직 승인된 것이 없습니다.')}</section></div>`;
+    },
+    review(pi, id) {
+      const p = P[pi]; const a = p?.approvals.find((x) => x.approval_id === id); if (!a) return empty('없는 승인 묶음입니다.');
+      const cmd = `node <라이브러리>/tools/paxis.mjs approval approve ${a.approval_id} --approver <지정 검토자>${a.stage === '04-proposal' || a.stage === '06-ops' ? ' --client-evidence <근거>' : ''}${a.checks.some((c) => c.result === 'conditional') ? ' --condition "<조건>"' : ''}`;
+      const CHK = { pass: ['통과', 'success', '✓'], fail: ['실패', 'danger', '!'], skip: ['생략', '', '–'], conditional: ['조건부', 'warning', '◐'] };
+      const n = (r) => a.checks.filter((c) => c.result === r).length;
+      return head(`${esc(what(a))} ${badge(APV, a.status)}`, `<a href="#/project/${pi}">${esc(p.name)}</a> · ${esc(a.approval_id)}`, '<a class="desk-btn" href="#/reviews">검토·승인 목록</a>', tile(a.stage, false))
+        + `<div class="desk-grid desk-grid--2"><div>`
+        + `<section class="desk-card" aria-labelledby="h-ver"><h2 id="h-ver">승인 대상 버전</h2><dl class="desk-kv"><dt>요청</dt><dd><span class="desk-person">${avatar(a.executor, a.model)}${esc(a.executor || '-')}</span>${a.model ? `<span class="desk-badge desk-badge--ai"><span aria-hidden="true">✦</span>AI ${esc(String(a.model).replace(/^claude-/, ''))}</span>` : ''} <span class="desk-sub">${t(a.requested_at)} · ${ago(a.requested_at)}</span></dd><dt>지정 검토자</dt><dd>${esc((p.reviewers[a.stage] || []).join(', ') || '-')}</dd>${a.approver ? `<dt>승인</dt><dd>${person(a.approver)} <span class="desk-sub">${t(a.approved_at)}</span></dd>` : ''}${a.client_evidence ? `<dt>고객 근거</dt><dd>${esc(a.client_evidence)}</dd>` : ''}<dt>승인 묶음</dt><dd><span class="desk-code">${esc(a.approval_id)}</span></dd><dt>실행</dt><dd><span class="desk-code">${esc(a.run_id)}</span></dd><dt>소스 커밋</dt><dd>${a.source_commit ? `<span class="desk-code">${esc(a.source_commit)}</span>` : '-'}</dd></dl></section>`
+        + `<section class="desk-card" aria-labelledby="h-chg"><h2 id="h-chg">변경 요약 — 지시와 반영</h2>${a.instructions.length ? `<ul class="desk-activity">${a.instructions.map((i) => `<li><span class="desk-code">${esc(i.id || '-')}</span><span>${esc(i.text)}<span class="desk-sub">${esc(i.by)} · ${i.result ? esc({ applied: '반영', partial: '일부 반영', rejected: '반영 안 함' }[i.result]) : '반영 결과 미기록'}</span>${i.outcome ? `<p class="desk-quote">${esc(i.outcome)}</p>` : ''}</span></li>`).join('')}</ul>` : empty('이 실행에는 지시 기록이 없습니다(수정 요청·갱신 실행일 수 있음).')}</section>`
+        + `<section class="desk-card" aria-labelledby="h-art"><h2 id="h-art">산출물 <span class="desk-count">${a.artifacts.length}개${a.artifacts.some((x) => x.changed) ? ' · 승인 뒤 바뀐 것 있음' : ''}</span></h2>${table(['파일', '지문', ''], a.artifacts.map((x) => [esc(x.locator), `<span class="desk-code">${esc(x.sha)}</span>`, x.changed ? '<span class="desk-badge desk-badge--danger">! 승인 뒤 바뀜</span>' : '<span class="desk-badge desk-badge--success">✓ 같음</span>']))}</section></div>`
+        + `<div><section class="desk-card" aria-labelledby="h-chk"><h2 id="h-chk">검증 결과 <span class="desk-count">통과 ${n('pass')} · 조건부 ${n('conditional')} · 실패 ${n('fail')}</span></h2>${a.checks.length ? `<ul class="desk-activity">${a.checks.map((c) => `<li>${badge(CHK, c.result)}<span>${esc(c.name)}${c.detail ? `<span class="desk-sub">${esc(c.detail)}</span>` : ''}</span></li>`).join('')}</ul>` : empty('검사 기록이 없습니다.')}${a.conditions.length ? `<h3 class="desk-section-title" style="margin-top:var(--space-4)">승인 조건</h3><ul>${a.conditions.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}</section>`
+        + `<section class="desk-card" aria-labelledby="h-dec"><h2 id="h-dec">의사결정 ${example}</h2><p class="desk-sub">이 화면은 보기 전용입니다. 실제 승인은 지정 검토자가 PR을 승인한 뒤 아래 명령으로 확정하고, 수정 요청은 /change-request 또는 수정 지시로 남깁니다.</p><div class="desk-decision" style="margin-top:var(--space-3)"><button type="button" class="desk-btn desk-btn--primary" data-copy="${esc(cmd)}"><svg class="desk-icon" aria-hidden="true"><use href="#i-copy"/></svg>승인 명령 복사</button><button type="button" class="desk-btn" data-copy="수정 요청: ${esc(a.approval_id)} — <무엇을 왜>"><svg class="desk-icon" aria-hidden="true"><use href="#i-copy"/></svg>수정 요청 문구 복사</button></div><p class="desk-note" role="status" id="desk-copied"></p></section></div></div>`;
+    },
+    runs() {
+      const all = P.flatMap((p, pi) => p.runs.map((r) => ({ p, pi, r }))).sort((x, y) => String(y.r.started_at).localeCompare(String(x.r.started_at)));
+      const f = window.__deskRfilter || 'all';
+      const is = { all: () => true, running: ({ r }) => ['running', 'checking'].includes(r.status) && !r.stale, review: ({ r }) => r.status === 'review', failed: ({ r }) => r.status === 'failed' || r.stale, done: ({ r }) => r.status === 'approved' };
+      const cnt = (k) => all.filter(is[k]).length;
+      const rows = all.filter(is[f]);
+      return head('실행 기록', `${all.length}건 — 누가·무엇을·언제·결과(실패 원인 포함)`)
+        + stats([
+          stat(tileOf('f-play', 'cyan', false), cnt('running'), '진행 중', '작업 중·자동 검사'),
+          stat(tileOf('f-shield', 'violet', false), cnt('review'), '검토 대기', '실행이 끝나 검토를 기다림'),
+          stat(tileOf('f-alert', 'pink', false), cnt('failed'), '실패·중단 의심', all.filter(({ r }) => r.stale).length ? `중단 의심 <b>${all.filter(({ r }) => r.stale).length}</b>` : '중단 의심 없음'),
+          stat(tileOf('f-check', 'green', false), cnt('done'), '승인 완료', `전체 ${all.length}건 중`),
+        ])
+        + `<section class="desk-card" aria-labelledby="h-runs"><h2 id="h-runs">실행 목록 <span class="desk-count">${Math.min(60, rows.length)} / ${rows.length}건</span></h2><div class="desk-viewtools">${filter('상태', 'rfilter', [['all', `전체 ${all.length}`, f === 'all'], ['running', `진행 중 ${cnt('running')}`, f === 'running'], ['review', `검토 대기 ${cnt('review')}`, f === 'review'], ['failed', `실패 ${cnt('failed')}`, f === 'failed'], ['done', `승인 ${cnt('done')}`, f === 'done']])}</div>${rows.length ? table(['작업', '상태', '실행자', '시각', '실행 번호'], rows.slice(0, 60).map(({ p, pi, r }) => [`${esc(human(r.task_key))}<span class="desk-sub"><a href="#/project/${pi}">${esc(p.name)}</a> · ${esc(r.skill)}</span>`, `${badge(RUN, r.stale ? 'running' : r.status)}${r.stale ? ' <span class="desk-badge desk-badge--danger">! 중단 의심</span>' : ''}${r.failure ? `<span class="desk-sub">${esc(r.failure)}</span>` : ''}`, person(r.executor, r.model), `${ago(r.started_at)}<span class="desk-sub">${t(r.started_at)}${r.ended_at ? ' → ' + t(r.ended_at).slice(11) : ''}</span>`, `<span class="desk-code">${esc(r.run_id)}</span><span class="desk-sub">${esc(r.mode)}</span>`]), [2, 4]) : empty('이 상태의 실행이 없습니다.')}</section>`;
+    },
+    my() { return head('내 작업', '사용자 연결 전이라 아직 실제 데이터가 없습니다') + stats([stat(tileOf('f-user', 'grey', false), '<span aria-label="없음">–</span>', `내가 실행한 일 ${example}`, '사용자 연결 전'), stat(tileOf('f-shield', 'grey', false), '<span aria-label="없음">–</span>', `내가 검토할 일 ${example}`, '사용자 연결 전')]) + `<div class="desk-banner">${example}<span>로그인·사용자 연결을 하면 “내가 실행했거나 내가 지정 검토자인 일”이 여기 모입니다. 지금은 <a href="#/reviews">검토·승인</a>과 <a href="#/runs">실행 기록</a>을 보세요.</span></div>`; },
+    library() {
+      const SK = [['/rfp-analysis', '01-rfp', '요청 분석', 'RFP·지시서·제품 설명서·메모에서 요구사항과 질의서'], ['/planning', '02-planning', '기획', '정보 구조·화면 목록·기능 정의'], ['/design', '03-design', '디자인', '디자인 입력·방향 2안 이상·시안·스타일 가이드·QA'], ['/proposal', '04-proposal', '고객 시안', '고객 리뷰 묶음과 발표 자료'], ['/dev', '05-dev', '개발·검증', '구현·검증 리포트(근거 종류별)'], ['/handover', '06-ops', '납품·운영', '납품 묶음·운영 안내·유지보수']];
+      const CM = [['/change-request', 'f-doc', 'amber', '고객 수정 요청', '접수→분류→PM 결정→반영→확인→종료(단계 공통)'], ['/report', 'f-folder', 'violet', '종합 보고서·발표', '내부용·고객용 보고서(단계 공통)'], ['/deploy', 'f-eye', 'cyan', '고객 공유 링크', '점검 통과 시안을 Surge 주소(고객사-단계-v번호)로 — 게시마다 확인(단계 공통)']];
+      const card = (lead, cmd, title, desc) => `<li class="desk-libitem">${lead}<div style="min-width:0"><b>${esc(title)}</b><p>${esc(desc)}</p><span class="desk-code">${esc(cmd)}</span></div></li>`;
+      return head('공용 라이브러리', '공용 명령(스킬)과 도구 — agency-library')
+        + `<h2 class="desk-section-title">단계별 명령</h2><ul class="desk-libgrid">${SK.map(([k, st, n, d], i) => card(tile(st, false), k, `${i + 1} ${n}`, d)).join('')}</ul>`
+        + `<h2 class="desk-section-title" style="margin-top:var(--space-6)">단계 공통</h2><ul class="desk-libgrid">${CM.map(([k, ic, c, n, d]) => card(tileOf(ic, c, false), k, n, d)).join('')}</ul>`
+        + `<p class="desk-note">자세한 사용법은 agency-library/README.md와 각 스킬의 SKILL.md.</p>`;
+    },
+    settings() { return head('설정', '') + `<div class="desk-banner">${example}<span>팀데스크는 지금 보기 전용 HTML입니다. 설정·알림 연결은 아직 없습니다.</span></div>`; },
+    help() { return head('도움말', '') + `<section class="desk-card"><dl class="desk-kv"><dt>이 화면</dt><dd>프로젝트 YAML 기록에서 paxis desk가 만든 보기 전용 화면입니다. 고칠 때는 원본에 검토 요청(PR)을 올립니다.</dd><dt>예시 표시</dt><dd>“예시”가 붙은 곳은 아직 연결하지 않은 기능입니다.</dd><dt>상태 색</dt><dd>${pill(['진행 중', 'info', '●'])}${pill(['검토 대기', 'warning', '◐'])}${pill(['승인 완료', 'success', '✓'])}${pill(['재검토 필요', 'danger', '!'])}</dd><dt>단계 막대</dt><dd><span class="desk-mini" aria-hidden="true"><i data-s="done"></i><i data-s="done"></i><i data-s="current"></i><i data-s="recheck"></i><i></i><i></i></span> 보라 완료 · 하늘색 현재 · 분홍 재검토 · 회색 대기</dd><dt>다시 만들기</dt><dd><span class="desk-code">node &lt;라이브러리&gt;/tools/paxis.mjs desk --root &lt;프로젝트 폴더&gt;</span></dd></dl></section>`; },
+  };
+  // ---------- 참여 창구 ----------
+  // 저장소: projects/<키>(현황) · posts/<작성자ID>.items.<UUID>(작성자 본인만 씀) · results/<UUID>(담당자만 씀) · desk/<키>(팀데스크 현황, 담당자만 씀)
+  const T = { db: null, user: null, me: null, myId: null, canWrite: null, ready: false, projects: [], posts: [], results: {}, project: '', filter: 'all', q: '', replyTo: null, loaded: { projects: false, posts: false } };
+  const KIND = { opinion: ['의견', 'f-doc', 'violet'], question: ['질문', 'f-help', 'amber'], material: ['자료', 'f-folder', 'cyan'], reply: ['답변', 'f-doc', 'violet'] };
+  const STAGE_N = { '01-rfp': '1 요청 분석', '02-planning': '2 기획', '03-design': '3 디자인', '04-proposal': '4 고객 시안', '05-dev': '5 개발', '06-ops': '6 납품·운영' };
+  const use = (n) => (window.claude && typeof window.claude.use === 'function' ? window.claude.use(n) : Promise.resolve(null));
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => ((Math.random() * 16) | 0).toString(16)));
+  const talkWait = (key) => T.posts.filter((x) => x.project === key && x.kind !== 'reply' && !T.results[x.uuid]).length;
+  const onTalk = () => (location.hash.replace(/^#\/?/, '').split('/')[0] === 'talk');
+  views.talk = (key) => {
+    if (key) { T.project = key; T.picked = true; }
+    if (LOCAL) return head('참여 창구', '팀원이 의견·질문·자료를 남기고 서로 답하는 곳') + `<div class="desk-banner">${example}<span>참여 창구는 Claude 아티팩트로 게시한 팀데스크에서 동작합니다(공유 저장소 필요). 이 화면은 내 컴퓨터용 보기 화면입니다.</span></div>`;
+    return `<div class="desk-pagehead"><div><h1 id="talk-title">참여 창구</h1><p id="talk-sub">팀원이 의견·질문·자료를 남기고 서로 답하는 곳</p></div><div class="desk-actions"><button type="button" class="desk-btn desk-btn--primary" id="talk-go"><svg class="desk-icon" aria-hidden="true"><use href="#i-plus"/></svg>의견 남기기</button></div></div>`
+      + `<p class="talk-banner" id="talk-banner" hidden></p>`
+      + `<div class="talk-projects" id="talk-projects" role="group" aria-label="프로젝트 고르기"></div>`
+      + `<ul class="desk-stats" aria-label="요약" id="talk-stats"></ul>`
+      + `<div class="desk-dash-rows" style="margin-top:0"><section class="desk-dash-panel" aria-labelledby="h-feed">${panelHead('h-feed', '팀 의견', '<span id="talk-feedsub">담당자가 처리하면 상태가 바뀝니다</span>', filter('처리 상태로 보기', 'tfilter', [['all', '전체', T.filter === 'all'], ['wait', '처리 대기', T.filter === 'wait'], ['done', '처리됨', T.filter === 'done']]))}<ul class="desk-list talk-feed" id="talk-feed"><li>${empty('의견을 불러오는 중입니다…')}</li></ul></section>`
+      + `<div class="talk-col"><section class="desk-dash-panel" aria-labelledby="h-compose">${panelHead('h-compose', '의견 남기기', '무엇을, 왜 바꾸면 좋을지 적어 주세요')}<form class="talk-form" id="talk-compose" novalidate>`
+      + `<fieldset class="talk-field"><legend>종류</legend><div class="desk-chips">${[['opinion', 'f-doc', '의견·수정 제안', true], ['question', 'f-help', '질문'], ['material', 'f-folder', '자료']].map(([v, ic, l, on]) => `<label class="desk-chip"><input type="radio" name="talk-kind" value="${v}"${on ? ' checked' : ''}><span><svg aria-hidden="true"><use href="#${ic}"/></svg>${l}</span></label>`).join('')}</div></fieldset>`
+      + `<label class="talk-field" for="talk-target"><span>대상 <span class="talk-opt">(선택)</span></span><input type="text" class="desk-input" id="talk-target" placeholder="예: SCR-003 대시보드, 3단계 디자인" maxlength="80"></label>`
+      + `<label class="talk-field" for="talk-text">내용<textarea class="desk-input" id="talk-text" maxlength="2000" placeholder="무엇을 왜 바꾸면 좋을지, 참고 링크가 있으면 함께 적어 주세요." required></textarea></label>`
+      + `<div class="talk-foot"><span class="talk-count" id="talk-count">0 / 2000</span><button type="submit" class="desk-btn desk-btn--primary" id="talk-send">의견 등록</button></div><span class="talk-status" id="talk-status" role="status"></span></form></section>`
+      + `<section class="desk-dash-panel" aria-labelledby="h-tproj">${panelHead('h-tproj', '프로젝트 현황')}<dl class="desk-kv" id="talk-proj"><dt>상태</dt><dd>불러오는 중…</dd></dl></section>`
+      + `<section class="desk-dash-panel" aria-labelledby="h-how">${panelHead('h-how', '처리 흐름')}<ol class="talk-how"><li>팀원이 의견을 남기고, 다른 팀원이 답합니다.</li><li>담당자가 확인해 P.AXIS 기록(지시 번호)으로 옮깁니다. 같은 의견은 두 번 기록되지 않습니다.</li><li>기록됨·답변함·보류 같은 처리 결과가 의견 옆에 표시됩니다.</li><li>방향 결정과 승인은 지정 검토자가 합니다. 이 화면의 의견은 결정이 아닙니다.</li></ol></section></div></div>`;
+  };
+  const tStatus = (msg, bad = false) => { const s = $('talk-status'); if (s) { s.textContent = msg; s.className = 'talk-status' + (bad ? ' bad' : ''); } };
+  const tBadge = (r) => !r ? '<span class="desk-badge desk-badge--warning"><span aria-hidden="true">◐</span>처리 대기</span>'
+    : (r.status === 'recorded' || r.status === 'duplicate') ? `<span class="desk-badge desk-badge--success"><span aria-hidden="true">✓</span>기록됨${r.ins ? ' ' + esc(r.ins) : ''}</span>`
+    : r.status === 'answered' ? '<span class="desk-badge desk-badge--info"><span aria-hidden="true">●</span>답변함</span>'
+    : `<span class="desk-badge"><span aria-hidden="true">–</span>${r.status === 'held' ? '보류' : esc(r.status)}</span>`;
+  let tToken = 0;
+  async function talkRender() {
+    $('desk-talk-count').textContent = T.posts.filter((x) => x.kind !== 'reply' && !T.results[x.uuid]).length || '';
+    if (!onTalk() || LOCAL || !$('talk-feed')) return;
+    const my = ++tToken;
+    if (T.loaded.projects && (!T.picked || !T.projects.some((p) => p.id === T.project))) T.project = (T.projects.find((p) => talkWait(p.id)) || T.projects[0])?.id || ''; // 처리 대기가 있는 프로젝트를 먼저
+    const proj = T.projects.find((p) => p.id === T.project);
+    const inProj = T.posts.filter((p) => !T.project || p.project === T.project);
+    const tops = inProj.filter((p) => p.kind !== 'reply').sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    const replies = inProj.filter((p) => p.kind === 'reply');
+    const ids = [...new Set(inProj.map((p) => p.authorId))];
+    const ps = T.user && ids.length ? await T.user.profiles(ids) : {};
+    if (my !== tToken || !$('talk-feed')) return;
+    const nameOf = (p) => (ps[p.authorId] && ps[p.authorId].name) || p.authorLabel || '팀원';
+    $('talk-projects').innerHTML = !T.loaded.projects ? '' : T.projects.length ? T.projects.map((p) => { const w = talkWait(p.id); return `<button type="button" class="desk-chip" data-tproject="${esc(p.id)}" aria-pressed="${p.id === T.project}">${esc(p.name || p.id)}${w ? `<span class="desk-navcount" aria-label="처리 대기 ${w}건">${w}</span>` : ''}</button>`; }).join('') : `<p class="desk-note">담당자가 팀데스크 현황을 올리면 프로젝트가 여기에 보입니다.</p>`;
+    $('talk-title').textContent = proj ? `${proj.name} — 참여 창구` : '참여 창구';
+    $('talk-sub').textContent = proj ? [proj.client, STAGE_N[proj.stage] || proj.stage, proj.nextReview ? `다음 검토 ${proj.nextReview}` : ''].filter(Boolean).join(' · ') : '팀원이 의견·질문·자료를 남기고 서로 답하는 곳';
+    const done = tops.filter((p) => T.results[p.uuid]).length; const wait = tops.length - done;
+    const oldest = tops.filter((p) => !T.results[p.uuid]).map((p) => p.createdAt).sort()[0];
+    $('talk-stats').innerHTML = [
+      stat(ring(tops.length ? Math.round((done / tops.length) * 100) : 0, '처리 비율'), tops.length, '팀 의견', `답변 ${replies.length}건 포함 대화`),
+      stat(tileOf('f-shield', 'violet', false), wait, '처리 대기', oldest ? `가장 오래 기다린 것 ${ago(oldest)}` : '기다리는 의견 없음'),
+      stat(tileOf('f-check', 'green', false), done, '기록됨', 'P.AXIS 지시 기록으로 반영'),
+      stat(tileOf('f-user', 'cyan', false), new Set(inProj.map((p) => p.authorId)).size, '참여자', '의견·답변을 남긴 팀원'),
+    ].join('');
+    $('talk-proj').innerHTML = !proj ? `<dt>상태</dt><dd>${T.loaded.projects ? '등록된 프로젝트가 없습니다' : '불러오는 중…'}</dd>` : `<dt>고객사</dt><dd>${esc(proj.client || '-')}</dd><dt>현재 단계</dt><dd>${esc(STAGE_N[proj.stage] || proj.stage || '-')}</dd><dt>다음 검토</dt><dd>${esc(proj.nextReview || '-')}</dd><dt>기록 기준</dt><dd>${proj.updatedAt ? `${ago(proj.updatedAt)} 갱신` : '-'}</dd>${P.some((x) => x.key === proj.id) ? `<dt>팀데스크</dt><dd><a href="#/project/${P.findIndex((x) => x.key === proj.id)}">프로젝트 화면 보기</a></dd>` : ''}`;
+    const q = T.q.toLowerCase();
+    const shown = tops.filter((p) => (T.filter === 'all' || (T.filter === 'wait' ? !T.results[p.uuid] : !!T.results[p.uuid])) && (!q || [p.text, p.target, nameOf(p)].some((x) => String(x || '').toLowerCase().includes(q))));
+    $('talk-feedsub').textContent = T.loaded.posts ? `${tops.length}건 · 처리 대기 ${wait}건` : '담당자가 처리하면 상태가 바뀝니다';
+    const feed = $('talk-feed');
+    if (!T.loaded.posts) { feed.innerHTML = `<li>${empty(T.ready && !T.db ? '이 화면에서는 공유 저장소를 쓸 수 없습니다. claude.ai에서 팀 계정으로 열어 주세요.' : '의견을 불러오는 중입니다…')}</li>`; return; }
+    if (!shown.length) { feed.innerHTML = `<li>${empty(tops.length ? '이 조건에 맞는 의견이 없습니다.' : '아직 의견이 없습니다. 첫 의견을 남겨 주세요.')}</li>`; return; }
+    feed.innerHTML = shown.map((p) => {
+      const [kname, icon, color] = KIND[p.kind] || KIND.opinion; const r = T.results[p.uuid];
+      const rs = replies.filter((x) => x.replyTo === p.uuid).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+      const acts = [T.canWrite !== false && T.myId ? `<button type="button" class="desk-btn" data-treply="${esc(p.uuid)}">답변하기</button>` : '', p.authorId === T.myId && !r ? `<button type="button" class="desk-btn" data-tremove="${esc(p.uuid)}">삭제</button>` : ''].join('');
+      return `<li>${tileOf(icon, color)}<div class="desk-list-main"><div class="talk-meta"><b class="talk-who">${esc(nameOf(p))}</b><span class="desk-badge desk-badge--kind">${kname}</span>${p.target ? `<span class="desk-badge">${esc(p.target)}</span>` : ''}</div><div class="talk-text">${esc(p.text)}</div>`
+        + (r && r.note ? `<p class="talk-answer">담당자${r.by ? ' ' + esc(r.by) : ''}: ${esc(r.note)}</p>` : '')
+        + (rs.length ? `<ul class="talk-replies" aria-label="답변">${rs.map((x) => `<li>${ps[x.authorId]?.avatarUrl ? `<img src="${esc(ps[x.authorId].avatarUrl)}" alt="" width="24" height="24" style="border-radius:50%">` : avatar(nameOf(x))}<div><div class="talk-rwho"><b>${esc(nameOf(x))}</b> · ${ago(x.createdAt)}</div><div class="talk-text" style="margin-top:0">${esc(x.text)}</div></div></li>`).join('')}</ul>` : '')
+        + (acts ? `<div class="talk-actions">${acts}</div>` : '')
+        + (T.replyTo === p.uuid ? `<form class="talk-reply" data-treplyform="${esc(p.uuid)}"><textarea class="desk-input" maxlength="2000" aria-label="답변 내용" placeholder="답변을 적어 주세요"></textarea><div class="talk-foot"><button type="button" class="desk-btn" data-tcancel="1">취소</button><button type="submit" class="desk-btn desk-btn--primary">답변 등록</button></div></form>` : '')
+        + `</div><div class="desk-list-side">${tBadge(r)}<time class="desk-time" datetime="${esc(p.createdAt || '')}">${ago(p.createdAt)}</time></div></li>`;
+    }).join('');
+    if (T.replyTo) feed.querySelector('[data-treplyform] textarea')?.focus();
+  }
+  async function writePost(post) {
+    const ref = T.db.doc(`posts/${T.myId}`); const patch = { items: { [post.uuid]: post } };
+    try { await ref.update(patch); } catch (e) { if (e && e.code === 'invalid_argument') await ref.set(patch); else throw e; } // 내 문서가 아직 없으면 새로 만듦
+  }
+  async function removePost(id) { const ref = T.db.doc(`posts/${T.myId}`); const snap = await ref.get(); if (!snap.exists) return; const items = { ...(snap.data().items || {}) }; delete items[id]; await ref.set({ items }); }
+  const errText = (e) => (e && e.code === 'invalid_argument' ? '저장할 권한이 없습니다(보기 권한만 있음). 담당자에게 참여자 권한을 요청하세요.' : e && e.code === 'quota_exceeded' ? '저장 공간이 가득 찼습니다. 담당자에게 알려 주세요.' : '저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+  const post = (kind, text, extra = {}) => ({ uuid: uuid(), kind, text, target: null, project: T.project, replyTo: null, createdAt: new Date().toISOString(), authorId: T.myId, authorLabel: (T.me && T.me.name) || '', ...extra });
+  document.addEventListener('submit', async (ev) => {
+    if (ev.target.id === 'talk-compose') {
+      ev.preventDefault();
+      const text = $('talk-text').value.trim();
+      if (!text) { tStatus('내용을 적어 주세요.', true); $('talk-text').focus(); return; }
+      if (!T.db || !T.myId) { tStatus('이 화면에서는 의견을 저장할 수 없습니다. claude.ai에서 팀 계정으로 열어 주세요.', true); return; }
+      if (!T.project) { tStatus('위에서 프로젝트를 먼저 골라 주세요.', true); return; }
+      $('talk-send').disabled = true; tStatus('등록하는 중…');
+      try { await writePost(post((document.querySelector('input[name="talk-kind"]:checked') || { value: 'opinion' }).value, text, { target: $('talk-target').value.trim() || null })); $('talk-text').value = ''; $('talk-target').value = ''; $('talk-count').textContent = '0 / 2000'; tStatus('등록했습니다. 담당자가 확인하면 처리 결과가 표시됩니다.'); }
+      catch (e) { tStatus(errText(e), true); } finally { if ($('talk-send')) $('talk-send').disabled = T.canWrite === false; }
+      return;
+    }
+    const f = ev.target.closest('[data-treplyform]'); if (!f) return; ev.preventDefault();
+    const ta = f.querySelector('textarea'); const text = ta.value.trim(); if (!text) { ta.focus(); return; }
+    const btn = f.querySelector('button[type="submit"]'); btn.disabled = true;
+    try { await writePost(post('reply', text, { replyTo: f.dataset.treplyform })); T.replyTo = null; tStatus('답변을 등록했습니다.'); talkRender(); } catch (e) { tStatus(errText(e), true); btn.disabled = false; }
+  });
+  document.addEventListener('click', async (ev) => {
+    const t = ev.target;
+    const pj = t.closest('[data-tproject]'); if (pj) { T.project = pj.dataset.tproject; T.picked = true; T.replyTo = null; history.replaceState(null, '', `#/talk/${encodeURIComponent(T.project)}`); talkRender(); return; }
+    const f = t.closest('[data-tfilter]'); if (f) { T.filter = f.dataset.tfilter; document.querySelectorAll('[data-tfilter]').forEach((b) => b.setAttribute('aria-pressed', String(b === f))); talkRender(); return; }
+    if (t.closest('#talk-go')) { $('talk-text').focus(); $('talk-text').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
+    const r = t.closest('[data-treply]'); if (r) { T.replyTo = r.dataset.treply; talkRender(); return; }
+    if (t.closest('[data-tcancel]')) { T.replyTo = null; talkRender(); return; }
+    const d = t.closest('[data-tremove]'); if (d) { d.disabled = true; try { await removePost(d.dataset.tremove); tStatus('삭제했습니다.'); } catch (e) { tStatus(errText(e), true); d.disabled = false; } }
+  });
+  document.addEventListener('input', (e) => { if (e.target.id === 'talk-text') $('talk-count').textContent = `${e.target.value.length} / 2000`; });
+  function talkAfter() {
+    if (T.canWrite === false) { const b = $('talk-banner'); b.hidden = false; b.textContent = '보기 권한으로 열었습니다. 의견을 남기려면 담당자에게 참여자(Contributor) 권한을 요청하세요.'; $('talk-send').disabled = true; }
+    talkRender();
+  }
+  async function talkBoot() {
+    if (LOCAL) return;
+    const [db, user] = await Promise.all([use('db'), use('user')]);
+    T.db = db; T.user = user; T.ready = true;
+    if (user) {
+      T.me = await user.me(); T.myId = T.me.id; T.canWrite = await user.can('data.write');
+      const role = T.me.canEdit ? '담당자(편집 권한)' : T.canWrite === false ? '보기 전용' : '참여자';
+      $('desk-user').innerHTML = `${T.me.avatarUrl ? `<img src="${esc(T.me.avatarUrl)}" alt="">` : avatar(T.me.name || '나')}<span class="desk-user-text"><b>${esc(T.me.name || '나')}</b><span>${role}</span></span>`;
+    }
+    if (!db) { $('desk-main').innerHTML = head('대시보드', '') + `<div class="desk-banner">이 화면에서는 공유 저장소를 쓸 수 없습니다. claude.ai에서 팀 계정으로 열어 주세요.</div>`; return; }
+    const timer = setTimeout(() => { if (!T.loaded.posts) tStatus('공유 저장소에 아직 연결되지 않았습니다. 잠시 뒤 다시 확인해 주세요.', true); }, 10000);
+    const fail = () => tStatus('공유 저장소를 읽지 못했습니다.', true);
+    let meta = null; const deskDocs = {};
+    const deskRefresh = () => {
+      const projects = Object.values(deskDocs).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
+      setData({ generated_at: meta?.generated_at || new Date().toISOString(), projects });
+      if (!projects.length) { if (!onTalk()) $('desk-main').innerHTML = head('대시보드', '아직 올린 현황이 없습니다') + `<div class="desk-banner">담당자가 <span class="desk-code">paxis desk --share-dir</span>로 만든 현황을 Claude에게 “팀데스크 현황 올려 줘”라고 하면 여기에 보입니다. 지금은 <a href="#/talk">참여 창구</a>를 쓸 수 있습니다.</div>`; else talkRender(); return; }
+      const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest('#talk-compose, [data-treplyform]');
+      if (!onTalk() || !focused) route(); else talkRender();
+    };
+    db.collection('desk').onSnapshot((snap) => { meta = null; for (const k of Object.keys(deskDocs)) delete deskDocs[k]; for (const d of snap.docs) { if (d.id === '_meta') meta = d.data(); else deskDocs[d.id] = { key: d.id, ...d.data() }; } deskRefresh(); }, fail);
+    db.collection('projects').onSnapshot((snap) => { T.projects = snap.docs.map((d) => ({ id: d.id, ...d.data() })); T.loaded.projects = true; talkRender(); }, fail);
+    db.collection('posts').onSnapshot((snap) => { T.posts = snap.docs.flatMap((d) => Object.values((d.data() || {}).items || {}).map((p) => ({ ...p, authorId: d.id }))); T.loaded.posts = true; if (!snap.metadata.fromCache) clearTimeout(timer); talkRender(); }, fail);
+    db.collection('results').onSnapshot((snap) => { T.results = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); talkRender(); }, fail);
+  }
+
+  const WHERE = { talk: '참여 창구', dash: '대시보드', projects: '프로젝트', project: '프로젝트', reviews: '검토·승인', review: '검토·승인', runs: '실행 기록', my: '내 작업', library: '공용 라이브러리', settings: '설정', help: '도움말' };
+  function route() {
+    const parts = (location.hash.replace(/^#\/?/, '') || '').split('/');
+    const v = parts[0] || 'dash'; const fn = views[v] || views.dash;
+    $('desk-main').innerHTML = fn(...parts.slice(1).map((x, i) => (i === 0 && /^\d+$/.test(x) && v !== 'talk' ? Number(x) : decodeURIComponent(x))));
+    if (v === 'talk' && !LOCAL) talkAfter();
+    const navKey = { project: 'projects', review: 'reviews' }[v] || v;
+    document.querySelectorAll('[data-nav]').forEach((a) => (a.dataset.nav === (views[v] ? navKey : 'dash') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    $('desk-where').textContent = v === 'project' || v === 'review' ? `${WHERE[v]} · ${P[Number(parts[1])]?.name || ''}` : WHERE[v] || '대시보드';
+    setNav(false); $('desk-main').focus({ preventScroll: true }); window.scrollTo(0, 0);
+  }
+  function setNav(open) { $('desk-nav').dataset.open = String(open); $('desk-menu-btn').setAttribute('aria-expanded', String(open)); $('desk-menu-btn').setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기'); $('desk-scrim').hidden = !open; }
+  $('desk-menu-btn').addEventListener('click', () => setNav($('desk-nav').dataset.open !== 'true'));
+  $('desk-scrim').addEventListener('click', () => setNav(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setNav(false); });
+  document.addEventListener('click', (e) => { const f = e.target.closest('[data-projfilter]'); if (f) { window.__deskShowAll = f.dataset.projfilter === 'all'; route(); } });
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-plist],[data-pview],[data-rfilter]'); if (!b) return; if (b.dataset.plist) window.__deskPlist = b.dataset.plist; if (b.dataset.pview) window.__deskPview = b.dataset.pview; if (b.dataset.rfilter) window.__deskRfilter = b.dataset.rfilter; route(); });
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-copy]'); if (!b) return; navigator.clipboard?.writeText(b.dataset.copy).then(() => { const s = $('desk-copied'); if (s) s.textContent = '복사했습니다.'; }).catch(() => {}); });
+  $('desk-search').addEventListener('input', (e) => { const q = e.target.value.trim(); if (onTalk()) { T.q = q; return talkRender(); } if (!q) return route(); const hits = P.flatMap((p, pi) => [{ k: '프로젝트', label: p.name, href: `#/project/${pi}` }, ...p.approvals.flatMap((a) => a.artifacts.map((x) => ({ k: '산출물', label: `${x.locator} (${a.approval_id})`, href: `#/review/${pi}/${a.approval_id}` })))]).filter((h) => h.label.toLowerCase().includes(q.toLowerCase())).slice(0, 30); $('desk-main').innerHTML = head('검색', `“${esc(q)}” ${hits.length}건`) + `<section class="desk-card">${hits.length ? `<ul class="desk-activity">${hits.map((h) => `<li><span class="desk-badge">${h.k}</span><a href="${h.href}">${esc(h.label)}</a></li>`).join('')}</ul>` : empty('찾는 항목이 없습니다.')}</section>`; });
+  document.addEventListener('pointerdown', () => { document.documentElement.dataset.input = 'mouse'; }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Tab') document.documentElement.dataset.input = 'key'; }, true);
+  window.addEventListener('hashchange', route);
+  if (LOCAL) { setData(DATA); route(); }
+  else { DATA = { generated_at: new Date().toISOString(), projects: [] }; $('desk-main').innerHTML = head('대시보드', '공유 저장소에서 현황을 불러오는 중입니다…'); }
+  talkBoot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pulip.co.kr/paxis/schemas/compliance.schema.json",
+  "title": "KRDS 적용·검증표 (compliance.yaml)",
+  "description": "KRDS 프로젝트가 기준(profiles/krds/checks.yaml)별 적용 위치와 검증 결과를 남긴다. 납품 때 제출한다. paxis krds init이 만들고 krds check가 검사한다.",
+  "type": "object",
+  "required": ["edition", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "edition": { "type": ["string", "null"], "description": "이 프로젝트가 따르는 가이드라인 판본(질의서로 확정). 확정 전 null" },
+    "kit": { "type": ["string", "null"], "description": "쓴 공식 키트(Figma·HTML) 판본" },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["check", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "check": { "type": "string", "pattern": "^(KR|B|K|C|M|D)-\\d{2}$" },
+          "status": { "enum": ["todo", "applied", "verified", "na", "exception"], "description": "todo 미검토 · applied 적용 · verified 검증 완료 · na 해당 없음 · exception 예외 검토" },
+          "where": { "type": "array", "items": { "type": "string" }, "description": "적용 위치(화면 번호·파일·컴포넌트)" },
+          "evidence": { "type": "array", "items": { "type": "string" }, "description": "검증 근거(캡처·검사 결과·조작 기록 파일, 검사 이름)" },
+          "reason": { "type": "string", "description": "해당 없음·예외의 근거" },
+          "decision": { "type": "string", "description": "예외 승인 결정 번호(DEC-…)" },
+          "reqs": { "type": "array", "items": { "type": "string" }, "description": "관련 krds 요구사항 번호" },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  }
+}

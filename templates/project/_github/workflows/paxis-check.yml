@@ -1,0 +1,18 @@
+name: P.AXIS 검사
+on: [pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.PAXIS_LIBRARY_REPO }}   # 예: pulip/agency-library
+          ref: ${{ vars.PAXIS_LIBRARY_REF }}            # library.lock의 버전 태그
+          path: .paxis-library
+          token: ${{ secrets.PAXIS_LIBRARY_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci --prefix .paxis-library/tools
+      - run: node .paxis-library/tools/paxis.mjs pr-check

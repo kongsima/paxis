@@ -1,0 +1,350 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "03-design/directions.yaml — 디자인 방향 후보와 선택",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "directions"
+  ],
+  "properties": {
+    "directions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "leads_with",
+          "structure",
+          "solves",
+          "tradeoffs",
+          "previews",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^DIR-[A-Z]$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "leads_with": {
+            "type": "string",
+            "description": "첫 화면에서 가장 먼저 보여 주는 것(예: 서비스 탐색 / 신뢰 근거 / 브랜드 이미지) — 안마다 달라야 함"
+          },
+          "structure": {
+            "type": "string",
+            "description": "정보 배치·탐색 방식의 차이(색만 다른 안 금지)"
+          },
+          "solves": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "잘 해결하는 요구사항·판단 기준(REQ-… 또는 입력 양식의 criteria)"
+          },
+          "tradeoffs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "양보하는 것"
+          },
+          "previews": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "대표 화면 미리보기 파일(프로젝트 안, 실제 콘텐츠 사용)"
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "참고한 자료(출처)"
+          },
+          "status": {
+            "enum": [
+              "candidate",
+              "chosen",
+              "rejected"
+            ]
+          },
+          "decision": {
+            "type": "string",
+            "pattern": "^DEC-\\d{3,4}(-[a-z0-9]{6})?$",
+            "description": "선택·탈락 결정 번호"
+          },
+          "combines": {
+            "type": "array",
+            "minItems": 2,
+            "description": "부분 조합 안: 어느 안의 무엇을 가져왔는지(예: A안의 구조 + B안의 첫 화면). 조합 결과는 새 후보·새 미리보기로 보이고, 어울리는지 확인한 뒤 고른다",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "take"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^DIR-[A-Z]$"
+                },
+                "take": {
+                  "type": "string",
+                  "description": "가져온 부분(구조·첫 화면·내비·타이포·이미지 등)"
+                }
+              }
+            }
+          },
+          "context": {
+            "enum": [
+              "standalone",
+              "real"
+            ],
+            "description": "미리보기 맥락: standalone(따로 만든 화면) / real(기존 사이트의 실제 헤더·메뉴·콘텐츠·데이터 안에서 비교 — 개편 때)"
+          },
+          "fit": {
+            "type": "array",
+            "description": "판단 기준(브리프 criteria·REQ)별 맞음 정도 — 추천 근거와 비교 화면에 씀",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "criterion",
+                "level"
+              ],
+              "properties": {
+                "criterion": {
+                  "type": "string",
+                  "description": "브리프 criteria 문장 또는 REQ 번호"
+                },
+                "level": {
+                  "enum": [
+                    "strong",
+                    "partial",
+                    "weak"
+                  ]
+                },
+                "note": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "shots": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "비교 보기용 미리보기 화면 캡처(프로젝트 안 PNG·JPG) — 디렉팅 보드에 나란히 보임",
+            "properties": {
+              "desktop": {
+                "type": "string"
+              },
+              "mobile": {
+                "type": "string"
+              }
+            }
+          },
+          "params": {
+            "type": "object",
+            "description": "조절해 보고 고른 값(design tune → design params). 이름: 값 — CSS 변수 --이름에 들어감",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number"
+              ]
+            }
+          },
+          "params_by": {
+            "type": "string",
+            "description": "고른 값을 정한 사람"
+          },
+          "from": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(INS|REF|PRN|DEC|REQ)-[0-9A-Za-z-]+$"
+            },
+            "description": "어디서 나왔는가 — 팀원의 말(INS)·참고(REF·PRN)·결정(DEC)·요구사항(REQ) 번호. 디자인 도출 과정 발표가 이 연결을 따라간다"
+          }
+        }
+      }
+    },
+    "single": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "basis"
+      ],
+      "description": "한 안으로 진행: 담당자가 방향을 지정했거나(assigned) 이미 승인된 방향을 이어가는 경우(approved). 복수 제안이 기본이고 이것은 선택 경로",
+      "properties": {
+        "basis": {
+          "enum": [
+            "assigned",
+            "approved"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "description": "짧은 메모(선택) — 사유서 아님"
+        }
+      }
+    },
+    "recommendation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pick",
+        "why",
+        "risks"
+      ],
+      "description": "Claude의 추천 — 판단 기준에 대 본 결과. AD가 고르며 추천과 다른 안을 골라도 된다(고른 이유는 결정 DEC)",
+      "properties": {
+        "pick": {
+          "type": "string",
+          "pattern": "^DIR-[A-Z]$"
+        },
+        "why": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "근거 — 브리프 판단 기준·REQ·먼저 보여 줄 것·피할 인상에 대어"
+        },
+        "risks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "이 안을 고를 때의 위험·양보"
+        },
+        "ask": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "사람이 정해야 결정이 쉬워지는 질문"
+        },
+        "by": {
+          "type": "string",
+          "description": "추천한 실행자(예: Claude, 실행 번호)"
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "description": "표현 비교 — 고른 방향 안에서 구조·콘텐츠는 고정하고 표현 하나(제목 굵기·레드 면적·외곽선·모션 길이 등)만 바꾼 장면들. 방향 후보의 차이 검사 대상이 아니며, 값 하나로 되는 것은 design tune을 쓴다",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "direction",
+          "about",
+          "options"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^V\\d+$"
+          },
+          "direction": {
+            "type": "string",
+            "pattern": "^DIR-[A-Z]$"
+          },
+          "about": {
+            "type": "string",
+            "description": "무엇을 비교하나(예: 제목 표현)"
+          },
+          "scene": {
+            "type": "string",
+            "description": "비교한 장면"
+          },
+          "fixed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "고정한 것(구조·콘텐츠·배치 등)"
+          },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "key",
+                "label",
+                "preview"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z]$"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "preview": {
+                  "type": "string",
+                  "description": "같은 콘텐츠로 만든 짧은 장면(프로젝트 안 HTML)"
+                },
+                "shot": {
+                  "type": "string",
+                  "description": "캡처(PNG·JPG·WebP)"
+                }
+              }
+            }
+          },
+          "recommendation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pick",
+              "why"
+            ],
+            "properties": {
+              "pick": {
+                "type": "string"
+              },
+              "why": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "chosen": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "from": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(INS|REF|PRN|DEC|REQ)-[0-9A-Za-z-]+$"
+            },
+            "description": "어디서 나왔는가 — 팀원의 말(INS)·참고(REF·PRN)·결정(DEC)·요구사항(REQ) 번호. 디자인 도출 과정 발표가 이 연결을 따라간다"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+# 팀데스크 대시보드 템플릿 — 설정 > 화면 설정 > 대시보드 템플릿의 선택지.
+# paxis desk가 이 파일을 읽어 화면에 넣고, 팀원은 설정에서 골라 “적용하기”로 바꾼다(사람별 저장: 저장소 members/<계정>.template + 브라우저 사본).
+# 색·그림자·모서리·글자 값은 design-system/03-design/tokens-templates.css가 원본이다(여기에는 값을 적지 않는다).
+# 2026-12-04 담당자 지시: 화면 구조(풀창·메뉴·패널·페이지 형식)는 모든 템플릿이 Project Journey 하나 — 템플릿은 패널 스타일·글꼴·색 톤만 바꾼다(layout 칸 없음).
+# 2026-11-20 사용자 지시: 기존 디자인 + 신규 샘플 3종 = 4종(C:\web_directors\paxis-dashboard-skins — Soft Operations·Studio Planner는 최신 style.css, Ambient Glass는 glass.css·glass-skin-handoff.txt 기준).
+
+default: journey          # 저장된 값이 없거나 목록에 없으면 이 템플릿(2026-12-04 담당자 지시: Project Journey를 기본으로)
+
+templates:
+  - id: journey
+    name: Project Journey
+    summary: 따뜻한 회백 바탕, 흰 카드, 먹색 알약 메뉴(기본).
+    color_scheme: light
+  - id: paxis
+    name: P.AXIS 기본
+    summary: P.AXIS UI 기본 색과 글꼴. 밝게·어둡게는 컴퓨터 설정을 따릅니다.
+    color_scheme: auto      # auto: 컴퓨터 설정(밝게·어둡게)을 따름 / light: 밝게 고정
+  - id: ops
+    name: Soft Operations
+    summary: 밝은 회색과 라임 포인트, 부드러운 입체 그림자 패널.
+    color_scheme: light
+  - id: studio
+    name: Studio Planner
+    summary: 세이지 톤 바탕과 둥근 입체 패널.
+    color_scheme: light
+  - id: glass
+    name: Ambient Glass
+    summary: 공간감 있는 배경과 밝은 반투명 유리 패널.
+    color_scheme: light

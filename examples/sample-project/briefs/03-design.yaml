@@ -1,0 +1,59 @@
+design_path: null
+concept: null
+brand_assets: []
+references:
+  - id: REF-01
+    source: https://example.com/bakery-portfolio
+    kind: url
+    label: 참고 사이트(가상)
+    captures:
+      - 03-design/refs/REF-01-cap1.png
+    seen: viewed
+    checked_at: 2026-11-20
+    take:
+      - what: 제품 사진을 크게, 설명은 짧게
+        role: imagery
+        scene: 첫 화면
+      - what: 둥근 카드와 넓은 여백
+        role: layout
+    leave:
+      - 참고 사이트의 색·로고·문구
+avoid: []
+screens: []
+figma_file: null
+criteria:
+  - 첫 화면에서 겨울 신제품이 바로 보인다
+  - 제품 사진이 크게 보인다(CR-001)
+  - 가격·정보를 쉽게 읽는다
+priorities:
+  - 겨울 신제품 이미지
+  - 제품별 가격·정보
+  - 매장 안내
+brand:
+  want:
+    - word: 부드럽고 감성 있게
+      observable: 색을 연하게 하는 것이 아니라 넓은 여백·둥근 모서리·완만한 그림자로 부드러움을 주고, 브랜드 주황은 선명하게 유지
+      status: confirmed
+      ins: INS-021-erskkw
+  avoid:
+    - word: 딱딱한 목록
+      observable: 같은 크기 카드를 격자로 반복하거나 작은 글씨로 정보를 밀어 넣지 않는다
+      status: proposed
+open_areas:
+  - 히어로 사진 구도
+  - 제품 카드의 움직임
+assumptions:
+  - text: 제품 사진은 고객이 고화질로 제공한다
+    basis: 요청 메일에 사진 제공 언급 없음
+    impact: high
+    status: asked
+proposals:
+  - idea: 카드를 둥글게, 격자 반복을 줄이기
+    ins: INS-019-jl4sr1
+    by: 박디자인
+    type: concern
+    intent: 딱딱한 인상 줄이기
+    target: SCR-002 제품 카드
+    relation: matches
+    status: adopted
+    decision: DEC-005-d8allb

@@ -1,0 +1,19 @@
+# 4단계 요청 양식 — /proposal-deck이 시작할 때 먼저 읽습니다. 비워 둔 필수 항목은 /proposal-deck이 실행 시작 전에 한 번에 모아 묻습니다.
+# 회차(1차·2차 시안 검토)마다 이 양식을 고쳐 커밋한 뒤 실행합니다. 실행 중에 받은 답은 양식을 고치지 않고 run note(--kind answer)로 남깁니다.
+# 고객 피드백은 이 양식에 적지 않습니다 — 요청 하나마다 /change-request(cr add)로 원문 그대로 접수합니다.
+round: null                   # 필수. 몇 차 검토인지(1, 2 …). 리뷰 묶음 제목 “N차 시안 검토”에 씀
+show_files: []                # 필수. 고객에게 보일 시안 — 3단계 승인된 결과물(코드 시안 HTML, 내보내기본 PNG·PDF, 스타일 가이드). Figma·아티팩트 시안은 내보내기본 경로
+show_scope: null              # 제시 범위 메모: 어느 방향·몇 안을 보이는지, 뺀 것과 이유
+hide_directions: []           # 고객에게 보이지 않을 방향(예: [DIR-B]) — 고객용 발표·완료 보고서·납품 묶음에서 뺀다(show_scope에 “DIR-B는 보이지 않음”이라고 써도 같음)
+asks: []                      # 필수. 고객에게 확인받을 것 3~5개(리뷰 묶음 --asks). 예(가상): "메인 첫 화면에서 일정 찾기가 쉬운가"
+reply_due: null               # 필수. 고객 회신 기한 YYYY-MM-DD(리뷰 묶음 --due)
+client_contact: null          # 필수. 고객 쪽 담당자(이름·부서). 승인 근거를 받을 사람
+our_contact: null             # 필수. 우리 쪽 담당(리뷰 묶음 --contact)
+delivery_method: null         # 필수. file(파일 전달) | artifact(Claude 아티팩트, 비공개 링크) | deploy(/deploy 공유 주소) | meeting(회의에서 직접)
+publish_ok: null              # 외부 게시 허용 여부 true | false — 고객 자료·대외비가 들어 있으면 false(게시하지 않음)
+deck:                         # 고객 제안 발표(pt --audience client --focus proposal)
+  make: true                  #   발표를 만들지
+  formats: []                 #   보낼 판: pdf | pptx (HTML이 원본, 비워 두면 HTML만)
+  with_process: false         #   디자인 도출 과정(pt --audience process --client)을 덧붙일지 — 공개로 지정한 팀원의 말만 들어감
+meeting: null                 # 발표·리뷰 회의 일시·장소(있으면)
+approval_evidence_form: null  # 고객 승인을 무엇으로 받을지: 회신 메일 | 회의록 | 서명 문서 — 말로 받은 승인은 근거가 아님

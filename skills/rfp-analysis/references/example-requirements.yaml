@@ -1,0 +1,100 @@
+# 형식 예시 (v0.2) — 필드 쓰는 법·문체·세분 수준의 기준입니다.
+# 내용은 가상의 "해든시립도서관 열람실 좌석 예약 시스템 구축" 사업이며, 시험용 샘플(evals/)과 겹치지 않게 만들었습니다.
+# 실제 실행에서는 이 파일의 내용을 옮기지 말고, 이번 원문에서만 요구사항을 뽑습니다.
+source_text: sources/source.txt
+requirements:
+  # 사업 개요 안의 기간도 delivery로 넣는다
+  - id: REQ-001
+    type: delivery
+    title: 사업 기간 계약일로부터 4개월
+    source: { file: sources/source.txt, page: 1, section: "1-나", quote: "사업 기간: 계약일로부터 4개월" }
+    acceptance: 계약일로부터 4개월 안에 납품과 검수 요청을 마친다(기간 완료 기준은 질의서 Q-004 답변 기준).
+    evidence: [document, approval]
+    priority: must
+    status: draft
+  # 같은 대상의 묶음 동작(예약·변경·취소)은 하나로 둔다
+  - id: REQ-002
+    type: feature
+    title: 열람실 좌석 예약·변경·취소
+    source: { file: sources/source.txt, page: 2, section: "2-가", quote: "이용자는 열람실 좌석을 온라인으로 예약·변경·취소할 수 있어야 한다." }
+    acceptance: 로그인한 이용자가 좌석을 예약하고, 같은 화면에서 변경·취소할 수 있다(변경·취소 가능 시한은 질의서 Q-001 답변 기준).
+    evidence: [screen, test]
+    priority: must
+    status: draft
+  # 한 문장에 의무가 둘이면 나누고, 두 건 모두 같은 문장 전체를 인용한다
+  - id: REQ-003
+    type: feature
+    title: 좌석 배치도 실시간 잔여석 표시
+    source: { file: sources/source.txt, page: 2, section: "2-나", quote: "좌석 배치도에 잔여석을 실시간으로 표시하고, 미입실 좌석은 자동으로 반납 처리하여야 한다." }
+    acceptance: 좌석 배치도의 잔여석이 예약·반납 즉시 바뀌어 표시된다.
+    evidence: [screen, test]
+    priority: must
+    status: draft
+  - id: REQ-004
+    type: feature
+    title: 미입실 좌석 자동 반납
+    source: { file: sources/source.txt, page: 2, section: "2-나", quote: "좌석 배치도에 잔여석을 실시간으로 표시하고, 미입실 좌석은 자동으로 반납 처리하여야 한다." }
+    acceptance: 예약 시각이 지나도 입실하지 않은 좌석이 자동 반납된다(반납까지의 유예 시간은 질의서 Q-002 답변 기준).
+    evidence: [test]
+    priority: must
+    status: draft
+  # 원문이 KRDS를 직접 언급한 요구사항에만 krds: true
+  - id: REQ-005
+    type: design
+    title: KRDS 기준 화면 설계
+    source: { file: sources/source.txt, page: 3, section: "3-가", quote: "모든 화면은 디지털 정부서비스 UI/UX 가이드라인(KRDS)에 따라 설계하여야 한다." }
+    acceptance: 적용 범위의 화면이 KRDS 적용·검증표의 필수 기준을 모두 충족한다(적용 스타일·판본은 질의서 Q-003 답변 기준).
+    evidence: [screen, manual-check]
+    priority: must
+    status: draft
+    krds: true
+  # 권장 표현이면 should. 원문에 수치가 있으면 그대로 쓴다
+  - id: REQ-006
+    type: performance
+    title: 예약 처리 2초 이내 (권장)
+    source: { file: sources/source.txt, page: 3, section: "3-나", quote: "좌석 예약 처리 시간은 가급적 2초 이내가 되도록 한다." }
+    acceptance: 측정 조건(질의서 Q-005 답변 기준)에서 좌석 예약 요청부터 확정 표시까지 2초 이내다.
+    evidence: [measurement]
+    priority: should
+    status: draft
+  - id: REQ-007
+    type: accessibility
+    title: 키오스크·웹 접근성 기준 준수
+    source: { file: sources/source.txt, page: 3, section: "3-다", quote: "웹과 무인 단말기(키오스크) 화면은 접근성 지침을 준수하여야 한다." }
+    acceptance: 자동 검사 오류 0건, 키보드·스크린리더 수동 검수 통과(적용 지침 판본은 질의서 Q-003 답변 기준).
+    evidence: [automated-check, manual-check]
+    priority: must
+    status: draft
+  - id: REQ-008
+    type: operation
+    title: 사서 대상 운영 교육 1회 이상
+    source: { file: sources/source.txt, page: 4, section: "4-가", quote: "사서를 대상으로 운영 교육을 1회 이상 실시하여야 한다." }
+    acceptance: 사서 대상 운영 교육을 1회 이상 실시하고 실시 기록을 제출한다.
+    evidence: [training]
+    priority: must
+    status: draft
+questions:
+  - id: Q-001
+    about: [REQ-002]
+    question: 좌석 예약의 변경·취소가 가능한 시한(예약 시각 기준)을 알려 주실 수 있을까요?
+    answer: null
+  - id: Q-002
+    about: [REQ-004]
+    question: 미입실 좌석을 자동 반납하기까지의 유예 시간을 정해 주실 수 있을까요?
+    answer: null
+  - id: Q-003
+    about: [REQ-005, REQ-007]
+    question: KRDS 적용 스타일(표준형·확장형)과 기준 판본, 접근성 지침 판본을 지정해 주실 수 있을까요?
+    answer: null
+  - id: Q-004
+    about: [REQ-001]
+    question: 사업 기간 4개월 안에 마쳐야 하는 것이 납품까지인지, 검수 완료까지인지 알려 주실 수 있을까요?
+    answer: null
+  - id: Q-005
+    about: [REQ-006]
+    question: 예약 처리 시간을 측정할 조건(동시 이용자 수·네트워크 환경)을 알려 주실 수 있을까요?
+    answer: null
+  # 관련 REQ가 없는 기술 조건 질문은 about을 쓰지 않는다
+  - id: Q-006
+    question: 기존 도서관 회원 시스템과 로그인을 연동해야 하는지, 연동한다면 방식을 알려 주실 수 있을까요?
+    answer: null

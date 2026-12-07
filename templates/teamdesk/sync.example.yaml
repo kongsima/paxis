@@ -1,0 +1,30 @@
+# 팀데스크 동기화 설정 — 담당자 PC에 하나(예: C:/P.AXIS/teamdesk/sync.yaml). 경로는 이 파일 기준 상대 경로도 됩니다.
+# 쓰는 곳: paxis desk sync (스킬 /teamdesk가 실행)
+
+artifact: https://claude.ai/artifact/<팀데스크 아티팩트 번호>   # 게시된 팀데스크
+
+projects_dir: ../projects        # 팀데스크 "새 프로젝트 요청"으로 만들 프로젝트 폴더의 위치
+
+# 팀데스크에 올릴 프로젝트 — 여기 적은 것만 올라갑니다(팀 전체가 봄).
+# 대외비 프로젝트(예: 영업 비밀이 든 프로젝트)는 적지 않습니다. 새 프로젝트 요청으로 만든 프로젝트는 도구가 여기에 더합니다.
+share:
+  - ../projects/sample-project
+
+share_design: true    # 디자인 디렉팅 보드(방향 후보·추천·캡처)도 올림
+detail: false         # true면 요구사항·지시·결정·수정 요청 원문까지(기본: 수·상태만)
+# asset_map: sync/asset-map.json   # 보드 캡처를 아티팩트 자산 보관함에 올린 뒤의 주소 지도(스킬이 만듦)
+
+# 팀데스크에서 이 설정의 대상에 없는 프로젝트 현황을 지울지 — 이 PC가 팀데스크 전체를 맡는 운영자 PC일 때만 true.
+# 다른 PC·시험 PC는 false(기본): 다른 PC의 프로젝트 현황을 지우지 않음. 이 칸이 없는 예전 설정은 true처럼 동작.
+prune: false
+# 동기화할 때마다 내려받은 팀데스크 데이터(글·명단·결과·현황)를 처리 전에 날짜별 폴더로 복사 — 아티팩트를 실수로 지워도
+# 마지막 동기화까지 되살림. 캡처·첨부 파일(자산)은 들어가지 않음. 끄려면 backup: false
+# backup_dir: backup     # 기본: 이 설정 폴더/backup
+# backup_keep: 60        # 최근 몇 개를 남길지(오래된 것부터 지움)
+# team: ../paxis-team   # 팀 작업: 팀 설정(team.yaml) 폴더 — 없으면 C:/P.AXIS/paxis-team 등을 찾음
+# 확인 시간대: 담당자 PC 감시(「파시스 시작」 = paxis desk watch start)가 켜져 있을 수 있는 요일·시각 — 이 시간대가 끝나면 감시가 스스로 꺼짐
+# (to_hour 18 = 18시대까지, 즉 19시에 꺼짐). 없으면 평일 9~19시. every_min·offset_s는 예전 10분 예약용(감시를 쓰면 쓰지 않음)
+# schedule: { days: [1, 2, 3, 4, 5], from_hour: 9, to_hour: 18, utc_offset_min: 540 }
+# 감시(2026-11-30): 켜져 있는 동안 every_s초마다 가벼운 Claude 실행(check_model)으로 팀데스크를 확인 — 「즉시 처리 요청」은 바로,
+# 버튼 없는 작업 글·의견은 batch_min분마다 모아서, 할 일이 없어도 safety_min분마다 동기화. 작업 시간 한도(분)는 넘으면 멈춤
+# watch: { every_s: 60, batch_min: 10, safety_min: 60, sync_timeout_min: 20, queue_timeout_min: 120, check_model: haiku }

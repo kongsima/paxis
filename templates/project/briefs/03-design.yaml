@@ -1,0 +1,35 @@
+# 3단계 디자인 입력 — /design이 먼저 이 양식을 채우고 시작합니다. “고급스럽게·트렌디하게” 같은 말을 화면 판단으로 바꾸는 양식입니다.
+# planning_basis·from_planning·screens는 `paxis design brief`가 **승인된 기획 버전**에서 채웁니다(손으로 쓰지 않음).
+# 2단계 없이 시작한 프로젝트는 screens에 범위를 적고 planning_basis는 비워 둡니다.
+planning_basis: null    # 자동: 기준 기획 승인 번호·실행 번호·승인자·screens.yaml 지문
+from_planning: []       # 자동: 그 기획 실행에서 사람이 한 말(사용자·우선순위 결정 등, INS 번호와 원문)
+screens: []             # 자동(또는 2단계 없이 시작할 때 범위)
+
+design_path: null       # A(Figma 중심) | B(코드 중심)
+audience_tasks: []      # 대상 사용자와 핵심 과업: "누가 무엇을 하려고 들어오는가"
+priorities: []          # 정보 우선순위: 가장 먼저 이해·행동해야 할 것부터
+real_content: []        # 실제 콘텐츠 예시(가장 긴 제목, 본문 길이, 목록 개수, 숫자·표) — 파일이면 sources/ 경로
+brand:
+  want: []              # 원하는 인상 — Claude가 관찰 가능한 말로 풀어 되짚는다: { word: 부드럽게, observable: "색을 연하게가 아니라 여백·행간·라운드·전환의 흐름, 브랜드 색은 선명하게", status: proposed|confirmed|revised, ins: INS-…(사람 답) } — 확인 전까지 가설
+  avoid: []             # 피해야 할 인상(같은 형식)
+references: []          # 참고 자료 — `paxis design ref <사이트 주소|이미지|Figma 주소|아티팩트 주소> [--capture 본 화면.png] [--seen]`로 넣으면 id·kind(url|image|figma|artifact)·captures(03-design/refs/)·checked_at(실제 화면·이미지를 본 참고만 — 주소만 넣으면 added_at과 seen: url-only “주소만 기록, 화면 확인 안 함”)이 채워짐
+                        # 해석: { id, source, kind, label, node(Figma 프레임), captures: [본 화면 캡처], license, fidelity: faithful(참고 충실)|reinterpret(재해석)|free(자유 제안), decision: DEC-…(자유도는 사람이 정함), seen: viewed|url-only(실제 화면 확인 여부 — 사이트·Figma는 캡처가 근거), take: [가져올 특징 — 여러 참고를 섞으면 { what, role: typography|layout|rhythm|color|imagery|motion|interaction|tone|content, scene }], leave: [가져오지 않을 것], keep: [그대로 유지할 것], reinterpret: [재해석할 것], compare: [비교할 장면] }
+                        # 자유도가 없으면 참고 충실형으로 본다. 충실형은 실제 화면을 보고(seen: viewed) take를 적는다.
+constraints: []         # 필수 제약: KRDS·기존 디자인 시스템·기술·접근성
+states: [기본, 빈 화면, 로딩, 오류, 권한 제한]   # 설계할 화면 상태
+criteria: []            # 방향 판단 기준: 어떤 요구사항·과업을 충족하면 적합한가(REQ 번호와 함께)
+proposals: []           # 팀 의견·제안(확정 아님) — 원문은 run note(INS)에만, 여기는 해석과 연결: { idea, ins: INS-…, by, type: fact|requirement|idea|preference|concern, intent, target: SCR·컴포넌트, relation: matches|extends|conflicts|new, conflict: words|means|scene|real, reason, status: proposed|adopted|rejected, decision: DEC-… }
+assumptions: []         # AI가 추정한 것(사실·요구사항 아님): { text, basis, impact: high|low, status: open|asked|confirmed|rejected, ins: INS-…(사람 답), decision: DEC-… } — 영향 큰 가정은 질문·결정으로
+open_areas: []          # 열린 영역 — 새 표현을 탐색해도 되는 부분(구도·타이포 표현·이미지·모션·3D 등)
+exploration:            # 이번 탐색의 범위와 한도 — 프로젝트마다 정함(기본값 없음, 넘으면 도구가 경고)
+  scope: null           #   무엇을 탐색하나
+  scenes: []            #   대표 장면: { scene, why_hard(표현·구현이 어려운 이유), screen: SCR-…, states: [] } — 예시: skills/design/references/scenes.md
+  directions_max: null  #   방향 후보 최대 수
+  screens_per_direction: null
+  rounds_max: null      #   같은 작업의 수정·새 안 최대 회차
+  time_budget: null     #   시간·비용 한도(기록만)
+  cost_budget: null
+  decide_by: null       #   판단 시점 YYYY-MM-DD
+  decision: null        #   한도·범위를 정한 결정 DEC
+brand_assets: []        # 로고·CI·브랜드 가이드 파일(sources/ 안)
+figma_file: null        # Figma로 스타일 가이드·시안을 만들 파일 주소(경로 A·KRDS)

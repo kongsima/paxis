@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pulip.co.kr/paxis/schemas/deployments.schema.json",
+  "title": "고객 공유 링크 기록 (deployments.yaml)",
+  "description": "paxis deploy가 쓴다. 한 줄 한 항목(union 병합). 이전 버전도 지우지 않고, 승인된 버전은 approved로 표시하고 따로 보관한다.",
+  "type": "object",
+  "required": ["deployments"],
+  "additionalProperties": false,
+  "properties": {
+    "deployments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "stage", "version", "domain", "url", "run", "dir", "files", "hash", "at", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^DEP-\\d{3,4}(-[a-z0-9]{6})?$" },
+          "stage": { "enum": ["02-planning", "03-design", "04-proposal", "05-dev", "06-ops"] },
+          "version": { "type": "integer", "minimum": 1 },
+          "domain": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.surge\\.sh$" },
+          "url": { "type": "string" },
+          "run": { "type": "string" },
+          "dir": { "type": "string" },
+          "snapshot": { "type": "string" },
+          "files": { "type": "integer", "minimum": 1 },
+          "bytes": { "type": "integer" },
+          "hash": { "type": "string" },
+          "at": { "type": "string" },
+          "by": { "type": "string" },
+          "status": { "enum": ["published", "dry-run", "approved", "retired"] },
+          "approved_by": { "type": "string" },
+          "approved_at": { "type": "string" },
+          "approved_copy": { "type": "string" },
+          "retired_at": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+# P.AXIS 발표·보고서 초기 설정 — 네 가지 자료(발표 자료·완료 보고서·디자인 도출 과정·고객 발표)가 함께 쓴다.
+# 프로젝트마다 바꿀 것은 project.yaml의 publishing:에 같은 이름으로 적으면 이 값을 덮어쓴다(사실은 적지 않음 — 사실은 기록에서만).
+
+# 회사 표기 — 팍스지오 사이트(paxgeo-fullpage.surge.sh) 상단처럼 워드마크 옆에 "│ by [PULIP 심볼]"
+brand:
+  wordmark: P.AXIS        # 워드마크 글자
+  accent: AXIS            # 워드마크 안에서 브랜드 색으로 칠할 부분(팍스지오의 GEO처럼)
+  by: PULIP               # by 다음에 오는 회사 — 심볼(아래 symbol)로 보이고, 읽는 사람에게는 "by PULIP"
+  company_ko: 플립         # 문장 안에서 쓸 회사 이름
+  symbol: { viewBox: "-4 -30 172 172", path: "M55 1.5 L82 28.5 L109 1.5 L163 55.5 L109 109.5 L82 82.5 L55 109.5 L1 55.5 Z M82 28.5 L55 55.5 M55 55.5 L28 28.5 M55 55.5 L28 82.5 M82 82.5 L109 55.5 M109 55.5 L136 28.5 M109 55.5 L136 82.5" }
+
+# 디자인 — 색·글꼴·모션 값은 templates/pt/pt-tokens.css가 원본(플립 레드 #FF2266, Pretendard)
+templates:
+  deck: templates/pt/deck.html     # 슬라이드 발표 — 한 장 한 메시지, 큰 글자, 장면 모션
+  doc: templates/doc/doc.html      # 읽는 보고서 — 같은 토큰·글꼴, 더 촘촘한 배치(목차·표·본문 폭 제한), 인쇄 A4
+
+# 자료별 독자·질문·읽은 뒤 할 행동·흐름 — 구성은 질문이 정한다(목차 이름만 바꾸지 않음). 자료가 없는 장은 만들지 않음.
+# 짧은 발표에는 목차·중간 표지·마무리 인사 장을 넣지 않는다(결과를 먼저 보는 표지로 시작). 긴 원문 기록은 부록(HTML·PDF, pptx 제외).
+reports:
+  client_proposal:
+    reader: 고객 담당자
+    question: 이번 시안을 왜 제안하며, 무엇을 확인·결정해야 하는가
+    action: "시안 확인 회신과 별도 결정(예: 추가 기능 견적)"
+    flow: [결과 표지(최신 리뷰 화면), 시안과 보는 순서, 받은 의견 변경 전후(같은 범위), 선택 근거(공통 기준 표), 필수 요구의 현재 상태, 공개까지 남은 확인, 회신 요청(기한)]
+  overview:
+    reader: 팀·이해관계자
+    question: 무엇을 만들었고, 무엇까지 확인했는가
+    action: 남은 확인과 협의 주제를 정함
+    flow: [결과 표지, 사용자 흐름(화면 역할 + 구현 상태), 디자인 접근, 구현 확인(범위·한계), 현재 상태(승인과 검증은 다른 축), 다음 실행]
+  process_client:
+    reader: 고객 담당자
+    question: 요청이 어떤 해석과 선택을 거쳐 화면이 되었는가
+    action: 유지할 기준과 확인할 질문에 답함
+    flow: [결과 표지, 확정 방향, 후보 비교(공통 기준 표), 제목 표현(실제 영역 확대), 감각을 화면으로(AI 보완·사람 확인), 버전 흐름, 다음 디자인의 기준]
+    source_policy: 공개로 지정한 표기만(instruction share --public), 실명·기록 번호·미공개 원문 없음
+  process:
+    reader: 팀 내부(디자인·기획·개발)
+    question: 사람이 결정한 것과 AI가 보완한 해석을 어떻게 이어 쓸 것인가
+    action: 다음 /design 실행의 입력(lineage.yaml) 확인
+    flow: [결과 표지, 결정별 비교·확대·해석, 말 → 전달 → 규칙(발췌), 버전 연결, 다음 실행의 입력, 검토할 상태]
+    appendix: [결정별 추적 전문, 처음 넘긴 전달본 원문, 결정·실행·지시 번호]
+  completion:
+    reader: 고객·PM
+    question: 무엇이 확인됐고, 완료 판단을 위해 무엇이 남았는가
+    action: 남은 조치의 담당·기한을 정함
+    flow: [현재 판단, 요구사항별 결과, 검증 범위와 한계, 남은 조치(협의 주제), 산출물과 인계, 상세 근거(부록)]
+    status_statement: 완료 판단은 단계 승인 수가 아니라 요구사항별 검증 근거로
+
+# 상태 축 — 하나의 단어(예: ‘범위 밖’)로 묶지 않는다. 판정은 기록(검증 결과·우선순위·유형·검증 메모의 일정 표현과 답 없는 질문)에서.
+state_labels:
+  requirement: [근거 확인, 재검증 필요, 미구현 · 조정 필요(필수인데 없음 — 제외 승인 기록 전), 답변 대기 · 미구현, 일정 도래 전, 뒤 단계에서 확인, 제외(기록됨)]
+  statement_kinds: { quote: 직접 인용, fact_summary: 사실 요약, grounded_explanation: 근거 기반 해설, proposal: 편집 제안 }
+  publish: { review: 검토본(계획 reviewed_by 없음), final: 제출본(사람이 확인한 계획) }
+
+toc:
+  client_progress: [핵심 결론, 단계별 결과물, 주요 결정, 다음 작업과 확인 요청]
+
+# 편집 계획 — reports/plans/<자료>.yaml(파생 기록). 없으면 도구 초안으로 그린다(사람이 미리 쓰지 않아도 동작).
+# 초안 만들기: pt … --draft-plan · doc completion --draft-plan → Claude(/pt)가 결론·설명·표시를 기록에 근거해 고쳐 씀 → 다시 만들기
+plans:
+  dir: reports/plans
+  section_min_slides: 3          # 구분 장은 한 부분이 이만큼 이어질 때만(짧으면 본문 위 작은 부분 이름)
+  claims_need_evidence:          # 측정 근거 없이 계획 문장에 쓰면 생성 실패
+    - 만족했
+    - 만족도
+    - 전환율
+    - 매출
+    - 방문자가 늘
+    - 단축됐
+    - 단축했
+    - 향상됐
+    - 향상했
+    - 모두 충족
+    - 완벽
+
+# 공개 범위
+scope:
+  client:
+    internal_markers: block     # paxis·RUN-·INS-·APV-·DEC-·CR-·EV-·REF- 번호는 고객용 문장에서 자동으로 빼고, 남으면 생성 실패(REQ·Q·SCR 번호는 고객과 함께 쓰는 번호라 남김 — 2026-11-23 사용자 결정: 수정 요청은 번호 없이 원문으로)
+    prompts: public_only        # 고객용에는 사람이 공개로 지정한 지시만, 정제된 표기(instruction share --public)로
+    people: hide                # 사람 이름은 넣지 않음(역할로)
+    secrets: block              # 비밀 값 형태가 보이면 생성 실패
+  internal:
+    prompts: original           # 내부용은 원문 그대로
+
+# 근거 연결
+evidence:
+  sources_file: true            # 결과물 옆 <이름>.sources.json — 장·절마다 쓴 기록(승인·결과물 지문)
+  hash: sha256

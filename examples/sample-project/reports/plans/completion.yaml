@@ -1,0 +1,73 @@
+# 편집 계획(completion) — 파생 기록(사실 원본 아님). 도구 초안(--draft-plan) 위에 Claude가 결론(say)·설명(body)·문장 종류(kind)·화면 설명 표시(marks)·확대(crop·focus)·협의 주제(groups)를 기록에 근거해 씀.
+# 숫자·상태·원문은 적지 않는다(그릴 때마다 기록에서 읽음). 예시 프로젝트용 — 사람 확인(reviewed_by)이 비어 있으므로 결과물은 ‘검토본’으로 표시된다.
+kind: completion
+reader: 고객·PM
+question: 무엇이 확인됐고, 완료 판단을 위해 무엇이 남았는가
+action: 남은 조치의 담당·기한을 정함
+flow:
+  - 현재 판단
+  - 요구사항별 결과
+  - 검증 범위와 한계
+  - 남은 조치(협의 주제)
+  - 산출물과 인계
+  - 상세 근거(부록)
+status_statement: 완료 판단은 단계 승인 수가 아니라 요구사항별 검증 근거로
+based_on:
+  - file: requirements.yaml
+    sha256: a86ca31ee7507cca7b83da9c95deb8667b750410a31e9833611c790e5fad472e
+  - file: verification.yaml
+    sha256: 3a463f43c24c4502ff4e9c674d0afaa86df81ade260c4212152b726484c1b57d
+  - file: change-requests.yaml
+    sha256: 04a4d22c4fcb9305eaec9a3499ae5918407be828e7a869536ef55b180795520f
+drafted_by: paxis
+edited_by: Claude
+reviewed_by: null
+sections:
+  - id: judgment
+    body: 단계 승인은 모두 받았지만, 요구사항 기준으로는 아직 완료라고 말하기 어렵습니다. 제품 원고·사진과 관리자 화면 방식에 대한 답을 받으면 제품 정보 표시를 다시 검증하고, 남은 조치의 담당·기한을 정해야 합니다.
+    by: 설명 — Claude 초안(담당자 확인 전)
+    refs:
+      - Q-002
+      - Q-003
+      - Q-004
+      - REQ-002
+      - REQ-007
+groups:
+  - kicker: 콘텐츠
+    title: 실제 제품 정보 반영
+    text: 사진과 제품명·가격·알레르기 원고를 받아 자리 표시를 교체하고 다시 검증합니다.
+    questions:
+      - Q-002
+      - Q-004
+    reqs:
+      - REQ-002
+    roles: 고객 자료 담당 · 제작 담당
+  - kicker: 기능·연결
+    title: 관리 방식과 배너 확인
+    text: 관리자 수정 요구와 정적 HTML 구현의 차이를 조정하고, 기존 사이트의 배너 연결을 확인합니다.
+    questions:
+      - Q-003
+      - Q-005
+    reqs:
+      - REQ-003
+      - REQ-007
+    roles: PM · 개발 리드 · 고객 운영 담당
+  - kicker: 범위
+    title: 추가·개선 범위 판단
+    text: 매장 안내 개선 범위와 인스타그램 표시 검토 결과를 정합니다.
+    questions:
+      - Q-006
+      - Q-007
+    reqs:
+      - REQ-004
+      - REQ-005
+    roles: PM · 고객 의사결정자
+  - kicker: 검수·공개
+    title: 조건을 정하고 공개 확인
+    text: 검수 기준과 확인할 기기·브라우저를 정하고, 실제 공개 상태를 확인합니다.
+    questions:
+      - Q-001
+      - Q-008
+    reqs:
+      - REQ-008
+    roles: PM · QA · 고객 검수 담당

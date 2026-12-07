@@ -1,0 +1,40 @@
+/* 자동 생성 — tokens/*.tokens.json에서 paxis styleguide로 만듦. 직접 고치지 않음 */
+:root {
+  --color-primary: #7a4a2a;
+  --color-primary-strong: #5a3418;
+  --color-secondary: #4f6b3a;
+  --color-danger: #b42318;
+  --color-text: #2b211c;
+  --color-text-muted: #6b5b50;
+  --color-text-inverse: #ffffff;
+  --color-surface: #ffffff;
+  --color-background: #fbf6ef;
+  --color-accent: #f3e6d3;
+  --color-line: #e6dacb;
+  --color-link: #7a4a2a;
+  --font-family-base: Pretendard, "Malgun Gothic", sans-serif;
+  --font-heading-1-font-family: Pretendard, "Malgun Gothic", sans-serif;
+  --font-heading-1-font-size: 28px;
+  --font-heading-1-font-weight: 700;
+  --font-heading-1-line-height: 1.3;
+  --font-heading-2-font-family: Pretendard, "Malgun Gothic", sans-serif;
+  --font-heading-2-font-size: 20px;
+  --font-heading-2-font-weight: 700;
+  --font-heading-2-line-height: 1.4;
+  --font-body-font-family: Pretendard, "Malgun Gothic", sans-serif;
+  --font-body-font-size: 16px;
+  --font-body-font-weight: 400;
+  --font-body-line-height: 1.6;
+  --font-caption-font-family: Pretendard, "Malgun Gothic", sans-serif;
+  --font-caption-font-size: 14px;
+  --font-caption-font-weight: 400;
+  --font-caption-line-height: 1.5;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+}

@@ -1,0 +1,14 @@
+# KRDS 공식 출처·판본 — 프로젝트 착수 때 실제 판본으로 채우고, 바꾸면 영향 검토 후 PR
+guideline:
+  name: 디지털 정부서비스 UI/UX 가이드라인(KRDS)
+  edition: "2025-08"       # 2026-11 확인한 최신 지침. 프로젝트는 질의서로 따를 판본을 확정해 compliance.yaml edition에 적는다
+  checked_at: "2026-11-19"
+  url: https://www.krds.go.kr/
+figma_kit:
+  version: null
+  url: https://www.krds.go.kr/html/site/outline/outline_05.html
+dev_kit:
+  version: "1.1.0"         # HTML 코드 키트(2026-11 확인)
+  url: https://www.krds.go.kr/html/site/outline/outline_03.html
+checklist:
+  version: null

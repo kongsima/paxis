@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>디자인 스타일 가이드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --sg-bg: #f7f8fa; --sg-panel: #ffffff; --sg-line: #e2e5ea; --sg-text: #1a1d21; --sg-muted: #5c6470; --sg-accent: #2f5bd3;
+    --sg-ok: #1f7a4d; --sg-ok-bg: #e7f5ee; --sg-bad: #b42318; --sg-bad-bg: #fdecea; --sg-warn: #a35a00; --sg-warn-bg: #fff3e0;
+  }
+  :root{--color-primary: #7a4a2a;--color-primary-strong: #5a3418;--color-secondary: #4f6b3a;--color-danger: #b42318;--color-text: #2b211c;--color-text-muted: #6b5b50;--color-text-inverse: #ffffff;--color-surface: #ffffff;--color-background: #fbf6ef;--color-accent: #f3e6d3;--color-line: #e6dacb;--color-link: #7a4a2a;--font-family-base: Pretendard, "Malgun Gothic", sans-serif;--font-heading-1-font-family: Pretendard, "Malgun Gothic", sans-serif;--font-heading-1-font-size: 28px;--font-heading-1-font-weight: 700;--font-heading-1-line-height: 1.3;--font-heading-2-font-family: Pretendard, "Malgun Gothic", sans-serif;--font-heading-2-font-size: 20px;--font-heading-2-font-weight: 700;--font-heading-2-line-height: 1.4;--font-body-font-family: Pretendard, "Malgun Gothic", sans-serif;--font-body-font-size: 16px;--font-body-font-weight: 400;--font-body-line-height: 1.6;--font-caption-font-family: Pretendard, "Malgun Gothic", sans-serif;--font-caption-font-size: 14px;--font-caption-font-weight: 400;--font-caption-line-height: 1.5;--space-xs: 4px;--space-sm: 8px;--space-md: 16px;--space-lg: 24px;--space-xl: 40px;--radius-sm: 6px;--radius-md: 12px;--radius-pill: 999px}
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sg-bg); color: var(--sg-text); font: 15px/1.6 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
+  .sg-head { background: var(--sg-panel); border-bottom: 1px solid var(--sg-line); padding: 24px 16px 16px; }
+  .sg-title { margin: 0; font-size: 24px; }
+  .sg-meta { margin: 6px 0 0; color: var(--sg-muted); font-size: 13px; overflow-wrap: anywhere; }
+  .sg-nav { display: flex; gap: 4px; overflow-x: auto; padding: 8px 16px; background: var(--sg-panel); border-bottom: 1px solid var(--sg-line); position: sticky; top: 0; z-index: 1; }
+  .sg-nav a { color: var(--sg-muted); text-decoration: none; padding: 6px 10px; border-radius: 6px; white-space: nowrap; font-size: 14px; }
+  .sg-nav a:hover, .sg-nav a:focus-visible { background: var(--sg-bg); color: var(--sg-text); outline: 2px solid var(--sg-accent); outline-offset: -2px; }
+  main.sg-main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  .sg-section { background: var(--sg-panel); border: 1px solid var(--sg-line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .sg-section h2 { margin: 0 0 4px; font-size: 19px; }
+  .sg-lead { margin: 0 0 12px; color: var(--sg-muted); font-size: 14px; }
+  .sg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; list-style: none; margin: 0; padding: 0; }
+  .sg-swatch { border: 1px solid var(--sg-line); border-radius: 10px; overflow: hidden; }
+  .sg-chip { height: 64px; }
+  .sg-swatch p { margin: 0; padding: 8px 10px; font-size: 13px; }
+  .sg-swatch code, .sg-row code { font-size: 12px; color: var(--sg-muted); }
+  .sg-badge { display: inline-block; border-radius: 999px; padding: 0 8px; font-size: 12px; margin: 2px 4px 0 0; background: var(--sg-bg); color: var(--sg-muted); }
+  .sg-badge.ok { background: var(--sg-ok-bg); color: var(--sg-ok); } .sg-badge.bad { background: var(--sg-bad-bg); color: var(--sg-bad); } .sg-badge.warn { background: var(--sg-warn-bg); color: var(--sg-warn); }
+  .sg-list { list-style: none; margin: 0; padding: 0; }
+  .sg-row { display: grid; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--sg-line); }
+  .sg-row:last-child { border-bottom: 0; }
+  .sg-bar { height: 12px; background: var(--sg-accent); border-radius: 3px; }
+  .sg-cmp { border: 1px solid var(--sg-line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .sg-cmp h3 { margin: 0; font-size: 17px; }
+  .sg-preview { width: 100%; min-height: 96px; border: 1px dashed var(--sg-line); border-radius: 8px; background: #fff; margin: 10px 0; }
+  .sg-cmp dl { display: grid; grid-template-columns: 1fr; gap: 2px 12px; margin: 0; font-size: 14px; }
+  .sg-cmp dt { color: var(--sg-muted); font-weight: 600; margin-top: 6px; }
+  .sg-cmp dd { margin: 0; }
+  .sg-cmp ul { margin: 0; padding-left: 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--sg-line); vertical-align: top; }
+  th { color: var(--sg-muted); }
+  .sg-table-wrap { overflow-x: auto; }
+  .sg-foot { color: var(--sg-muted); font-size: 13px; text-align: center; padding: 8px 16px 32px; }
+  @media (min-width: 640px) { .sg-grid { grid-template-columns: repeat(3, 1fr); } .sg-row { grid-template-columns: 220px 1fr; align-items: center; } }
+  @media (min-width: 960px) { .sg-grid { grid-template-columns: repeat(5, 1fr); } .sg-cmp dl { grid-template-columns: 140px 1fr; } .sg-cmp dt { margin-top: 0; } }
+</style>
+</head>
+<body>
+<header class="sg-head">
+  <h1 class="sg-title" id="sg-title">디자인 스타일 가이드</h1>
+  <p class="sg-meta" id="sg-meta"></p>
+</header>
+<nav class="sg-nav" aria-label="스타일 가이드 목차" id="sg-nav"></nav>
+<main class="sg-main" id="sg-main"></main>
+<p class="sg-foot" id="sg-foot"></p>
+<script type="application/json" id="sg-data">{"title":"누리베이커리 신제품 페이지 디자인 스타일 가이드","project":"누리베이커리(가상) 누리베이커리 신제품 페이지(통합 시험)","basis":"프로젝트 자체 토큰(tokens/nuri.tokens.json) — 기준 디자인 시스템 없음(general). 브랜드 가이드 미수령","version":"1.0","principles":["따뜻하고 깔끔한 베이커리 느낌 — 크림 배경, 갈색 주색, 넉넉한 여백","제품이 주인공 — 사진 → 이름 → 가격 → 알레르기 정보 순서로 읽힌다","모바일에서 먼저 설계하고 넓은 화면에서 칸을 늘린다"],"generated":"2026-11-19 11:00","tokens":[{"name":"color.primary","type":"color","text":"#7A4A2A","description":"주색(갈색 계열 — 아트디렉터 결정 INS-005): 버튼·링크·강조","css":"#7a4a2a","contrast":{"white":7.39,"black":2.84},"role":"text"},{"name":"color.primary-strong","type":"color","text":"#5A3418","description":"주요 버튼 호버·눌림, 제목 강조","css":"#5a3418","contrast":{"white":10.83,"black":1.94},"role":"text"},{"name":"color.secondary","type":"color","text":"#4F6B3A","description":"보조 강조(알레르기 정보 표시 등)","css":"#4f6b3a","contrast":{"white":6.01,"black":3.5},"role":"text"},{"name":"color.danger","type":"color","text":"#B42318","description":"오류","css":"#b42318","contrast":{"white":6.57,"black":3.19},"role":"text"},{"name":"color.text","type":"color","text":"#2B211C","description":"본문 글자","css":"#2b211c","contrast":{"white":15.71,"black":1.34},"role":"text"},{"name":"color.text-muted","type":"color","text":"#6B5B50","description":"보조 글자","css":"#6b5b50","contrast":{"white":6.49,"black":3.24},"role":"text"},{"name":"color.text-inverse","type":"color","text":"#FFFFFF","description":"주색 배경 위 글자","css":"#ffffff","contrast":{"white":1,"black":21},"role":"background"},{"name":"color.surface","type":"color","text":"#FFFFFF","description":"카드 배경","css":"#ffffff","contrast":{"white":1,"black":21},"role":"background"},{"name":"color.background","type":"color","text":"#FBF6EF","description":"페이지 배경(크림)","css":"#fbf6ef","contrast":{"white":1.08,"black":19.53},"role":"background"},{"name":"color.accent","type":"color","text":"#F3E6D3","description":"강조 배경(꼬리표·배너 바탕)","css":"#f3e6d3","contrast":{"white":1.23,"black":17.07},"role":"text"},{"name":"color.line","type":"color","text":"#E6DACB","description":"구분선·카드 테두리","css":"#e6dacb","contrast":{"white":1.38,"black":15.26},"role":"border"},{"name":"color.link","type":"color","text":"#7A4A2A","description":null,"css":"#7a4a2a","contrast":{"white":7.39,"black":2.84},"role":"text"},{"name":"font.family.base","type":"fontFamily","text":"Pretendard, \"Malgun Gothic\", sans-serif","description":null,"style":"font-family:Pretendard, \"Malgun Gothic\", sans-serif"},{"name":"font.heading-1","type":"typography","text":"fontFamily Pretendard,Malgun Gothic,sans-serif · fontSize 28px · fontWeight 700 · lineHeight 1.3","description":null,"style":"font-family:Pretendard, \"Malgun Gothic\", sans-serif;font-size:28px;font-weight:700;line-height:1.3"},{"name":"font.heading-2","type":"typography","text":"fontFamily Pretendard,Malgun Gothic,sans-serif · fontSize 20px · fontWeight 700 · lineHeight 1.4","description":null,"style":"font-family:Pretendard, \"Malgun Gothic\", sans-serif;font-size:20px;font-weight:700;line-height:1.4"},{"name":"font.body","type":"typography","text":"fontFamily Pretendard,Malgun Gothic,sans-serif · fontSize 16px · fontWeight 400 · lineHeight 1.6","description":null,"style":"font-family:Pretendard, \"Malgun Gothic\", sans-serif;font-size:16px;font-weight:400;line-height:1.6"},{"name":"font.caption","type":"typography","text":"fontFamily Pretendard,Malgun Gothic,sans-serif · fontSize 14px · fontWeight 400 · lineHeight 1.5","description":null,"style":"font-family:Pretendard, \"Malgun Gothic\", sans-serif;font-size:14px;font-weight:400;line-height:1.5"},{"name":"space.xs","type":"dimension","text":"4px","description":null,"px":4},{"name":"space.sm","type":"dimension","text":"8px","description":null,"px":8},{"name":"space.md","type":"dimension","text":"16px","description":null,"px":16},{"name":"space.lg","type":"dimension","text":"24px","description":null,"px":24},{"name":"space.xl","type":"dimension","text":"40px","description":null,"px":40},{"name":"radius.sm","type":"dimension","text":"6px","description":null,"px":6},{"name":"radius.md","type":"dimension","text":"12px","description":null,"px":12},{"name":"radius.pill","type":"dimension","text":"999px","description":null,"px":999}],"components":[{"id":"CMP-001","name":"기본 버튼","group":"버튼","origin":"official","source":"HTML 기본 button·a 요소(토큰 값만 적용)","description":"화면의 주된 행동 하나(신제품 보러 가기)에 쓴다.","usage":["한 영역에 하나","문구는 동사로 끝낸다"],"states":["기본","호버","포커스","눌림"],"tokens":["color.primary","color.primary-strong","color.text-inverse","radius.pill","space.md"],"a11y":["명도 대비 4.5:1 이상","키보드 포커스 표시","최소 터치 영역 44px"],"screens":["SCR-001","SCR-002"],"reqs":["REQ-003"],"preview":"\u003ca href=\"#\" style=\"display:inline-block;background:var(--color-primary);color:var(--color-text-inverse);border-radius:var(--radius-pill);padding:12px var(--space-lg);text-decoration:none;font-weight:700\">신제품 보러 가기\u003c/a>","status":"review"},{"id":"CMP-002","name":"신제품 배너","group":"탐색","origin":"custom","change_reason":"기준 디자인 시스템이 없어 새로 만듦. 메인 상단에서 신제품 페이지로 바로 가는 영역(REQ-003)","description":"메인 상단에 겨울 신제품 소식과 바로가기 버튼을 보여 준다.","states":["기본","포커스"],"tokens":["color.accent","color.primary-strong","radius.md","space.lg"],"a11y":["배너 전체가 하나의 링크","이미지가 없어도 문구로 뜻이 통함"],"screens":["SCR-001"],"reqs":["REQ-003"],"preview":"\u003cdiv style=\"background:var(--color-accent);border-radius:var(--radius-md);padding:var(--space-lg);color:var(--color-primary-strong)\">\u003cstrong>겨울 신제품 6종\u003c/strong>\u003cbr>지금 만나 보세요 →\u003c/div>","status":"draft"},{"id":"CMP-003","name":"제품 카드","group":"콘텐츠","origin":"custom","change_reason":"기준 디자인 시스템이 없어 새로 만듦. 제품마다 사진·가격·알레르기 정보를 한 카드에 보여 줌(REQ-002)","description":"신제품 하나의 사진·이름·가격·알레르기 정보를 보여 준다.","states":["기본","사진 없음(자리 표시)"],"tokens":["color.surface","color.line","color.text","color.text-muted","radius.md","space.md"],"a11y":["사진에 대체 텍스트","가격·알레르기 정보는 글자로 제공","제목은 h3"],"screens":["SCR-002"],"reqs":["REQ-002"],"preview":"\u003cdiv style=\"width:220px;background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius-md);overflow:hidden\">\u003cdiv style=\"aspect-ratio:1/1;background:var(--color-accent)\">\u003c/div>\u003cdiv style=\"padding:var(--space-md)\">\u003cstrong>제품 이름\u003c/strong>\u003cbr>\u003cspan style=\"color:var(--color-primary)\">0,000원\u003c/span>\u003cbr>\u003csmall style=\"color:var(--color-text-muted)\">알레르기: 밀·우유\u003c/small>\u003c/div>\u003c/div>","status":"draft"},{"id":"CMP-004","name":"알레르기 꼬리표","group":"콘텐츠","origin":"custom","change_reason":"기준 디자인 시스템이 없어 새로 만듦. 알레르기 유발 성분을 글자 꼬리표로 표시(색만으로 구분하지 않음)","description":"제품의 알레르기 유발 성분을 하나씩 꼬리표로 보여 준다.","states":["기본"],"tokens":["color.secondary","color.surface","radius.pill","space.xs","space.sm"],"a11y":["목록(ul)으로 제공","앞에 '알레르기 정보' 글자 제목"],"screens":["SCR-002"],"reqs":["REQ-002"],"preview":"\u003cspan style=\"display:inline-block;border:1px solid var(--color-secondary);color:var(--color-secondary);border-radius:var(--radius-pill);padding:var(--space-xs) var(--space-sm)\">밀\u003c/span>","status":"draft"}],"issues":[],"exceptions":[{"value":"600px","reason":"반응형 구간 경계(미디어 쿼리) — CSS 변수를 미디어 쿼리에 쓸 수 없음. 2칸 배치 시작(REQ-006 모바일 우선)"},{"value":"960px","reason":"반응형 구간 경계(미디어 쿼리) — 넓은 화면에서 목록 최대 폭 적용 시작(CR-001로 3칸 배치 제거, 사진 크게)"},{"value":"1080px","reason":"넓은 화면에서 제품 목록 최대 폭(레이아웃 계산값)"}],"cssVars":"--color-primary: #7a4a2a;--color-primary-strong: #5a3418;--color-secondary: #4f6b3a;--color-danger: #b42318;--color-text: #2b211c;--color-text-muted: #6b5b50;--color-text-inverse: #ffffff;--color-surface: #ffffff;--color-background: #fbf6ef;--color-accent: #f3e6d3;--color-line: #e6dacb;--color-link: #7a4a2a;--font-family-base: Pretendard, \"Malgun Gothic\", sans-serif;--font-heading-1-font-family: Pretendard, \"Malgun Gothic\", sans-serif;--font-heading-1-font-size: 28px;--font-heading-1-font-weight: 700;--font-heading-1-line-height: 1.3;--font-heading-2-font-family: Pretendard, \"Malgun Gothic\", sans-serif;--font-heading-2-font-size: 20px;--font-heading-2-font-weight: 700;--font-heading-2-line-height: 1.4;--font-body-font-family: Pretendard, \"Malgun Gothic\", sans-serif;--font-body-font-size: 16px;--font-body-font-weight: 400;--font-body-line-height: 1.6;--font-caption-font-family: Pretendard, \"Malgun Gothic\", sans-serif;--font-caption-font-size: 14px;--font-caption-font-weight: 400;--font-caption-line-height: 1.5;--space-xs: 4px;--space-sm: 8px;--space-md: 16px;--space-lg: 24px;--space-xl: 40px;--radius-sm: 6px;--radius-md: 12px;--radius-pill: 999px","fontLinks":"\u003clink rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css\">"}</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById('sg-data').textContent);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  if (!D) { $('sg-main').textContent = '데이터가 없습니다. paxis styleguide로 다시 만드세요.'; return; }
+  document.title = D.title;
+  $('sg-title').textContent = D.title;
+  $('sg-meta').textContent = [D.project, D.basis && `기준: ${D.basis}`, D.version && `판 ${D.version}`, `토큰 ${D.tokens.length}개 · 컴포넌트 ${D.components.length}개`, `${D.generated} 생성`].filter(Boolean).join(' · ');
+  const ORIGIN = { official: ['공식 그대로', 'ok'], modified: ['허용 범위 변경', 'warn'], custom: ['프로젝트 전용', 'bad'] };
+  const STATUS = { draft: '초안', review: '검토 중', approved: '승인', exception: '예외 검토' };
+  const sections = [];
+  const sec = (id, title, lead, body) => { if (!body) return; sections.push([id, title]); return `<section class="sg-section" id="${id}" aria-labelledby="${id}-h"><h2 id="${id}-h">${title}</h2>${lead ? `<p class="sg-lead">${lead}</p>` : ''}${body}</section>`; };
+  const by = (type) => D.tokens.filter((t) => t.type === type);
+  const html = [];
+  if (D.principles.length) html.push(sec('principles', '디자인 원칙', '', `<ul>${D.principles.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`));
+  const colors = by('color');
+  if (colors.length) html.push(sec('color', '색상', '글자·강조 색은 흰 배경·검은 배경 위 대비(일반 글자 4.5:1, 큰 글자 3:1), 선·테두리 색은 3:1 기준. 바탕색은 그 위 글자색으로 확인합니다.',
+    `<ul class="sg-grid">${colors.map((t) => `<li class="sg-swatch"><div class="sg-chip" style="background:${esc(t.css)}" role="img" aria-label="${esc(t.name)} 색 견본"></div><p><strong>${esc(t.name)}</strong><br><code>${esc(t.css)}</code><br>
+      ${t.role === 'background' ? '<span class="sg-badge">바탕색 — 위에 올리는 글자색으로 대비 확인</span>' : t.role === 'border' ? `<span class="sg-badge ${t.contrast.white >= 3 ? 'ok' : 'warn'}">선·테두리 ${t.contrast.white}:1 (기준 3:1)</span>` : `<span class="sg-badge ${t.contrast.white >= 4.5 ? 'ok' : t.contrast.white >= 3 ? 'warn' : 'bad'}">흰 배경 ${t.contrast.white}:1</span><span class="sg-badge ${t.contrast.black >= 4.5 ? 'ok' : t.contrast.black >= 3 ? 'warn' : 'bad'}">검은 배경 ${t.contrast.black}:1</span>`}${t.description ? `<br>${esc(t.description)}` : ''}</p></li>`).join('')}</ul>`));
+  const typo = D.tokens.filter((t) => ['typography', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight'].includes(t.type));
+  if (typo.length) html.push(sec('type', '글꼴', '', `<ul class="sg-list">${typo.map((t) => `<li class="sg-row"><span><strong>${esc(t.name)}</strong><br><code>${esc(t.type)} · ${esc(t.text)}</code></span><span style="${esc(t.style)}">가나다라마바사 ABC 123 — 누구나 같은 기준으로</span></li>`).join('')}</ul>`));
+  const dims = by('dimension');
+  if (dims.length) html.push(sec('space', '간격·크기', '', `<ul class="sg-list">${dims.map((t) => `<li class="sg-row"><span><strong>${esc(t.name)}</strong><br><code>${esc(t.text)}</code></span><span><span class="sg-bar" style="display:block;width:min(100%, ${t.px}px)" aria-hidden="true"></span></span></li>`).join('')}</ul>`));
+  const other = D.tokens.filter((t) => !['color', 'dimension', 'typography', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight'].includes(t.type));
+  if (other.length) html.push(sec('other', '그 밖의 토큰', '', `<div class="sg-table-wrap"><table><thead><tr><th scope="col">이름</th><th scope="col">유형</th><th scope="col">값</th></tr></thead><tbody>${other.map((t) => `<tr><td>${esc(t.name)}</td><td>${esc(t.type)}</td><td><code>${esc(t.text)}</code></td></tr>`).join('')}</tbody></table></div>`));
+  if (D.components.length) {
+    const groups = [...new Set(D.components.map((c) => c.group || '기타'))];
+    const counts = Object.keys(ORIGIN).map((k) => `${ORIGIN[k][0]} ${D.components.filter((c) => c.origin === k).length}`).join(' · ');
+    html.push(sec('components', '컴포넌트', `구분: ${counts}. 허용 범위 변경·프로젝트 전용은 바꾼 이유와 사용성·접근성 검토가 필요합니다.`, groups.map((g) => `<h3 style="margin:16px 0 8px">${esc(g)}</h3>` + D.components.filter((c) => (c.group || '기타') === g).map((c) => `<article class="sg-cmp" id="${esc(c.id)}">
+      <h3>${esc(c.name)} <span class="sg-badge ${ORIGIN[c.origin][1]}">${ORIGIN[c.origin][0]}</span>${c.status ? `<span class="sg-badge">${esc(STATUS[c.status] || c.status)}</span>` : ''}<span class="sg-badge">${esc(c.id)}</span></h3>
+      ${c.description ? `<p>${esc(c.description)}</p>` : ''}
+      ${c.preview ? `<iframe class="sg-preview" title="${esc(c.name)} 미리보기" sandbox srcdoc="${esc(`<!doctype html><meta charset=utf-8>${D.fontLinks}<style>:root{${D.cssVars}}body{margin:16px;font-family:var(--font-family-base, system-ui, sans-serif)}${c.preview_css || ''}</style>${c.preview}`)}"></iframe>` : ''}
+      <dl>
+        ${c.source ? `<dt>기준</dt><dd>${esc(c.source)}</dd>` : ''}
+        ${c.change_reason ? `<dt>바꾼 이유</dt><dd>${esc(c.change_reason)}</dd>` : ''}
+        ${c.usage?.length ? `<dt>쓰는 법</dt><dd><ul>${c.usage.map((u) => `<li>${esc(u)}</li>`).join('')}</ul></dd>` : ''}
+        ${c.dont?.length ? `<dt>하지 말 것</dt><dd><ul>${c.dont.map((u) => `<li>${esc(u)}</li>`).join('')}</ul></dd>` : ''}
+        ${c.states?.length ? `<dt>상태</dt><dd>${c.states.map(esc).join(' · ')}</dd>` : ''}
+        ${c.tokens?.length ? `<dt>토큰</dt><dd>${c.tokens.map((t) => `<code>${esc(t)}</code>`).join(' ')}</dd>` : ''}
+        ${c.a11y?.length ? `<dt>접근성</dt><dd><ul>${c.a11y.map((u) => `<li>${esc(u)}</li>`).join('')}</ul></dd>` : ''}
+        ${c.screens?.length || c.reqs?.length ? `<dt>쓰이는 곳</dt><dd>${[...(c.screens || []), ...(c.reqs || [])].map(esc).join(', ')}</dd>` : ''}
+      </dl></article>`).join('')).join('')));
+  }
+  if (D.issues.length) html.push(sec('check', '점검', '', `<ul>${D.issues.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`));
+  if (D.exceptions.length) html.push(sec('exceptions', '예외 목록', '토큰 이탈 검사에서 허용한 값(tokens/exceptions.yaml).', `<div class="sg-table-wrap"><table><thead><tr><th scope="col">값·파일</th><th scope="col">이유</th></tr></thead><tbody>${D.exceptions.map((e) => `<tr><td><code>${esc(e.value || e.file)}</code></td><td>${esc(e.reason)}</td></tr>`).join('')}</tbody></table></div>`));
+  html.push(sec('css', '개발용 CSS 변수', '토큰 원본에서 자동 생성. 개발에서는 이 변수만 씁니다.', `<pre style="white-space:pre-wrap;overflow-x:auto;font-size:12px;background:var(--sg-bg);padding:12px;border-radius:8px"><code>:root {\n${esc(D.cssVars.split(';').filter(Boolean).map((l) => '  ' + l.trim() + ';').join('\n'))}\n}</code></pre>`));
+  $('sg-main').innerHTML = html.filter(Boolean).join('');
+  $('sg-nav').innerHTML = sections.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('');
+  $('sg-foot').textContent = `원본: tokens/*.tokens.json · 03-design/components.yaml — 이 문서는 자동 생성됩니다. 고칠 때는 원본을 고치고 paxis styleguide로 다시 만드세요.`;
+})();
+</script>
+</body>
+</html>

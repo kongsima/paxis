@@ -1,0 +1,154 @@
+# P.AXIS 승인 묶음
+approval_id: APV-20261119-008
+task_key: 06-ops:handover:main
+run_id: RUN-20261119-009
+stage: 06-ops
+inputs:
+  - path: requirements.yaml
+    commit: f8fbad2a15c72173e2a248fca6383fce12ba6508
+    sha256: a86ca31ee7507cca7b83da9c95deb8667b750410a31e9833611c790e5fad472e
+  - path: verification.yaml
+    commit: 205c44feadb0318dd1ce1e8cd4e2f9ec41ffae8c
+    sha256: 3a463f43c24c4502ff4e9c674d0afaa86df81ade260c4212152b726484c1b57d
+  - path: 05-dev/verification-report.md
+    commit: 205c44feadb0318dd1ce1e8cd4e2f9ec41ffae8c
+    sha256: ed1c3e88aa39765913a985f840b5ba40b1cebb6f5bbd7b55c625c36698cafd19
+source_commit: 434d3aaebd1adaaa43ef7b8fd214046073c9635d
+artifacts:
+  - locator: 06-ops/delivery-01/01-rfp/analysis.md
+    archive: null
+    sha256: 95926ff69e581c62eb8bb2fd827ac0011763817ae139339861e5f25bc75a50a2
+    deploy_url: null
+  - locator: 06-ops/delivery-01/02-planning/architecture.md
+    archive: null
+    sha256: 52b9a8cbaf2b3443bc450e641db0221ffc4f1eb7b0cc6e6662a1c0b85bab0985
+    deploy_url: null
+  - locator: 06-ops/delivery-01/02-planning/functional-spec.md
+    archive: null
+    sha256: 2fdd477ed987ac6b6baa7588d4573f65214f2ad2d4534274b1d6779d09c78be7
+    deploy_url: null
+  - locator: 06-ops/delivery-01/03-design/SCR-002-winter-new.html
+    archive: null
+    sha256: 139b30f3af754a1bffe671141f5e4ab3dadb72978f232c6d97d18d88d9cbbc44
+    deploy_url: null
+  - locator: 06-ops/delivery-01/03-design/components.yaml
+    archive: null
+    sha256: b01fbe095cfd2cb3370c03d1fc634319839c36afefcb98d65fe9d4175496d07d
+    deploy_url: null
+  - locator: 06-ops/delivery-01/03-design/styleguide.html
+    archive: null
+    sha256: e54ea224b3ad2a6a831f166ce8bbcaecdd0ac5d84b0e1b5b3e450081f8821aba
+    deploy_url: null
+  - locator: 06-ops/delivery-01/03-design/tokens.css
+    archive: null
+    sha256: 3d0d11bf22a81e4fee45d4b96e9aa119e13cd4f2ea5cd277b03e694bd9bd55a4
+    deploy_url: null
+  - locator: 06-ops/delivery-01/04-proposal/review-02/SCR-002-winter-new.html
+    archive: null
+    sha256: 139b30f3af754a1bffe671141f5e4ab3dadb72978f232c6d97d18d88d9cbbc44
+    deploy_url: null
+  - locator: 06-ops/delivery-01/04-proposal/review-02/feedback.md
+    archive: null
+    sha256: a5810faeeccef9155098fa2ce2b26d566dafebd9d75a429ad3f05e191a8ea4a6
+    deploy_url: null
+  - locator: 06-ops/delivery-01/04-proposal/review-02/index.html
+    archive: null
+    sha256: d8e44011aa591e6e4b9cba1bb138648f89fb3d1424083f05ae1ad6ede57a3c26
+    deploy_url: null
+  - locator: 06-ops/delivery-01/04-proposal/review-02/manifest.yaml
+    archive: null
+    sha256: 1a1a9705703b122308d93119221990d0df834361f1c5d4fb71e8d962c52f29b0
+    deploy_url: null
+  - locator: 06-ops/delivery-01/04-proposal/review-02/tokens.css
+    archive: null
+    sha256: 3d0d11bf22a81e4fee45d4b96e9aa119e13cd4f2ea5cd277b03e694bd9bd55a4
+    deploy_url: null
+  - locator: 06-ops/delivery-01/05-dev/evidence/auto-check.txt
+    archive: null
+    sha256: b68a0061c85d883c2f06c62e88a000f329e294b9b18e30b6e61c8651f52878f2
+    deploy_url: null
+  - locator: 06-ops/delivery-01/05-dev/evidence/screen-desktop-1280.png
+    archive: null
+    sha256: 016edc65ec97883645a6bbb6609fdfffc8b541485c520ed16c7715cd21ac45d6
+    deploy_url: null
+  - locator: 06-ops/delivery-01/05-dev/evidence/screen-mobile-375.png
+    archive: null
+    sha256: 201c36c688490e016d1ba94d125f44214374e8db82d7160d4d2d6e7bfcdc0f49
+    deploy_url: null
+  - locator: 06-ops/delivery-01/05-dev/site/index.html
+    archive: null
+    sha256: d83a7ec61b36b739068a7f7bf54e77e63b0ed46e60f4b188499c505029847349
+    deploy_url: null
+  - locator: 06-ops/delivery-01/05-dev/site/tokens.css
+    archive: null
+    sha256: 3d0d11bf22a81e4fee45d4b96e9aa119e13cd4f2ea5cd277b03e694bd9bd55a4
+    deploy_url: null
+  - locator: 06-ops/delivery-01/05-dev/tests/check-site.mjs
+    archive: null
+    sha256: 493b2432039410c1292c69827adac26d2e5d0dd5c849a141a7a746a78182fdc3
+    deploy_url: null
+  - locator: 06-ops/delivery-01/05-dev/tests/mobile-frame.html
+    archive: null
+    sha256: 291725c31cc139ba0bac6b6e42e41fa49d317b2683bb927b32585c251967ff70
+    deploy_url: null
+  - locator: 06-ops/delivery-01/05-dev/verification-report.md
+    archive: null
+    sha256: ed1c3e88aa39765913a985f840b5ba40b1cebb6f5bbd7b55c625c36698cafd19
+    deploy_url: null
+  - locator: 06-ops/delivery-01/06-ops/handover.md
+    archive: null
+    sha256: e2c21e5d8df4c5d0546c87e83638c1c6f1a6efef6380baaa6a04ba09c735e722
+    deploy_url: null
+  - locator: 06-ops/delivery-01/06-ops/operation-guide.md
+    archive: null
+    sha256: fbb1fe21fec9d9725bee0238bfafba7786b354887a87c16acc148a0a11df2b5b
+    deploy_url: null
+  - locator: 06-ops/delivery-01/manifest.yaml
+    archive: null
+    sha256: b32b2450537e5095ad32d95a0f10542596e153e79928734ff003602617ce4dc9
+    deploy_url: null
+  - locator: 06-ops/delivery-01/project.yaml
+    archive: null
+    sha256: 022c94a9a27052de3aae4deb6425809b24e681f052f43779867a6e555014c8a0
+    deploy_url: null
+  - locator: 06-ops/delivery-01/requirements.yaml
+    archive: null
+    sha256: a86ca31ee7507cca7b83da9c95deb8667b750410a31e9833611c790e5fad472e
+    deploy_url: null
+  - locator: 06-ops/delivery-01/screens.yaml
+    archive: null
+    sha256: 371a68144eb2bd765c3dd8b829d6593a588e0972684cacbbb836336591193851
+    deploy_url: null
+  - locator: 06-ops/delivery-01/tokens/exceptions.yaml
+    archive: null
+    sha256: 18154e732c6a018aaa6afe5588d9079a45330ece7da9b3b20d7685e5c274e8a5
+    deploy_url: null
+  - locator: 06-ops/delivery-01/tokens/nuri.tokens.json
+    archive: null
+    sha256: dfc119d8c0ad0ad0167ee09ad5ab88f0a21dd9e120f1617554e3e4c61d30912d
+    deploy_url: null
+  - locator: 06-ops/delivery-01/verification.yaml
+    archive: null
+    sha256: 3a463f43c24c4502ff4e9c674d0afaa86df81ade260c4212152b726484c1b57d
+    deploy_url: null
+  - locator: 06-ops/operation-guide.md
+    archive: null
+    sha256: fbb1fe21fec9d9725bee0238bfafba7786b354887a87c16acc148a0a11df2b5b
+    deploy_url: null
+  - locator: 06-ops/handover.md
+    archive: null
+    sha256: e2c21e5d8df4c5d0546c87e83638c1c6f1a6efef6380baaa6a04ba09c735e722
+    deploy_url: null
+checks:
+  - name: verification
+    result: skip
+    detail: "검증 미완료(통과 아님): 완료 2/8, 미완료 REQ-002·003·004·005·007·008"
+approver: PM
+approved_at: 2026-11-19T02:06:18.968Z
+conditions: []
+client_evidence: sources/approvals/acceptance.txt
+status: approved
+invalidated_by:
+  requirements: []
+  req_hashes: {}
+  tokens: false

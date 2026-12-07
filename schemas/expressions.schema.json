@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pulip.co.kr/paxis/schemas/expressions.schema.json",
+  "title": "표현 기록 (프로젝트 03-design/expressions.yaml, 라이브러리 library/expressions/<ID>/expression.yaml)",
+  "description": "다시 쓸 가치가 있는 표현(히어로·섹션·배경·3D·전환·모션 등)만 남기는 선택 기록. 미리보기·소스·영상·이미지·재현 지시문 중 있는 것 하나 이상이면 된다. 조절값·토큰 연결·적용 조건은 선택이다.",
+  "type": "object",
+  "required": ["expressions"],
+  "additionalProperties": false,
+  "properties": {
+    "expressions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "kind", "summary", "assets", "origin", "rights"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^EXP-[A-Za-z0-9][A-Za-z0-9-]*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["hero", "section", "background", "3d", "transition", "motion", "illustration", "interaction", "other"] },
+          "summary": { "type": "string", "minLength": 1, "description": "무엇이고 왜 다시 쓸 만한지" },
+          "assets": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "description": "있는 것만. 경로는 이 기록 파일 기준(프로젝트는 프로젝트 폴더 기준)",
+            "properties": {
+              "preview": { "type": "string", "description": "실행되는 미리보기(HTML)" },
+              "source": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+              "media": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "영상·이미지" },
+              "prompt": { "type": "string", "description": "재현 지시문(본문 또는 파일 경로)" }
+            }
+          },
+          "settings": {
+            "type": "array",
+            "description": "조절값(선택) — 속도·밀도·색 등. 토큰 연결도 선택",
+            "items": {
+              "type": "object",
+              "required": ["name"],
+              "additionalProperties": false,
+              "properties": {
+                "name": { "type": "string" },
+                "value": {},
+                "range": { "type": "string" },
+                "token": { "type": "string" }
+              }
+            }
+          },
+          "conditions": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "use_when": { "type": "array", "items": { "type": "string" } },
+              "avoid_when": { "type": "array", "items": { "type": "string" } },
+              "requires": { "type": "array", "items": { "type": "string" }, "description": "필요 환경(예: WebGL, 영상 자동 재생 허용)" }
+            }
+          },
+          "origin": {
+            "type": "object",
+            "required": ["project"],
+            "additionalProperties": false,
+            "properties": {
+              "project": { "type": "string" },
+              "run": { "type": "string" },
+              "decision": { "type": "string" },
+              "by": { "type": "string" },
+              "date": { "type": "string" }
+            }
+          },
+          "rights": {
+            "type": "object",
+            "required": ["owner", "reuse", "basis"],
+            "additionalProperties": false,
+            "properties": {
+              "owner": { "enum": ["pulip", "client", "third-party", "mixed"] },
+              "reuse": { "enum": ["free", "ask", "same-client", "no"], "description": "free 자유 재사용 · ask 쓸 때마다 확인 · same-client 같은 고객사에만 · no 재사용 안 함" },
+              "basis": { "type": "string", "minLength": 1, "description": "근거: 계약 조항, 라이선스, 자체 제작 등" },
+              "note": { "type": "string" }
+            }
+          },
+          "tags": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

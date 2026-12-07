@@ -1,0 +1,71 @@
+# 정답 목록 (v0.3 규칙 기준, 8건) — 문서 없는 의뢰(전화 메모 + 추가 요청 메일) 가상 샘플.
+# 확인할 규칙: 요청 표현의 우선순위(must/should/could), 요청자가 하는 일 제외(사진 촬영),
+#              뒤의 메일이 바꾼 공개일은 뒤 문장을 인용(12월 1일 문장은 요구사항이 아님), 메일 인사말 제외.
+# 쪽 번호: extract sources/request-notes.md sources/request-mail.txt → 메모 1쪽, 메일 2쪽
+source_text: sources/source.txt
+requirements:
+  - id: REQ-001
+    type: feature
+    title: 겨울 신제품 소개 페이지 신규 제작
+    source: { file: sources/source.txt, page: 1, quote: "브랜드 사이트에 겨울 신제품 소개 페이지를 새로 만들어 주세요." }
+    acceptance: 브랜드 사이트에 겨울 신제품 소개 페이지가 열린다.
+    evidence: [screen, test]
+    priority: must
+    status: draft
+  - id: REQ-002
+    type: content
+    title: 신제품 6종 사진·가격·알레르기 정보 표시
+    source: { file: sources/source.txt, page: 1, quote: "신제품은 모두 6종이고, 제품마다 사진과 가격, 알레르기 정보가 보여야 합니다." }
+    acceptance: 신제품 6종 각각에 사진·가격·알레르기 정보가 표시된다.
+    evidence: [screen, document]
+    priority: must
+    status: draft
+  - id: REQ-003
+    type: feature
+    title: 메인 상단 배너에서 신제품 페이지 바로가기
+    source: { file: sources/source.txt, page: 1, quote: "메인 화면 상단 배너에서 신제품 페이지로 바로 갈 수 있어야 합니다." }
+    acceptance: 메인 화면 상단 배너를 누르면 신제품 페이지로 이동한다.
+    evidence: [screen, test]
+    priority: must
+    status: draft
+  - id: REQ-004
+    type: delivery
+    title: 신제품 페이지 12월 3일 공개
+    source: { file: sources/source.txt, page: 2, quote: "통화 때 공개일을 12월 1일이라고 했는데, 12월 3일로 바꿔 주세요." }
+    acceptance: 신제품 페이지가 12월 3일에 공개된다.
+    evidence: [approval]
+    priority: must
+    status: draft
+  - id: REQ-005
+    type: design
+    title: 매장 위치 안내 페이지 디자인 개선 (권장)
+    source: { file: sources/source.txt, page: 1, quote: "매장 위치 안내 페이지 디자인도 이번에 같이 손봐 주시면 좋겠습니다." }
+    acceptance: 개선한 매장 위치 안내 페이지 디자인을 요청자가 승인한다(개선 범위는 질의서 답변 기준).
+    evidence: [screen, approval]
+    priority: should
+    status: draft
+  - id: REQ-006
+    type: feature
+    title: 인스타그램 게시물 노출 검토 (선택)
+    source: { file: sources/source.txt, page: 1, quote: "인스타그램 게시물을 페이지에 보여 주는 것도 여유가 되면 검토 부탁드립니다." }
+    acceptance: 인스타그램 게시물 노출 여부와 방식을 검토해 요청자에게 알린다.
+    evidence: [screen]
+    priority: could
+    status: draft
+  - id: REQ-007
+    type: design
+    title: 모바일 우선 화면
+    source: { file: sources/source.txt, page: 2, quote: "모바일에서 먼저 보기 좋게 만들어 주셔야 합니다." }
+    acceptance: 모바일 화면에서 신제품 페이지가 가로 스크롤 없이 표시된다(기준 기기는 질의서 답변 기준).
+    evidence: [screen, manual-check]
+    priority: must
+    status: draft
+  - id: REQ-008
+    type: feature
+    title: 관리자 화면에서 제품 정보 수정
+    source: { file: sources/source.txt, page: 2, quote: "제품 정보는 저희 담당자가 관리자 화면에서 직접 고칠 수 있어야 합니다." }
+    acceptance: 담당자가 관리자 화면에서 제품 정보를 고치면 페이지에 반영된다.
+    evidence: [screen, test]
+    priority: must
+    status: draft
+questions: []

@@ -1,0 +1,20 @@
+# /teamdesk — 팀데스크 저장소 권한(게시할 때 선언)
+
+> /teamdesk 스킬의 참고 문서 — 팀데스크를 다시 게시할 때 읽는다. 절 번호는 원래 그대로(예약 지시문·다른 스킬이 절 번호로 가리킴). 입구 `skills/teamdesk/SKILL.md`의 「상황별 참고 문서」 표에서 온다(효율화 2단계, 2026-11-27에 줄 그대로 옮김).
+> 경로 기준: 이 문서의 스킬·라이브러리 경로(`../../tools/paxis.mjs`·`../../schemas/…`·`references/…` 등)는 이 파일이 아니라 **입구 `skills/teamdesk/SKILL.md`가 있는 스킬 폴더** 기준이다(예: `references/research.md` = `skills/teamdesk/references/research.md`, `../../tools/paxis.mjs` = 라이브러리의 `tools/paxis.mjs`). 프로젝트 산출물 경로(`03-design/…`·`design/…`·`work/…`·`queue/…`)는 프로젝트 폴더 기준이다.
+
+## 팀데스크 저장소 권한(게시할 때 선언)
+
+```json
+{ "sample": {}, "downloads": true, "assets": { "upload": "interact" }, "user": { "scopes": ["profile"] },
+  "db": { "rules": [
+    { "path": "", "read": "view", "write": "admin" },
+    { "path": "posts", "read": "view", "write": "admin" }, { "path": "posts/{self}", "read": "view", "write": "interact" },
+    { "path": "members", "read": "view", "write": "admin" }, { "path": "members/{self}", "read": "view", "write": "interact" },
+    { "path": "results", "read": "view", "write": "admin" }, { "path": "projects", "read": "view", "write": "admin" },
+    { "path": "design", "read": "view", "write": "admin" }, { "path": "desk", "read": "view", "write": "admin" } ] } }
+```
+
+- `sample`: 화면 안 「Claude로 만들기·정리」(누른 사람의 사용량 — 2026-11-25 결정). 예전 목록에 빠져 있었지만 게시 때는 늘 선언해 왔음.
+- `downloads`(2026-12-04 설계안 2차 4-4): 「HTML 받기」·「원래 파일 받기」. 아티팩트는 `<a download>`가 동작하지 않아 이 권한으로 저장한다(보는 사람이 저장 확인 창에서 확인). 목록은 **통째로** 선언하는 것이라, 하나라도 빼고 게시하면 그 권한이 꺼진다 — 권한을 바꾸지 않는 다시 게시는 `capabilities`를 아예 넘기지 않는다.
+

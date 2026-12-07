@@ -1,0 +1,64 @@
+# P.AXIS 승인 묶음
+approval_id: APV-20261119-004
+task_key: 03-design:system:main
+run_id: RUN-20261119-005
+stage: 03-design
+inputs:
+  - path: screens.yaml
+    commit: b797c7516f46c1e792d9835806a5bfc59a3849b1
+    sha256: 371a68144eb2bd765c3dd8b829d6593a588e0972684cacbbb836336591193851
+  - path: requirements.yaml
+    commit: f8fbad2a15c72173e2a248fca6383fce12ba6508
+    sha256: a86ca31ee7507cca7b83da9c95deb8667b750410a31e9833611c790e5fad472e
+  - path: project.yaml
+    commit: 1af840423188e519e25c151b3c66e3cbde5746f7
+    sha256: 434e1bfb3bf2af53235452829e0d086dc85685b234063f376b661cce34f64be8
+  - path: sources/cr/CR-001.txt
+    commit: 9affab0186aad00c9c510faf40cef87bdf575677
+    sha256: 4cf5bf75b73077ca04d967d51fcf790ddb7f68de81d58f28dcee69078ddfdc1a
+source_commit: 9affab0186aad00c9c510faf40cef87bdf575677
+artifacts:
+  - locator: 03-design/SCR-002-winter-new.html
+    archive: null
+    sha256: 139b30f3af754a1bffe671141f5e4ab3dadb72978f232c6d97d18d88d9cbbc44
+    deploy_url: null
+  - locator: tokens/exceptions.yaml
+    archive: null
+    sha256: 18154e732c6a018aaa6afe5588d9079a45330ece7da9b3b20d7685e5c274e8a5
+    deploy_url: null
+  - locator: 03-design/components.yaml
+    archive: null
+    sha256: b01fbe095cfd2cb3370c03d1fc634319839c36afefcb98d65fe9d4175496d07d
+    deploy_url: null
+  - locator: 03-design/styleguide.html
+    archive: null
+    sha256: e54ea224b3ad2a6a831f166ce8bbcaecdd0ac5d84b0e1b5b3e450081f8821aba
+    deploy_url: null
+  - locator: 03-design/tokens.css
+    archive: null
+    sha256: 3d0d11bf22a81e4fee45d4b96e9aa119e13cd4f2ea5cd277b03e694bd9bd55a4
+    deploy_url: null
+  - locator: tokens/nuri.tokens.json
+    archive: null
+    sha256: dfc119d8c0ad0ad0167ee09ad5ab88f0a21dd9e120f1617554e3e4c61d30912d
+    deploy_url: null
+  - locator: project.yaml
+    archive: null
+    sha256: prj:0424a153352b15e8c1dddbd0beee849dadaa213672fb679cc369db5546ee85ca
+    deploy_url: null
+checks:
+  - name: tokens
+    result: pass
+    detail: 이탈 0, 예외 3
+  - name: styleguide
+    result: pass
+    detail: 토큰 25 · 컴포넌트 4 · 오류 0
+approver: 아트디렉터
+approved_at: 2026-11-19T02:01:29.689Z
+conditions: []
+client_evidence: null
+status: approved
+invalidated_by:
+  requirements: []
+  req_hashes: {}
+  tokens: true

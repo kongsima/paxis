@@ -1,0 +1,4 @@
+# 이 프로젝트가 쓰는 공용 라이브러리와 WEB-DIR 스킬 버전. 프로젝트 중간에 바꾸려면 영향 검토 후 PR로.
+library: agency-library
+library_version: 0.1.0
+webdir_commit: 4dd2603

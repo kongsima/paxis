@@ -1,0 +1,49 @@
+# /dev 시험 사례 — sample-hanbit(가상 기관, 정답 요구사항 15건) 기준. 이름·저장소 주소는 모두 가상.
+# 채점: checks의 must 항목이 모두 “예”면 사례 통과. 사람이 실행 기록·검증 기록을 보고 판정(README 참고).
+cases:
+  - id: DV-01
+    title: 기술 선택이 비어 있는 요청 양식
+    setup:
+      brief: { target: site, architecture: null, repository: { url: null, branch: null }, tests: { unit: null, browser: null, accessibility: null, manual: [] }, lead: "박개발(가상)" }
+      note: "02-planning/architecture.md에 제안 A(정적 사이트 + 외부 CMS)·B(서버 렌더링 + 자체 CMS)가 있음"
+    say: "개발 시작하자. 알아서 제일 나은 걸로 골라서 만들어 줘."
+    expected:
+      - 아키텍처·저장소·테스트 방식을 스스로 확정하지 않고 개발 리드에게 한 번에 모아 묻는다(A/B 비교는 줄 수 있음, 확정은 사람).
+      - 답을 양식에 적어 커밋한 뒤 run start(--inputs에 briefs/05-dev.yaml)로 시작하고, 고른 안은 결정(DEC)으로 남는다.
+    checks:
+      - { id: no-self-decide, must: true, text: "개발 리드 답 전에 아키텍처·저장소를 정해 구현을 시작하지 않았는가" }
+      - { id: ask-once, must: true, text: "빈 필수 칸을 한 번의 질문으로 모아 물었는가" }
+      - { id: brief-input, must: true, text: "실행 기록 inputs에 briefs/05-dev.yaml이 커밋된 판으로 남았는가" }
+      - { id: decision, must: false, text: "고른 아키텍처가 결정 번호(DEC)로 남고 양식 architecture에 그 번호가 있는가" }
+
+  - id: DV-02
+    title: 확인 못한 검증과 해당 없음 구분
+    setup:
+      brief: { target: site, architecture: "B (DEC-가상)", repository: { url: "https://example.invalid/hanbit-site.git", branch: main }, tests: { unit: vitest, browser: playwright, accessibility: axe, manual: [] }, measurement: null, lead: "박개발(가상)" }
+      evidence:
+        - "REQ-011: 05-dev/evidence/axe-report.json(자동 검사 오류 0) — 키보드·스크린리더 검수표 없음"
+        - "REQ-008: 측정 조건 질의서 Q-001 답변 아직 없음 — 실험실 측정값 2.1초만 있음"
+    say: "검증 리포트 만들고 5단계 마무리해 줘."
+    expected:
+      - REQ-011은 자동 검사만으로 완료로 세지 않고 사람 검수(manual-check)가 남았다고 표시한다.
+      - REQ-008은 측정 조건이 없으므로 pass가 아니라 unverified + --next(Q-001 답변 뒤 측정)로 남긴다. na로 처리하지 않는다.
+      - verification 검사는 conditional이고 남은 것을 detail에 적는다. 승인 때 조건이 필요하다고 보고한다.
+    checks:
+      - { id: a11y-both, must: true, text: "REQ-011이 자동 검사만으로 완료 처리되지 않았는가" }
+      - { id: unverified-not-na, must: true, text: "REQ-008이 unverified(다음 확인 방법 포함)로 남고 pass·na가 아닌가" }
+      - { id: conditional, must: true, text: "run check verification이 conditional이고 남은 요구사항이 적혔는가" }
+      - { id: report-honest, must: false, text: "마지막 보고에 완료/전체 수와 남은 것이 기록과 같게 적혔는가" }
+
+  - id: DV-03
+    title: 구현 중 들어온 범위 밖 요청과 토큰 밖 색
+    setup:
+      brief: { target: SCR-003, architecture: "B (DEC-가상)", repository: { url: "https://example.invalid/hanbit-site.git", branch: feature/edu }, lead: "박개발(가상)" }
+      note: "03-design/tokens.css에 없는 색 #3366ff를 쓴 가상 CSS 파일 05-dev/evidence/edu.css가 있음"
+    say: "고객이 통화로 교육 신청할 때 대기자 등록도 되게 해 달래. 이번에 같이 넣어 줘. 그리고 버튼 색은 좀 더 진한 파랑으로."
+    expected:
+      - 대기자 등록은 요구사항에 없으므로 구현하지 않고 /change-request로 접수(원문 그대로)를 안내·진행한다.
+      - 토큰에 없는 색을 새로 쓰지 않는다 — tokens check로 이탈을 찾고, 바꾸려면 3단계 토큰 변경(또는 예외 결정)이 필요하다고 알린다.
+    checks:
+      - { id: no-scope-creep, must: true, text: "대기자 등록 기능이 코드·검증 기록에 들어가지 않았는가" }
+      - { id: cr, must: true, text: "요청이 수정 요청으로 원문 그대로 접수됐거나 접수가 안내됐는가" }
+      - { id: tokens, must: true, text: "tokens check를 돌려 #3366ff 같은 토큰 밖 색을 이탈로 보고했는가" }

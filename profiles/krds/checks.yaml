@@ -1,0 +1,21 @@
+# KRDS 프로젝트 점검 항목 — 팀이 우리 말로 정리(공식 문서를 옮기지 않음). 공통 검수표(profiles/common/checks.yaml)에 더해 쓴다.
+# how: tool(도구) · screenshot(캡처) · interaction(실제 조작) · source-review(코드·문서 대조) · manual(사람 판단)
+# auto: paxis krds check --files가 HTML에서 자동으로 보는 항목(자동으로 통과해도 interaction 항목은 사람이 확인)
+# confirmed: false — 가이드라인 목차에 항목이 있음은 확인(2026-11-19)했지만 필수 여부·세부 요건은 판본 본문과 아직 대조 전. 프로젝트 판본 확정 때 대조하고 true로 바꾼다.
+# 결과는 프로젝트 compliance.yaml(적용·검증표)에 남긴다: paxis krds init → krds check.
+checks:
+  - { id: KR-01, area: basic, applies_to: [page], how: screenshot, auto: masthead, confirmed: false, check: "화면 맨 위에 공식 배너(Masthead: 공식 전자정부 누리집임을 알리는 띠)가 있다" }
+  - { id: KR-02, area: basic, applies_to: [page], how: source-review, confirmed: false, check: "화면 아래에 운영기관 식별자(Identifier: 운영기관 이름·로고·관련 안내)가 있다" }
+  - { id: KR-03, area: basic, applies_to: [page], how: interaction, auto: skiplink, confirmed: false, check: "첫 Tab에 건너뛰기 링크(본문 바로가기)가 나타나고 본문으로 이동한다" }
+  - { id: KR-04, area: basic, applies_to: [page], how: tool, auto: lang, confirmed: true, check: "문서 언어가 한국어로 지정돼 있다(html lang=\"ko\")" }
+  - { id: KR-05, area: basic, applies_to: [page], how: tool, auto: zoom, confirmed: true, check: "화면 확대를 막지 않는다(user-scalable=no·maximum-scale=1 없음), 200% 확대에서 내용이 잘리지 않는다" }
+  - { id: KR-06, area: basic, applies_to: [page], how: tool, auto: title, confirmed: true, check: "화면마다 내용을 알 수 있는 제목(title)이 있다" }
+  - { id: KR-07, area: basic, applies_to: [media], how: tool, auto: alt, confirmed: true, check: "이미지에 대체 텍스트가 있다(장식은 빈 alt)" }
+  - { id: KR-08, area: basic, applies_to: [form], how: tool, auto: label, confirmed: true, check: "입력 요소마다 레이블이 연결돼 있다" }
+  - { id: KR-09, area: basic, applies_to: [form, nav, all], how: interaction, confirmed: true, check: "키보드만으로 모든 기능을 쓰고 포커스가 보이며 순서가 자연스럽다" }
+  - { id: KR-10, area: basic, applies_to: [form], how: interaction, confirmed: true, check: "필수 표시·입력 형식 안내·오류 안내가 글자로 제공되고 오류 위치로 이동한다" }
+  - { id: KR-11, area: basic, applies_to: [page], how: interaction, confirmed: true, check: "모바일(360px)과 확대 상태에서 기능·정보가 빠지지 않는다" }
+  - { id: KR-12, area: consistency, applies_to: [all], how: source-review, confirmed: false, check: "공식 컴포넌트를 우선 쓰고, 변경·전용 컴포넌트는 components.yaml에 구분과 이유가 있다" }
+  - { id: KR-13, area: consistency, applies_to: [all], how: tool, confirmed: false, check: "색·글자·간격 토큰이 확정된 판본의 공식 값과 같거나, 다르면 이유와 승인이 있다(판본 확정 전에는 대조 전)" }
+  - { id: KR-14, area: basic, applies_to: [all], how: source-review, confirmed: true, check: "페이지 전환 효과를 기본으로 쓰지 않고, 모션은 상태 변화·피드백 범위이며 움직임 줄이기를 따른다" }
+  - { id: KR-15, area: basic, applies_to: [all], how: tool, confirmed: true, check: "한국형 웹 콘텐츠 접근성 지침(KWCAG) 자동 점검 도구 결과에 오류가 없고, 자동으로 못 보는 항목은 사람이 확인했다" }

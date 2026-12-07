@@ -1,0 +1,159 @@
+# 정답 목록 (v0.2 규칙 기준, 15건) — 가상 기관 샘플. 실행 결과와 인용(quote)·유형(type)으로 비교합니다.
+# v0.2 변경: 사업 기간을 delivery로 추가, 의무가 둘인 문장(4-나, 5-가)을 나눔,
+#            5-가는 납품물마다 3건, 원문에 없던 수치·조건(360/768/1280px, "마감 전까지")을 질문으로 돌림, krds는 KRDS를 직접 언급한 문장에만.
+source_text: sources/rfp.txt
+requirements:
+  - id: REQ-001
+    type: delivery
+    title: 사업 기간 계약일로부터 5개월
+    source: { file: sources/rfp.txt, page: 1, section: "1-나", quote: "사업 기간: 계약일로부터 5개월" }
+    acceptance: 계약일로부터 5개월 안에 납품과 검수 요청을 마친다(기간 완료 기준은 질의서 Q-008 답변 기준).
+    evidence: [document, approval]
+    priority: must
+    status: draft
+  - id: REQ-002
+    type: feature
+    title: 공연·전시·교육 통합 검색
+    source: { file: sources/rfp.txt, page: 2, section: "2-가", quote: "통합 검색 기능을 제공하여 공연, 전시, 교육 프로그램을 한 번에 검색할 수 있어야 한다." }
+    acceptance: 하나의 검색어로 공연·전시·교육 결과가 유형별로 함께 표시된다.
+    evidence: [screen, test]
+    priority: must
+    status: draft
+  - id: REQ-003
+    type: feature
+    title: 교육 프로그램 온라인 수강 신청·취소
+    source: { file: sources/rfp.txt, page: 2, section: "2-나", quote: "교육 프로그램은 온라인으로 수강 신청과 신청 취소가 가능해야 한다." }
+    acceptance: 이용자가 교육 프로그램을 온라인으로 신청하고 취소할 수 있다(신청 자격·취소 가능 시한은 질의서 Q-004 답변 기준).
+    evidence: [screen, test]
+    priority: must
+    status: draft
+  - id: REQ-004
+    type: feature
+    title: 마이페이지 신청 내역·처리 상태 조회
+    source: { file: sources/rfp.txt, page: 2, section: "2-다", quote: "회원은 마이페이지에서 신청 내역과 처리 상태를 확인할 수 있어야 한다." }
+    acceptance: 로그인한 회원이 마이페이지에서 신청 건별 내역과 처리 상태를 확인할 수 있다.
+    evidence: [screen, test]
+    priority: must
+    status: draft
+  - id: REQ-005
+    type: feature
+    title: CMS 프로그램 등록·수정·삭제
+    source: { file: sources/rfp.txt, page: 2, section: "2-라", quote: "관리자는 콘텐츠 관리 시스템(CMS)에서 프로그램을 등록·수정·삭제할 수 있어야 한다." }
+    acceptance: 관리자가 CMS에서 프로그램을 등록·수정·삭제하면 누리집에 반영된다.
+    evidence: [screen, test]
+    priority: must
+    status: draft
+  - id: REQ-006
+    type: design
+    title: KRDS 준수 설계
+    source: { file: sources/rfp.txt, page: 3, section: "3-가", quote: "디지털 정부서비스 UI/UX 가이드라인(KRDS)을 준수하여 설계하여야 한다." }
+    acceptance: 적용 범위의 화면이 KRDS 적용·검증표의 필수 기준을 모두 충족한다(적용 스타일·판본은 질의서 Q-002 답변 기준).
+    evidence: [screen, manual-check]
+    priority: must
+    status: draft
+    krds: true
+  - id: REQ-007
+    type: design
+    title: 모바일·태블릿·PC 반응형
+    source: { file: sources/rfp.txt, page: 3, section: "3-나", quote: "모바일, 태블릿, PC 환경에 대응하는 반응형 웹으로 구축하여야 한다." }
+    acceptance: 모바일·태블릿·PC 기준 폭에서 주요 화면이 가로 스크롤 없이 표시된다(기준 폭·지원 브라우저는 질의서 Q-005 답변 기준).
+    evidence: [screen, manual-check]
+    priority: must
+    status: draft
+  - id: REQ-008
+    type: performance
+    title: 주요 페이지 응답 3초 이내
+    source: { file: sources/rfp.txt, page: 4, section: "4-가", quote: "주요 페이지의 응답 시간은 3초 이내여야 한다." }
+    acceptance: 측정 조건(질의서 Q-001 답변 기준)에서 주요 페이지 응답 시간이 3초 이내다.
+    evidence: [measurement]
+    priority: must
+    status: draft
+  - id: REQ-009
+    type: security
+    title: 개인정보 암호화 저장
+    source: { file: sources/rfp.txt, page: 4, section: "4-나", quote: "개인정보는 암호화하여 저장하고 관리자 접근 기록을 1년 이상 보관하여야 한다." }
+    acceptance: 개인정보 항목이 암호화되어 저장된다(암호화 대상 항목은 질의서 Q-006 답변 기준).
+    evidence: [policy, config, test]
+    priority: must
+    status: draft
+  - id: REQ-010
+    type: security
+    title: 관리자 접근 기록 1년 이상 보관
+    source: { file: sources/rfp.txt, page: 4, section: "4-나", quote: "개인정보는 암호화하여 저장하고 관리자 접근 기록을 1년 이상 보관하여야 한다." }
+    acceptance: 관리자 접근 기록이 1년 이상 보관되어 조회된다.
+    evidence: [policy, config, test]
+    priority: must
+    status: draft
+  - id: REQ-011
+    type: accessibility
+    title: 웹 접근성 품질인증 기준 충족
+    source: { file: sources/rfp.txt, page: 4, section: "4-다", quote: "웹 접근성 품질인증 기준을 충족하여야 한다." }
+    acceptance: 자동 검사 오류 0건, 키보드·스크린리더 수동 검수 통과(인증 취득 포함 여부는 질의서 Q-007 답변 기준).
+    evidence: [automated-check, manual-check]
+    priority: must
+    status: draft
+  - id: REQ-012
+    type: operation
+    title: 관리자 운영 매뉴얼 제공
+    source: { file: sources/rfp.txt, page: 5, section: "5-가", quote: "관리자 운영 매뉴얼과 사용자 교육 자료를 제공하고, 관리자 교육을 2회 이상 실시하여야 한다." }
+    acceptance: 관리자 운영 매뉴얼을 납품한다.
+    evidence: [guide, document]
+    priority: must
+    status: draft
+  - id: REQ-013
+    type: operation
+    title: 사용자 교육 자료 제공
+    source: { file: sources/rfp.txt, page: 5, section: "5-가", quote: "관리자 운영 매뉴얼과 사용자 교육 자료를 제공하고, 관리자 교육을 2회 이상 실시하여야 한다." }
+    acceptance: 사용자 교육 자료를 납품한다.
+    evidence: [guide, document]
+    priority: must
+    status: draft
+  - id: REQ-014
+    type: operation
+    title: 관리자 교육 2회 이상 실시
+    source: { file: sources/rfp.txt, page: 5, section: "5-가", quote: "관리자 운영 매뉴얼과 사용자 교육 자료를 제공하고, 관리자 교육을 2회 이상 실시하여야 한다." }
+    acceptance: 관리자 교육을 2회 이상 실시하고 실시 기록을 제출한다.
+    evidence: [training]
+    priority: must
+    status: draft
+  - id: REQ-015
+    type: delivery
+    title: 하자보수 12개월
+    source: { file: sources/rfp.txt, page: 5, section: "5-나", quote: "하자보수 기간은 검수 완료일로부터 12개월로 한다." }
+    acceptance: 검수 완료일부터 12개월간 하자보수 대응 체계를 인수인계서에 명시한다.
+    evidence: [document, handover]
+    priority: must
+    status: draft
+questions:
+  - id: Q-001
+    about: [REQ-008]
+    question: “주요 페이지”의 범위와 응답 시간 측정 조건(네트워크·동시 사용자 수)을 알려 주실 수 있을까요?
+    answer: null
+  - id: Q-002
+    about: [REQ-006]
+    question: KRDS 적용 스타일(표준형·확장형)과 기준 판본을 지정해 주실 수 있을까요?
+    answer: null
+  - id: Q-003
+    about: [REQ-005]
+    question: 기존 CMS를 계속 쓰는지, 새 CMS 도입인지 알려 주실 수 있을까요?
+    answer: null
+  - id: Q-004
+    about: [REQ-003]
+    question: 교육 프로그램의 신청 자격과 신청 취소가 가능한 시한을 알려 주실 수 있을까요?
+    answer: null
+  - id: Q-005
+    about: [REQ-007]
+    question: 반응형 기준 화면 폭과 지원해야 할 브라우저 범위를 알려 주실 수 있을까요?
+    answer: null
+  - id: Q-006
+    about: [REQ-009]
+    question: 암호화해야 할 개인정보 항목의 범위를 알려 주실 수 있을까요?
+    answer: null
+  - id: Q-007
+    about: [REQ-011]
+    question: 웹 접근성 품질인증 마크 취득까지 사업 범위에 포함되는지 알려 주실 수 있을까요?
+    answer: null
+  - id: Q-008
+    about: [REQ-001]
+    question: 사업 기간 5개월 안에 마쳐야 하는 것이 납품까지인지, 검수 완료까지인지 알려 주실 수 있을까요?
+    answer: null

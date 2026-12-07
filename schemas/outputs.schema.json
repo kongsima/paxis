@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "outputs.yaml — 결과물 목록",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "outputs"
+  ],
+  "properties": {
+    "outputs": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^(01-rfp|02-planning|03-design|04-proposal|05-dev|06-ops):[A-Za-z0-9._-]+:[A-Za-z0-9._-]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "run_id",
+          "updated_at"
+        ],
+        "properties": {
+          "run_id": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pending": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "locator"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "file",
+                    "figma",
+                    "artifact",
+                    "deploy",
+                    "other"
+                  ]
+                },
+                "locator": {
+                  "type": "string"
+                },
+                "external_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^((req|prj):|ver:\\d+:)?[a-f0-9]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

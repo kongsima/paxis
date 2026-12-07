@@ -1,0 +1,12 @@
+/* P.AXIS 화면 공용 어두운 값 — 밝은 값은 tokens.css(토큰에서 자동 생성). 이 파일은 손으로 고치는 원본이다.
+   팀데스크·보고서·스타일 가이드 틀·고객 리뷰 묶음·조절 패널이 paxis를 통해 같은 값을 쓴다(2026-11-20 사용자 지시: 팀데스크 디자인 스타일을 모든 곳에). */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --color-background: #14151c; --color-surface: #1d1f29; --color-surface-subtle: #262938; --color-border: #2f3243; --color-border-strong: #6b7186;
+  --color-text-primary: #e8e9f0; --color-text-secondary: #a3a8ba; --color-primary: #a78bfa; --color-primary-hover: #c4b5fd; --color-primary-subtle: #2b2346;
+  --color-info: #7dd3fc; --color-info-subtle: #0c2a3a; --color-success: #86efac; --color-success-subtle: #12301f; --color-warning: #fcd34d; --color-warning-subtle: #3a2c0c; --color-danger: #fca5a5; --color-danger-subtle: #3b1616;
+  --color-ai: #5eead4; --color-ai-subtle: #0f2e2b; --color-accent-cyan-subtle: #0d2f3a; --color-accent-pink-subtle: #3a1530; --color-accent-violet-subtle: #2b2346; --color-track: #2f3243; --shadow-card: none; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --color-background: #14151c; --color-surface: #1d1f29; --color-surface-subtle: #262938; --color-border: #2f3243; --color-border-strong: #6b7186;
+  --color-text-primary: #e8e9f0; --color-text-secondary: #a3a8ba; --color-primary: #a78bfa; --color-primary-hover: #c4b5fd; --color-primary-subtle: #2b2346;
+  --color-info: #7dd3fc; --color-info-subtle: #0c2a3a; --color-success: #86efac; --color-success-subtle: #12301f; --color-warning: #fcd34d; --color-warning-subtle: #3a2c0c; --color-danger: #fca5a5; --color-danger-subtle: #3b1616;
+  --color-ai: #5eead4; --color-ai-subtle: #0f2e2b; --color-accent-cyan-subtle: #0d2f3a; --color-accent-pink-subtle: #3a1530; --color-accent-violet-subtle: #2b2346; --color-track: #2f3243; --shadow-card: none; color-scheme: dark; }

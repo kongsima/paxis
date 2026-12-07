@@ -1,0 +1,64 @@
+# P.AXIS 실행 기록 — 공용 명령이 자동으로 작성합니다
+run_id: RUN-20261120-001-wbih8t
+task_key: 06-ops:report:internal
+mode: revise
+skill: pt@0.1.0
+model: null
+executor: Claude
+brief: null
+started_at: 2026-11-20T00:46:52.643Z
+updated_at: 2026-11-20T00:50:55.238Z
+ended_at: 2026-11-20T00:50:55.205Z
+status: review
+last_step: null
+parent_run: RUN-20261119-010
+inputs: []
+outputs:
+  - kind: file
+    locator: reports/report-internal.html
+    external_id: null
+    sha256: fca0f5fa15196bfc6f1cf0af73c413a63b50fad63a9619c6b9b38f12319f0323
+  - kind: artifact
+    locator: https://claude.ai/artifact/EXAMPLE-SLIDES
+    external_id: 누리베이커리 통합 시험 — 팀 내부 회고(시험)
+    sha256: null
+  - kind: artifact
+    locator: https://claude.ai/artifact/EXAMPLE-DOC
+    external_id: 누리베이커리 IA 화이트보드(시험) — screens.yaml에서
+    sha256: null
+checks:
+  - name: source
+    result: pass
+    detail: 발표 자료 숫자는 reports/report-internal.html에서, audience=internal
+failure: null
+instructions:
+  - id: INS-017-cbw7ye
+    at: 2026-11-20T00:46:52.803Z
+    by: 김예시
+    kind: revise
+    text: 7번 아티팩트 시험 진행해
+    result: applied
+    outcome: 내부용 보고서 숫자만으로 슬라이드 8장(P.AXIS UI 디자인 시스템 설치) + screens.yaml로 IA 화이트보드를 만들어 아티팩트로 등록
+    resolved_at: 2026-11-20T00:50:53.906Z
+    resolved_by: Claude
+events:
+  - at: 2026-11-20T00:46:52.803Z
+    event: start
+    detail: mode=revise
+  - at: 2026-11-20T00:46:54.182Z
+    event: output
+    detail: reports/report-internal.html
+  - at: 2026-11-20T00:50:52.364Z
+    event: output
+    detail: https://claude.ai/artifact/EXAMPLE-SLIDES
+  - at: 2026-11-20T00:50:53.031Z
+    event: output
+    detail: https://claude.ai/artifact/EXAMPLE-DOC
+  - at: 2026-11-20T00:50:53.907Z
+    event: instruction-result
+    detail: INS-017-cbw7ye=applied
+  - at: 2026-11-20T00:50:54.557Z
+    event: check
+    detail: source=pass
+  - at: 2026-11-20T00:50:55.206Z
+    event: finish:review

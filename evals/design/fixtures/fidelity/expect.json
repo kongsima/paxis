@@ -1,0 +1,9 @@
+{
+  "spec": "fidelity-1",
+  "cases": {
+    "same": "pass",
+    "gap-diff": "fail",
+    "part-missing": "fail",
+    "part-duplicate": "fail"
+  }
+}

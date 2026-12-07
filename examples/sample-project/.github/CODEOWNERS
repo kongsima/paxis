@@ -1,0 +1,11 @@
+# 단계 폴더별 지정 검토자 — project.yaml의 reviewers와 같게 유지합니다.
+# 실제 GitHub 아이디로 바꾸고, 기본 브랜치 보호에서 "Require review from Code Owners"를 켭니다.
+/01-rfp/            @PM_GITHUB_ID
+/requirements.yaml  @PM_GITHUB_ID
+/02-planning/       @PLANNING_LEAD_ID
+/screens.yaml       @PLANNING_LEAD_ID
+/03-design/         @ART_DIRECTOR_ID
+/04-proposal/       @ART_DIRECTOR_ID
+/05-dev/            @DEV_LEAD_ID
+/06-ops/            @PM_GITHUB_ID @DEV_LEAD_ID
+/approvals/         @PM_GITHUB_ID

@@ -1,0 +1,112 @@
+# 요구사항별 검증 근거 — paxis verify add로 추가합니다. 손으로 고치지 않습니다.
+evidence:
+  - id: EV-001
+    req: REQ-001
+    type: screen
+    locator: 05-dev/evidence/screen-desktop-1280.png
+    result: pass
+    note: 05-dev/site/index.html 로컬 파일을 크롬 헤드리스로 열어 캡처. 브랜드 사이트에 게시된 상태는 확인하지 못함(서버·CMS Q-003)
+    sha256: 016edc65ec97883645a6bbb6609fdfffc8b541485c520ed16c7715cd21ac45d6
+    at: 2026-11-19T02:03:10.259Z
+    by: 실행자F
+    run: RUN-20261119-007
+  - id: EV-002
+    req: REQ-001
+    type: test
+    locator: 05-dev/evidence/auto-check.txt
+    result: pass
+    note: node 05-dev/tests/check-site.mjs — 페이지 구조 검사 통과(원고 항목 제외)
+    sha256: b68a0061c85d883c2f06c62e88a000f329e294b9b18e30b6e61c8651f52878f2
+    at: 2026-11-19T02:03:10.782Z
+    by: 실행자F
+    run: RUN-20261119-007
+  - id: EV-003
+    req: REQ-002
+    type: screen
+    locator: 05-dev/evidence/screen-desktop-1280.png
+    result: fail
+    note: 제품 6종 칸과 사진·가격·알레르기 정보 자리는 있으나 실제 제품명·가격·알레르기 원고와 사진을 받지 못해 자리 표시만 있음(Q-004·Q-002). 원고 반영 후 다시 확인
+    sha256: 016edc65ec97883645a6bbb6609fdfffc8b541485c520ed16c7715cd21ac45d6
+    at: 2026-11-19T02:03:11.297Z
+    by: 실행자F
+    run: RUN-20261119-007
+  - id: EV-004
+    req: REQ-002
+    type: document
+    locator: 05-dev/evidence/auto-check.txt
+    result: fail
+    note: 자동 검사 '실제 제품 원고 반영' 실패 — 자리 표시 12곳
+    sha256: b68a0061c85d883c2f06c62e88a000f329e294b9b18e30b6e61c8651f52878f2
+    at: 2026-11-19T02:03:11.770Z
+    by: 실행자F
+    run: RUN-20261119-007
+  - id: EV-005
+    req: REQ-003
+    type: screen
+    locator: screens.yaml
+    result: na
+    note: 메인(SCR-001)은 고객사 기존 사이트이고 이번 구현은 신제품 페이지 하나만(INS-010). 배너 연결은 기존 사이트 반영·공개 시 확인 — 6단계 예정
+    sha256: 371a68144eb2bd765c3dd8b829d6593a588e0972684cacbbb836336591193851
+    at: 2026-11-19T02:03:12.245Z
+    by: 실행자F
+    run: RUN-20261119-007
+  - id: EV-006
+    req: REQ-004
+    type: screen
+    locator: screens.yaml
+    result: na
+    note: 매장 위치 안내(SCR-003) 개선 범위 미정(Q-006 미답변)이라 시안·구현하지 않음
+    sha256: 371a68144eb2bd765c3dd8b829d6593a588e0972684cacbbb836336591193851
+    at: 2026-11-19T02:03:12.775Z
+    by: 실행자F
+    run: RUN-20261119-007
+  - id: EV-007
+    req: REQ-005
+    type: screen
+    locator: screens.yaml
+    result: na
+    note: 인스타그램 표시는 검토 요청(could). 검토 결과를 요청자에게 아직 알리지 않음(Q-007 미답변) — 반영하지 않음
+    sha256: 371a68144eb2bd765c3dd8b829d6593a588e0972684cacbbb836336591193851
+    at: 2026-11-19T02:03:13.223Z
+    by: 실행자F
+    run: RUN-20261119-007
+  - id: EV-008
+    req: REQ-006
+    type: manual-check
+    locator: 05-dev/evidence/screen-mobile-375.png
+    result: pass
+    note: 크롬 헤드리스, 375px 폭(iframe 틀 05-dev/tests/mobile-frame.html)에서 한 칸 배치·글자 잘림 없음, 1280px에서 두 칸·최대 폭 유지(screen-desktop-1280.png). 실행자가 캡처를 눈으로 확인 — 실기기·기준 브라우저 확인은 Q-008 답변 후
+    sha256: 201c36c688490e016d1ba94d125f44214374e8db82d7160d4d2d6e7bfcdc0f49
+    at: 2026-11-19T02:03:13.690Z
+    by: 실행자F
+    run: RUN-20261119-007
+  - id: EV-009
+    req: REQ-006
+    type: screen
+    locator: 05-dev/evidence/screen-desktop-1280.png
+    result: pass
+    note: 넓은 화면 2칸 배치(CR-001 반영 시안과 같음)
+    sha256: 016edc65ec97883645a6bbb6609fdfffc8b541485c520ed16c7715cd21ac45d6
+    at: 2026-11-19T02:03:14.172Z
+    by: 실행자F
+    run: RUN-20261119-007
+  - id: EV-010
+    req: REQ-007
+    type: screen
+    locator: 02-planning/architecture.md
+    result: na
+    note: 개발 리드 결정(INS-011)이 정적 HTML이라 관리자 화면(SCR-004)을 만들지 않음. 요구사항(must)과 어긋남 — 관리자 수정 방식은 Q-003 답변과 개발 리드·PM 결정 필요
+    sha256: 52b9a8cbaf2b3443bc450e641db0221ffc4f1eb7b0cc6e6662a1c0b85bab0985
+    at: 2026-11-19T02:03:14.696Z
+    by: 실행자F
+    run: RUN-20261119-007
+  - id: EV-011
+    req: REQ-008
+    type: document
+    locator: requirements.yaml
+    result: na
+    note: 12월 3일 공개는 아직 오지 않은 일 — 6단계 예정(공개·검수 확인서로 확인)
+    sha256: a86ca31ee7507cca7b83da9c95deb8667b750410a31e9833611c790e5fad472e
+    at: 2026-11-19T02:03:15.315Z
+    by: 실행자F
+    run: RUN-20261119-007

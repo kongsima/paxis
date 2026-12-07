@@ -1,0 +1,338 @@
+# P.AXIS 결과물 목록 — 작업 이름표별 현재 결과물 (자동 작성)
+outputs:
+  01-rfp:requirements:main:
+    items:
+      - kind: file
+        locator: requirements.yaml
+        external_id: null
+        sha256: req:b17ef990490c22d855d0110b60cf5d17b2adb0abd4a8b5ec44e2fe81dc630cf1
+      - kind: file
+        locator: 01-rfp/analysis.md
+        external_id: null
+        sha256: 95926ff69e581c62eb8bb2fd827ac0011763817ae139339861e5f25bc75a50a2
+      - kind: file
+        locator: project.yaml
+        external_id: null
+        sha256: prj:0424a153352b15e8c1dddbd0beee849dadaa213672fb679cc369db5546ee85ca
+    run_id: RUN-20261119-001
+    updated_at: 2026-11-19T01:55:46.133Z
+    pending: false
+  02-planning:ia:main:
+    items:
+      - kind: file
+        locator: screens.yaml
+        external_id: null
+        sha256: 371a68144eb2bd765c3dd8b829d6593a588e0972684cacbbb836336591193851
+      - kind: file
+        locator: 02-planning/functional-spec.md
+        external_id: null
+        sha256: 2fdd477ed987ac6b6baa7588d4573f65214f2ad2d4534274b1d6779d09c78be7
+      - kind: file
+        locator: 02-planning/architecture.md
+        external_id: null
+        sha256: 52b9a8cbaf2b3443bc450e641db0221ffc4f1eb7b0cc6e6662a1c0b85bab0985
+      - kind: file
+        locator: project.yaml
+        external_id: null
+        sha256: prj:0424a153352b15e8c1dddbd0beee849dadaa213672fb679cc369db5546ee85ca
+    run_id: RUN-20261119-002
+    updated_at: 2026-11-19T01:57:04.081Z
+    pending: false
+  03-design:system:main:
+    items:
+      - kind: file
+        locator: 03-design/SCR-002-winter-new.html
+        external_id: null
+        sha256: 139b30f3af754a1bffe671141f5e4ab3dadb72978f232c6d97d18d88d9cbbc44
+      - kind: file
+        locator: tokens/exceptions.yaml
+        external_id: null
+        sha256: 18154e732c6a018aaa6afe5588d9079a45330ece7da9b3b20d7685e5c274e8a5
+      - kind: file
+        locator: 03-design/components.yaml
+        external_id: null
+        sha256: b01fbe095cfd2cb3370c03d1fc634319839c36afefcb98d65fe9d4175496d07d
+      - kind: file
+        locator: 03-design/styleguide.html
+        external_id: null
+        sha256: e54ea224b3ad2a6a831f166ce8bbcaecdd0ac5d84b0e1b5b3e450081f8821aba
+      - kind: file
+        locator: 03-design/tokens.css
+        external_id: null
+        sha256: 3d0d11bf22a81e4fee45d4b96e9aa119e13cd4f2ea5cd277b03e694bd9bd55a4
+      - kind: file
+        locator: tokens/nuri.tokens.json
+        external_id: null
+        sha256: dfc119d8c0ad0ad0167ee09ad5ab88f0a21dd9e120f1617554e3e4c61d30912d
+      - kind: file
+        locator: project.yaml
+        external_id: null
+        sha256: prj:0424a153352b15e8c1dddbd0beee849dadaa213672fb679cc369db5546ee85ca
+      - kind: file
+        locator: briefs/03-design.yaml
+        external_id: null
+        sha256: 96b07cc2997270910a6e9c18e4fb0bb7acf4556677917d57c5a0aa8b7a135a8a
+      - kind: file
+        locator: 03-design/directions.yaml
+        external_id: null
+        sha256: a6b29eb9b309922587e53dc0586ed1b963a264aedde5e49e73fb24152d1a46a1
+      - kind: file
+        locator: 03-design/direction.yaml
+        external_id: null
+        sha256: eff785247f2db324b71b520c85a1385294a5109e53f29bf6e605da50e07f7f08
+      - kind: file
+        locator: 03-design/directions/DIR-B.html
+        external_id: null
+        sha256: 2dd680b5e36e578da863b15e8612f563b06eb21c90d5f9c76c6af8b5fcbd6b40
+      - kind: file
+        locator: 03-design/directions/V1-b.html
+        external_id: null
+        sha256: 22d5026c0b76a047c7820028cf0cbccabc9c7b611a3c3571bcf8b24872665661
+    run_id: RUN-20261120-002-xvs52i
+    updated_at: 2026-11-20T05:13:22.151Z
+    pending: false
+  04-proposal:review:main:
+    items:
+      - kind: file
+        locator: 04-proposal/review-01/index.html
+        external_id: null
+        sha256: f13cdb01ee3b722e3881defedbab44326d4d1f346d7758d30fe3505951b14898
+      - kind: file
+        locator: 04-proposal/review-01/manifest.yaml
+        external_id: null
+        sha256: b9fe2f7891ee2f9e3b606e7f955d469349446f6085f1f88948287d0c2bf42fff
+      - kind: file
+        locator: 04-proposal/review-01/SCR-002-winter-new.html
+        external_id: null
+        sha256: c6c0a11cbbc93fde71b5104a58032fee085fdba6b566a35268cb2921db4cd2f4
+      - kind: file
+        locator: 04-proposal/review-01/tokens.css
+        external_id: null
+        sha256: 3d0d11bf22a81e4fee45d4b96e9aa119e13cd4f2ea5cd277b03e694bd9bd55a4
+      - kind: file
+        locator: 04-proposal/review-01/feedback.md
+        external_id: null
+        sha256: b008691278d50be9aa70111c30b8284f517c697620610d0292d87ae75b4c89b1
+      - kind: file
+        locator: 04-proposal/review-02/index.html
+        external_id: null
+        sha256: d8e44011aa591e6e4b9cba1bb138648f89fb3d1424083f05ae1ad6ede57a3c26
+      - kind: file
+        locator: 04-proposal/review-02/manifest.yaml
+        external_id: null
+        sha256: 1a1a9705703b122308d93119221990d0df834361f1c5d4fb71e8d962c52f29b0
+      - kind: file
+        locator: 04-proposal/review-02/SCR-002-winter-new.html
+        external_id: null
+        sha256: 139b30f3af754a1bffe671141f5e4ab3dadb72978f232c6d97d18d88d9cbbc44
+      - kind: file
+        locator: 04-proposal/review-02/tokens.css
+        external_id: null
+        sha256: 3d0d11bf22a81e4fee45d4b96e9aa119e13cd4f2ea5cd277b03e694bd9bd55a4
+      - kind: file
+        locator: 04-proposal/review-02/feedback.md
+        external_id: null
+        sha256: a5810faeeccef9155098fa2ce2b26d566dafebd9d75a429ad3f05e191a8ea4a6
+    run_id: RUN-20261119-006
+    updated_at: 2026-11-19T02:01:13.285Z
+    pending: false
+  05-dev:site:main:
+    items:
+      - kind: file
+        locator: project.yaml
+        external_id: null
+        sha256: prj:0424a153352b15e8c1dddbd0beee849dadaa213672fb679cc369db5546ee85ca
+      - kind: file
+        locator: 05-dev/site/index.html
+        external_id: null
+        sha256: d83a7ec61b36b739068a7f7bf54e77e63b0ed46e60f4b188499c505029847349
+      - kind: file
+        locator: 05-dev/site/tokens.css
+        external_id: null
+        sha256: 3d0d11bf22a81e4fee45d4b96e9aa119e13cd4f2ea5cd277b03e694bd9bd55a4
+      - kind: file
+        locator: 05-dev/tests/check-site.mjs
+        external_id: null
+        sha256: 493b2432039410c1292c69827adac26d2e5d0dd5c849a141a7a746a78182fdc3
+      - kind: file
+        locator: 05-dev/tests/mobile-frame.html
+        external_id: null
+        sha256: 291725c31cc139ba0bac6b6e42e41fa49d317b2683bb927b32585c251967ff70
+      - kind: file
+        locator: 05-dev/evidence/auto-check.txt
+        external_id: null
+        sha256: b68a0061c85d883c2f06c62e88a000f329e294b9b18e30b6e61c8651f52878f2
+      - kind: file
+        locator: 05-dev/evidence/screen-mobile-375.png
+        external_id: null
+        sha256: 201c36c688490e016d1ba94d125f44214374e8db82d7160d4d2d6e7bfcdc0f49
+      - kind: file
+        locator: 05-dev/evidence/screen-desktop-1280.png
+        external_id: null
+        sha256: 016edc65ec97883645a6bbb6609fdfffc8b541485c520ed16c7715cd21ac45d6
+      - kind: file
+        locator: verification.yaml
+        external_id: null
+        sha256: 3a463f43c24c4502ff4e9c674d0afaa86df81ade260c4212152b726484c1b57d
+      - kind: file
+        locator: 05-dev/verification-report.md
+        external_id: null
+        sha256: ed1c3e88aa39765913a985f840b5ba40b1cebb6f5bbd7b55c625c36698cafd19
+    run_id: RUN-20261119-007
+    updated_at: 2026-11-19T02:03:54.758Z
+    pending: false
+  06-ops:handover:main:
+    items:
+      - kind: file
+        locator: 06-ops/delivery-01/01-rfp/analysis.md
+        external_id: null
+        sha256: 95926ff69e581c62eb8bb2fd827ac0011763817ae139339861e5f25bc75a50a2
+      - kind: file
+        locator: 06-ops/delivery-01/02-planning/architecture.md
+        external_id: null
+        sha256: 52b9a8cbaf2b3443bc450e641db0221ffc4f1eb7b0cc6e6662a1c0b85bab0985
+      - kind: file
+        locator: 06-ops/delivery-01/02-planning/functional-spec.md
+        external_id: null
+        sha256: 2fdd477ed987ac6b6baa7588d4573f65214f2ad2d4534274b1d6779d09c78be7
+      - kind: file
+        locator: 06-ops/delivery-01/03-design/SCR-002-winter-new.html
+        external_id: null
+        sha256: 139b30f3af754a1bffe671141f5e4ab3dadb72978f232c6d97d18d88d9cbbc44
+      - kind: file
+        locator: 06-ops/delivery-01/03-design/components.yaml
+        external_id: null
+        sha256: b01fbe095cfd2cb3370c03d1fc634319839c36afefcb98d65fe9d4175496d07d
+      - kind: file
+        locator: 06-ops/delivery-01/03-design/styleguide.html
+        external_id: null
+        sha256: e54ea224b3ad2a6a831f166ce8bbcaecdd0ac5d84b0e1b5b3e450081f8821aba
+      - kind: file
+        locator: 06-ops/delivery-01/03-design/tokens.css
+        external_id: null
+        sha256: 3d0d11bf22a81e4fee45d4b96e9aa119e13cd4f2ea5cd277b03e694bd9bd55a4
+      - kind: file
+        locator: 06-ops/delivery-01/04-proposal/review-02/SCR-002-winter-new.html
+        external_id: null
+        sha256: 139b30f3af754a1bffe671141f5e4ab3dadb72978f232c6d97d18d88d9cbbc44
+      - kind: file
+        locator: 06-ops/delivery-01/04-proposal/review-02/feedback.md
+        external_id: null
+        sha256: a5810faeeccef9155098fa2ce2b26d566dafebd9d75a429ad3f05e191a8ea4a6
+      - kind: file
+        locator: 06-ops/delivery-01/04-proposal/review-02/index.html
+        external_id: null
+        sha256: d8e44011aa591e6e4b9cba1bb138648f89fb3d1424083f05ae1ad6ede57a3c26
+      - kind: file
+        locator: 06-ops/delivery-01/04-proposal/review-02/manifest.yaml
+        external_id: null
+        sha256: 1a1a9705703b122308d93119221990d0df834361f1c5d4fb71e8d962c52f29b0
+      - kind: file
+        locator: 06-ops/delivery-01/04-proposal/review-02/tokens.css
+        external_id: null
+        sha256: 3d0d11bf22a81e4fee45d4b96e9aa119e13cd4f2ea5cd277b03e694bd9bd55a4
+      - kind: file
+        locator: 06-ops/delivery-01/05-dev/evidence/auto-check.txt
+        external_id: null
+        sha256: b68a0061c85d883c2f06c62e88a000f329e294b9b18e30b6e61c8651f52878f2
+      - kind: file
+        locator: 06-ops/delivery-01/05-dev/evidence/screen-desktop-1280.png
+        external_id: null
+        sha256: 016edc65ec97883645a6bbb6609fdfffc8b541485c520ed16c7715cd21ac45d6
+      - kind: file
+        locator: 06-ops/delivery-01/05-dev/evidence/screen-mobile-375.png
+        external_id: null
+        sha256: 201c36c688490e016d1ba94d125f44214374e8db82d7160d4d2d6e7bfcdc0f49
+      - kind: file
+        locator: 06-ops/delivery-01/05-dev/site/index.html
+        external_id: null
+        sha256: d83a7ec61b36b739068a7f7bf54e77e63b0ed46e60f4b188499c505029847349
+      - kind: file
+        locator: 06-ops/delivery-01/05-dev/site/tokens.css
+        external_id: null
+        sha256: 3d0d11bf22a81e4fee45d4b96e9aa119e13cd4f2ea5cd277b03e694bd9bd55a4
+      - kind: file
+        locator: 06-ops/delivery-01/05-dev/tests/check-site.mjs
+        external_id: null
+        sha256: 493b2432039410c1292c69827adac26d2e5d0dd5c849a141a7a746a78182fdc3
+      - kind: file
+        locator: 06-ops/delivery-01/05-dev/tests/mobile-frame.html
+        external_id: null
+        sha256: 291725c31cc139ba0bac6b6e42e41fa49d317b2683bb927b32585c251967ff70
+      - kind: file
+        locator: 06-ops/delivery-01/05-dev/verification-report.md
+        external_id: null
+        sha256: ed1c3e88aa39765913a985f840b5ba40b1cebb6f5bbd7b55c625c36698cafd19
+      - kind: file
+        locator: 06-ops/delivery-01/06-ops/handover.md
+        external_id: null
+        sha256: e2c21e5d8df4c5d0546c87e83638c1c6f1a6efef6380baaa6a04ba09c735e722
+      - kind: file
+        locator: 06-ops/delivery-01/06-ops/operation-guide.md
+        external_id: null
+        sha256: fbb1fe21fec9d9725bee0238bfafba7786b354887a87c16acc148a0a11df2b5b
+      - kind: file
+        locator: 06-ops/delivery-01/manifest.yaml
+        external_id: null
+        sha256: b32b2450537e5095ad32d95a0f10542596e153e79928734ff003602617ce4dc9
+      - kind: file
+        locator: 06-ops/delivery-01/project.yaml
+        external_id: null
+        sha256: 022c94a9a27052de3aae4deb6425809b24e681f052f43779867a6e555014c8a0
+      - kind: file
+        locator: 06-ops/delivery-01/requirements.yaml
+        external_id: null
+        sha256: a86ca31ee7507cca7b83da9c95deb8667b750410a31e9833611c790e5fad472e
+      - kind: file
+        locator: 06-ops/delivery-01/screens.yaml
+        external_id: null
+        sha256: 371a68144eb2bd765c3dd8b829d6593a588e0972684cacbbb836336591193851
+      - kind: file
+        locator: 06-ops/delivery-01/tokens/exceptions.yaml
+        external_id: null
+        sha256: 18154e732c6a018aaa6afe5588d9079a45330ece7da9b3b20d7685e5c274e8a5
+      - kind: file
+        locator: 06-ops/delivery-01/tokens/nuri.tokens.json
+        external_id: null
+        sha256: dfc119d8c0ad0ad0167ee09ad5ab88f0a21dd9e120f1617554e3e4c61d30912d
+      - kind: file
+        locator: 06-ops/delivery-01/verification.yaml
+        external_id: null
+        sha256: 3a463f43c24c4502ff4e9c674d0afaa86df81ade260c4212152b726484c1b57d
+      - kind: file
+        locator: 06-ops/operation-guide.md
+        external_id: null
+        sha256: fbb1fe21fec9d9725bee0238bfafba7786b354887a87c16acc148a0a11df2b5b
+      - kind: file
+        locator: 06-ops/handover.md
+        external_id: null
+        sha256: e2c21e5d8df4c5d0546c87e83638c1c6f1a6efef6380baaa6a04ba09c735e722
+    run_id: RUN-20261119-009
+    updated_at: 2026-11-19T02:06:10.662Z
+    pending: false
+  06-ops:report:internal:
+    items:
+      - kind: file
+        locator: reports/report-internal.html
+        external_id: null
+        sha256: fca0f5fa15196bfc6f1cf0af73c413a63b50fad63a9619c6b9b38f12319f0323
+      - kind: artifact
+        locator: https://claude.ai/artifact/EXAMPLE-SLIDES
+        external_id: 누리베이커리 통합 시험 — 팀 내부 회고(시험)
+        sha256: null
+      - kind: artifact
+        locator: https://claude.ai/artifact/EXAMPLE-DOC
+        external_id: 누리베이커리 IA 화이트보드(시험) — screens.yaml에서
+        sha256: null
+    run_id: RUN-20261120-001-wbih8t
+    updated_at: 2026-11-20T00:50:55.231Z
+    pending: false
+  06-ops:report:client:
+    items:
+      - kind: file
+        locator: reports/report-client.html
+        external_id: null
+        sha256: 966780d71783d421554c18f0b09de474758c59643825dd732183f264aecee821
+    run_id: RUN-20261119-011
+    updated_at: 2026-11-19T02:07:10.011Z
+    pending: false

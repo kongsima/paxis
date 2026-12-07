@@ -1,0 +1,39 @@
+# 형식 예시 — 가상의 "해든시립도서관 열람실 좌석 예약" 사업. 실제 프로젝트에서는 이번 시안에서 쓴 컴포넌트만 적는다.
+guide:
+  title: 해든시립도서관 좌석 예약 디자인 스타일 가이드
+  version: "1.0"
+  basis: KRDS 표준형(판본은 질의서 Q-003 답변 기준) + 해든시립도서관 CI
+  principles:
+    - 누구나 한 번에 좌석을 찾고 예약할 수 있게, 정보는 잔여석 → 예약 → 확인 순서로 보인다
+    - 색만으로 상태를 구분하지 않는다(글자·아이콘 함께)
+  fonts:
+    - https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css
+components:
+  - id: CMP-001
+    name: 기본 버튼
+    group: 버튼
+    origin: official
+    source: KRDS 버튼(기본형)
+    description: 화면의 주된 행동 하나에만 쓴다.
+    usage: [한 화면에 하나, "문구는 동사로 끝낸다(예약하기)"]
+    dont: [두 개 이상 나란히 두지 않는다]
+    states: [기본, 호버, 포커스, 눌림, 비활성]
+    tokens: [color.primary, color.primary-strong, radius.md, space.md]
+    a11y: [명도 대비 4.5:1 이상, 키보드 포커스 표시, 최소 터치 영역 44px]
+    screens: [SCR-002]
+    reqs: [REQ-002]
+    preview: '<button style="background:var(--color-primary);color:#fff;border:0;border-radius:var(--radius-md);padding:12px var(--space-md);font-size:17px">좌석 예약하기</button> <button disabled style="background:var(--color-line);color:var(--color-text-muted);border:0;border-radius:var(--radius-md);padding:12px var(--space-md);font-size:17px">예약 마감</button>'
+    status: review
+  - id: CMP-002
+    name: 좌석 배치도 칸
+    group: 콘텐츠
+    origin: custom
+    change_reason: KRDS에 좌석 배치 컴포넌트가 없어 새로 만듦. 잔여·예약·선택 상태를 글자와 모양으로 함께 구분
+    description: 좌석 하나의 상태를 보여 주고 고를 수 있게 한다.
+    states: [이용 가능, 예약됨, 선택함, 이용 불가]
+    tokens: [color.secondary, color.line, color.danger, radius.sm]
+    a11y: [상태를 글자로도 표시, 화면 낭독기에 좌석 번호와 상태를 읽어 줌]
+    screens: [SCR-002]
+    reqs: [REQ-003]
+    preview: '<span style="display:inline-grid;place-items:center;width:56px;height:56px;margin:4px;border:2px solid var(--color-secondary);border-radius:var(--radius-sm);color:var(--color-secondary);font-weight:700">A12<br><small>가능</small></span><span style="display:inline-grid;place-items:center;width:56px;height:56px;margin:4px;background:var(--color-line);border-radius:var(--radius-sm);color:var(--color-text-muted)">A13<br><small>예약됨</small></span>'
+    status: draft

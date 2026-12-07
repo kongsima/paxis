@@ -1,0 +1,100 @@
+# 요구사항 원본 — /rfp-analysis가 만들고(원문이 RFP가 아니어도 같음), 수정은 검토 요청(PR)으로만 합니다.
+source_text: sources/source.txt
+requirements:
+  - id: REQ-001
+    type: feature
+    title: 겨울 신제품 소개 페이지 신규 제작
+    source: { file: sources/source.txt, page: 1, quote: "브랜드 사이트에 겨울 신제품 소개 페이지를 새로 만들어 주세요." }
+    acceptance: 브랜드 사이트에 겨울 신제품 소개 페이지가 새로 만들어져 열린다(브랜드 사이트의 기술 환경은 질의서 Q-003 답변 기준).
+    evidence: [screen, test]
+    priority: must
+    status: draft
+  - id: REQ-002
+    type: content
+    title: 신제품 6종의 사진·가격·알레르기 정보 표시
+    source: { file: sources/source.txt, page: 1, quote: "신제품은 모두 6종이고, 제품마다 사진과 가격, 알레르기 정보가 보여야 합니다." }
+    acceptance: 신제품 페이지에 6종의 제품이 모두 실리고, 제품마다 사진·가격·알레르기 정보가 보인다(제품 정보 원고는 질의서 Q-004 답변 기준).
+    evidence: [screen, document]
+    priority: must
+    status: draft
+  - id: REQ-003
+    type: feature
+    title: 메인 상단 배너에서 신제품 페이지로 이동
+    source: { file: sources/source.txt, page: 1, quote: "메인 화면 상단 배너에서 신제품 페이지로 바로 갈 수 있어야 합니다." }
+    acceptance: 메인 화면 상단 배너를 누르면 신제품 페이지로 바로 이동한다(배너 이미지·문구 제작 주체는 질의서 Q-005 답변 기준).
+    evidence: [screen, test]
+    priority: must
+    status: draft
+  - id: REQ-004
+    type: design
+    title: 매장 위치 안내 페이지 디자인 개선
+    source: { file: sources/source.txt, page: 1, quote: "매장 위치 안내 페이지 디자인도 이번에 같이 손봐 주시면 좋겠습니다." }
+    acceptance: 매장 위치 안내 페이지의 개선 디자인을 요청자가 승인한다(개선 범위는 질의서 Q-006 답변 기준).
+    evidence: [screen, approval]
+    priority: should
+    status: draft
+  - id: REQ-005
+    type: feature
+    title: 인스타그램 게시물 표시 검토
+    source: { file: sources/source.txt, page: 1, quote: "인스타그램 게시물을 페이지에 보여 주는 것도 여유가 되면 검토 부탁드립니다." }
+    acceptance: 검토해 반영 여부를 요청자에게 알리고, 반영하면 페이지에 인스타그램 게시물이 보인다(표시할 계정·방식은 질의서 Q-007 답변 기준).
+    evidence: [screen, test]
+    priority: could
+    status: draft
+  - id: REQ-006
+    type: design
+    title: 모바일 우선 반응형
+    source: { file: sources/source.txt, page: 2, quote: "모바일에서 먼저 보기 좋게 만들어 주셔야 합니다." }
+    acceptance: 신제품 페이지가 모바일 화면에서 깨지지 않고 읽기 좋게 보이며 데스크톱에서도 무너지지 않는다(기준 기기·브라우저는 질의서 Q-008 답변 기준).
+    evidence: [screen, manual-check]
+    priority: must
+    status: draft
+  - id: REQ-007
+    type: feature
+    title: 관리자 화면에서 제품 정보 수정
+    source: { file: sources/source.txt, page: 2, quote: "제품 정보는 저희 담당자가 관리자 화면에서 직접 고칠 수 있어야 합니다." }
+    acceptance: 요청자 담당자가 관리자 화면에서 제품 정보를 고치면 신제품 페이지에 반영된다(관리자 화면 방식·CMS는 질의서 Q-003 답변 기준).
+    evidence: [screen, test]
+    priority: must
+    status: draft
+  - id: REQ-008
+    type: delivery
+    title: 신제품 페이지 12월 3일 공개
+    source: { file: sources/source.txt, page: 2, quote: "통화 때 공개일을 12월 1일이라고 했는데, 12월 3일로 바꿔 주세요." }
+    acceptance: 신제품 페이지를 12월 3일에 공개한다(공개 전 검수 완료 기준은 질의서 Q-001 답변 기준).
+    evidence: [document, approval]
+    priority: must
+    status: draft
+questions:
+  - id: Q-001
+    about: [REQ-001, REQ-008]
+    question: 이번 작업의 완료(검수) 기준을 어떻게 정하면 될지, 공개 전에 누가 무엇을 확인하시는지 알려 주실 수 있을까요?
+    answer: null
+  - id: Q-002
+    about: [REQ-002, REQ-008]
+    question: 제품 사진 촬영본을 언제까지 전달해 주실 수 있는지, 공개일 전에 받을 수 있는 날짜를 알려 주실 수 있을까요?
+    answer: null
+  - id: Q-003
+    about: [REQ-001, REQ-007]
+    question: 현재 브랜드 사이트가 어떤 CMS·서버에서 운영되는지, 관리자 화면이 이미 있는지 알려 주실 수 있을까요?
+    answer: null
+  - id: Q-004
+    about: [REQ-002]
+    question: 6종의 제품명·가격·알레르기 정보 원고를 보내 주실 수 있을까요?
+    answer: null
+  - id: Q-005
+    about: [REQ-003]
+    question: 메인 상단 배너의 이미지와 문구는 저희가 만드는 것인지, 보내 주시는 것인지 알려 주실 수 있을까요?
+    answer: null
+  - id: Q-006
+    about: [REQ-004]
+    question: 매장 위치 안내 페이지는 어느 부분을 어느 정도까지 손보면 되는지(디자인만인지, 지도·매장 정보도 포함인지) 알려 주실 수 있을까요?
+    answer: null
+  - id: Q-007
+    about: [REQ-005]
+    question: 인스타그램 게시물을 보여 준다면 어느 계정의 게시물을 몇 개, 어떤 방식으로 보여 드리면 될지 알려 주실 수 있을까요?
+    answer: null
+  - id: Q-008
+    about: [REQ-006]
+    question: 꼭 확인해야 하는 기기와 브라우저가 있으면 알려 주실 수 있을까요?
+    answer: null

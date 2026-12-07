@@ -1,0 +1,111 @@
+# 고객 수정 요청 원본 — paxis cr 명령이 씁니다. 손으로 고치지 않습니다.
+change_requests:
+  - id: CR-001
+    received_at: 2026-11-19T01:59:25.830Z
+    received_by: 실행자F
+    from: 이가상
+    channel: 메일
+    stage: 04-proposal
+    text: 제품 사진을 더 크게 보여 주세요.
+    file: sources/cr/CR-001.txt
+    status: confirmed
+    history:
+      - at: 2026-11-19T01:59:25.830Z
+        by: 실행자F
+        event: received
+      - at: 2026-11-19T01:59:32.992Z
+        by: 실행자F
+        event: classified
+        detail: 범위 내 수정 · 영향 REQ REQ-002 / 화면 SCR-002 / 승인 APV-20261119-001,APV-20261119-002
+      - at: 2026-11-19T01:59:42.257Z
+        by: PM
+        event: decided
+        detail: 반영 — 범위 내 수정, 일정 영향 없음
+      - at: 2026-11-19T02:00:08.315Z
+        by: 실행자F
+        event: run
+        detail: RUN-20261119-005 03-design:system:main
+      - at: 2026-11-19T02:00:43.695Z
+        by: 실행자F
+        event: applied
+        detail: "RUN-20261119-005: SCR-002 시안 제품 사진 1:1·넓은 화면 2칸으로 확대 (RUN-20261119-005)"
+      - at: 2026-11-19T02:00:56.642Z
+        by: 실행자F
+        event: run
+        detail: RUN-20261119-006 04-proposal:review:main
+      - at: 2026-11-19T02:01:11.992Z
+        by: PM
+        event: confirmed
+        detail: sources/approvals/client-ok-1.txt
+    category: in_scope
+    category_reason: REQ-002(제품마다 사진·가격·알레르기 정보 표시) 범위 안에서 사진의 표시 크기(배치)만 바꾸는 요청. 기능·수량이 늘지 않음
+    classified_by: 실행자F
+    impact:
+      reqs:
+        - REQ-002
+      screens:
+        - SCR-002
+      approvals:
+        - APV-20261119-001
+        - APV-20261119-002
+      outputs:
+        - requirements.yaml
+        - 01-rfp/analysis.md
+        - project.yaml
+        - 04-proposal/review-01/index.html
+        - 04-proposal/review-01/manifest.yaml
+        - 04-proposal/review-01/SCR-002-winter-new.html
+        - 04-proposal/review-01/tokens.css
+    decision: accept
+    decided_by: PM
+    decided_at: 2026-11-19T01:59:42.256Z
+    decision_note: 범위 내 수정, 일정 영향 없음
+    runs:
+      - RUN-20261119-005
+      - RUN-20261119-006
+    applied_note: "RUN-20261119-005: SCR-002 시안 제품 사진 1:1·넓은 화면 2칸으로 확대"
+    client_evidence: sources/approvals/client-ok-1.txt
+  - id: CR-002
+    received_at: 2026-11-19T01:59:26.302Z
+    received_by: 실행자F
+    from: 이가상
+    channel: 메일
+    stage: 04-proposal
+    text: 가격 옆에 할인 표시도 넣어 주세요.
+    file: sources/cr/CR-002.txt
+    status: closed
+    history:
+      - at: 2026-11-19T01:59:26.303Z
+        by: 실행자F
+        event: received
+      - at: 2026-11-19T01:59:33.709Z
+        by: 실행자F
+        event: classified
+        detail: 추가 요청 · 영향 REQ REQ-002 / 화면 SCR-002 / 승인 APV-20261119-001,APV-20261119-002
+      - at: 2026-11-19T01:59:42.999Z
+        by: PM
+        event: decided
+        detail: 별도 견적 — 할인 기능은 요구사항에 없음
+    category: addition
+    category_reason: 요구사항에 할인 표시가 없음. 가장 가까운 REQ는 REQ-002(가격 표시)이나 할인 정보라는 새 콘텐츠·기능이 늘어남
+    classified_by: 실행자F
+    impact:
+      reqs:
+        - REQ-002
+      screens:
+        - SCR-002
+      approvals:
+        - APV-20261119-001
+        - APV-20261119-002
+      outputs:
+        - requirements.yaml
+        - 01-rfp/analysis.md
+        - project.yaml
+        - 04-proposal/review-01/index.html
+        - 04-proposal/review-01/manifest.yaml
+        - 04-proposal/review-01/SCR-002-winter-new.html
+        - 04-proposal/review-01/tokens.css
+    decision: quote
+    decided_by: PM
+    decided_at: 2026-11-19T01:59:42.997Z
+    decision_note: 할인 기능은 요구사항에 없음

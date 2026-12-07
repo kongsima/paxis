@@ -1,0 +1,11 @@
+source_kind: none
+source_files: [sources/request-notes.md]
+reference_files: [sources/brochure.txt]
+client: 모아랩(가상)
+submission_deadline: null
+due_date: null
+scope_notes: 제품 소개 사이트 신규 제작. 받은 자료는 제품 소개서뿐이고, 요청 메모는 요청자가 확인함.
+known_constraints: []
+design_profile_hint: general
+reference_sites: []
+contact: 박가상(가상)

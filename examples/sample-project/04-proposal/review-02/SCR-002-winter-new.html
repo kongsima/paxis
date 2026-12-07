@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>겨울 신제품 — 누리베이커리 (시안 SCR-002)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-background); color: var(--color-text); font-family: var(--font-body-font-family); font-size: var(--font-body-font-size); line-height: var(--font-body-line-height); }
+  .page-header { padding: var(--space-xl) var(--space-md) var(--space-lg); text-align: center; }
+  .page-header__eyebrow { margin: 0 0 var(--space-sm); color: var(--color-secondary); font-size: var(--font-caption-font-size); font-weight: 700; }
+  .page-header__title { margin: 0 0 var(--space-sm); color: var(--color-primary-strong); font-size: var(--font-heading-1-font-size); line-height: var(--font-heading-1-line-height); }
+  .page-header__lead { margin: 0; color: var(--color-text-muted); }
+  .product-list { list-style: none; margin: 0; padding: 0 var(--space-md) var(--space-xl); display: grid; gap: var(--space-md); }
+  .product-card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-md); overflow: hidden; }
+  .product-card__photo { aspect-ratio: 1 / 1; background: var(--color-accent); }
+  .product-card__body { padding: var(--space-md); }
+  .product-card__name { margin: 0 0 var(--space-xs); font-size: var(--font-heading-2-font-size); line-height: var(--font-heading-2-line-height); }
+  .product-card__price { margin: 0 0 var(--space-sm); color: var(--color-primary); font-weight: 700; }
+  .product-card__label { margin: 0 0 var(--space-xs); color: var(--color-text-muted); font-size: var(--font-caption-font-size); font-weight: 400; }
+  .allergy-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+  .allergy-tags__item { border: 1px solid var(--color-secondary); color: var(--color-secondary); border-radius: var(--radius-pill); padding: var(--space-xs) var(--space-sm); font-size: var(--font-caption-font-size); }
+  @media (min-width: 600px) { .product-list { grid-template-columns: repeat(2, 1fr); gap: var(--space-lg); padding: 0 var(--space-lg) var(--space-xl); } }
+  @media (min-width: 960px) { .product-list { max-width: 1080px; margin: 0 auto; } }
+</style>
+</head>
+<body>
+  <header class="page-header">
+    <p class="page-header__eyebrow">WINTER NEW</p>
+    <h1 class="page-header__title">누리베이커리 겨울 신제품</h1>
+    <p class="page-header__lead">이번 겨울 새로 선보이는 6가지 빵을 소개합니다.</p>
+  </header>
+  <main>
+    <h2 class="visually-hidden" style="position:absolute;left:-9999px">신제품 목록</h2>
+    <ul class="product-list">
+      <li class="product-card">
+        <div class="product-card__photo" role="img" aria-label="제품 1 사진 자리(촬영본 전달 대기 — Q-002)"></div>
+        <div class="product-card__body">
+          <h3 class="product-card__name">제품 이름 1</h3>
+          <p class="product-card__price">가격 원고 대기</p>
+          <h4 class="product-card__label">알레르기 정보</h4>
+          <ul class="allergy-tags"><li class="allergy-tags__item">원고 대기</li></ul>
+        </div>
+      </li>
+      <li class="product-card">
+        <div class="product-card__photo" role="img" aria-label="제품 2 사진 자리(촬영본 전달 대기 — Q-002)"></div>
+        <div class="product-card__body">
+          <h3 class="product-card__name">제품 이름 2</h3>
+          <p class="product-card__price">가격 원고 대기</p>
+          <h4 class="product-card__label">알레르기 정보</h4>
+          <ul class="allergy-tags"><li class="allergy-tags__item">원고 대기</li></ul>
+        </div>
+      </li>
+      <li class="product-card">
+        <div class="product-card__photo" role="img" aria-label="제품 3 사진 자리(촬영본 전달 대기 — Q-002)"></div>
+        <div class="product-card__body">
+          <h3 class="product-card__name">제품 이름 3</h3>
+          <p class="product-card__price">가격 원고 대기</p>
+          <h4 class="product-card__label">알레르기 정보</h4>
+          <ul class="allergy-tags"><li class="allergy-tags__item">원고 대기</li></ul>
+        </div>
+      </li>
+      <li class="product-card">
+        <div class="product-card__photo" role="img" aria-label="제품 4 사진 자리(촬영본 전달 대기 — Q-002)"></div>
+        <div class="product-card__body">
+          <h3 class="product-card__name">제품 이름 4</h3>
+          <p class="product-card__price">가격 원고 대기</p>
+          <h4 class="product-card__label">알레르기 정보</h4>
+          <ul class="allergy-tags"><li class="allergy-tags__item">원고 대기</li></ul>
+        </div>
+      </li>
+      <li class="product-card">
+        <div class="product-card__photo" role="img" aria-label="제품 5 사진 자리(촬영본 전달 대기 — Q-002)"></div>
+        <div class="product-card__body">
+          <h3 class="product-card__name">제품 이름 5</h3>
+          <p class="product-card__price">가격 원고 대기</p>
+          <h4 class="product-card__label">알레르기 정보</h4>
+          <ul class="allergy-tags"><li class="allergy-tags__item">원고 대기</li></ul>
+        </div>
+      </li>
+      <li class="product-card">
+        <div class="product-card__photo" role="img" aria-label="제품 6 사진 자리(촬영본 전달 대기 — Q-002)"></div>
+        <div class="product-card__body">
+          <h3 class="product-card__name">제품 이름 6</h3>
+          <p class="product-card__price">가격 원고 대기</p>
+          <h4 class="product-card__label">알레르기 정보</h4>
+          <ul class="allergy-tags"><li class="allergy-tags__item">원고 대기</li></ul>
+        </div>
+      </li>
+    </ul>
+  </main>
+</body>
+</html>

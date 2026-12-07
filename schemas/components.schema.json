@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "03-design/components.yaml — 컴포넌트 목록(스타일 가이드 원본)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["components"],
+  "properties": {
+    "guide": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "version": { "type": "string", "description": "스타일 가이드 판(예: 1.0)" },
+        "basis": { "type": "string", "description": "기준 자료(예: KRDS 판본·키트 버전, 브랜드 가이드)" },
+        "principles": { "type": "array", "items": { "type": "string" }, "description": "디자인 원칙" },
+        "fonts": { "type": "array", "items": { "type": "string" }, "description": "웹폰트 CSS 주소(Google Fonts 등)" }
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "origin"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^CMP-\\d{3,4}$" },
+          "name": { "type": "string" },
+          "group": { "type": "string", "description": "묶음(버튼·입력·탐색·피드백·콘텐츠 등)" },
+          "origin": { "enum": ["official", "modified", "custom"], "description": "공식 그대로 / 허용 범위 변경 / 프로젝트 전용(KRDS 3구분, 일반 프로젝트는 기준 디자인 시스템 기준)" },
+          "source": { "type": "string", "description": "기준 컴포넌트 이름·출처" },
+          "change_reason": { "type": "string", "description": "modified·custom이면 필수: 바꾼·만든 이유" },
+          "description": { "type": "string" },
+          "usage": { "type": "array", "items": { "type": "string" }, "description": "쓰는 곳·규칙" },
+          "dont": { "type": "array", "items": { "type": "string" }, "description": "하지 말 것" },
+          "states": { "type": "array", "items": { "type": "string" } },
+          "tokens": { "type": "array", "items": { "type": "string" }, "description": "쓰는 토큰 이름(color.primary 등)" },
+          "a11y": { "type": "array", "items": { "type": "string" }, "description": "접근성 확인 항목" },
+          "screens": { "type": "array", "items": { "type": "string", "pattern": "^SCR-\\d{3,4}$" } },
+          "reqs": { "type": "array", "items": { "type": "string", "pattern": "^REQ-\\d{3,4}$" } },
+          "preview": { "type": "string", "description": "미리보기 HTML 조각(토큰 CSS 변수 사용 가능: var(--color-primary))" },
+          "preview_css": { "type": "string" },
+          "status": { "enum": ["draft", "review", "approved", "exception"], "description": "KRDS 적용·검증표 상태와 맞춤" }
+        }
+      }
+    }
+  }
+}

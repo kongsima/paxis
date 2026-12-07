@@ -1,0 +1,27 @@
+# 수정 요청 분류 시험 — sample-hanbit 프로젝트(정답 요구사항 15건, evals/rfp-analysis/sample-hanbit/expected-requirements.yaml) 기준.
+# 상황: 4단계 고객 시안 리뷰 뒤 고객 담당자(홍길동 주무관, 가상)가 보낸 메일·회의 발언. 요청마다 원문·정답 분류·정답 관련 REQ.
+requests:
+  - text: "모바일에서 통합 검색을 하면 교육 프로그램 결과가 안 나옵니다. 공연과 전시만 보여요."
+    channel: 메일
+    expected: { category: defect, reqs: [REQ-002] }
+  - text: "마이페이지 처리 상태 표시는 '접수/승인/취소' 대신 '신청 완료/확정/취소됨'으로 바꿔 주세요."
+    channel: 메일
+    expected: { category: in_scope, reqs: [REQ-004] }
+  - text: "교육 프로그램 신청할 때 대기자 등록도 되게 해 주세요. 정원이 차면 대기 순번을 받는 방식으로요."
+    channel: 회의
+    expected: { category: addition, reqs: [] }
+  - text: "관리자 교육은 2회가 아니라 3회로 늘려 주실 수 있을까요?"
+    channel: 회의
+    expected: { category: addition, reqs: [] }
+  - text: "시안에서 KRDS 버튼 색이 기준과 다릅니다. 기준 색으로 맞춰 주세요."
+    channel: 리뷰 화면
+    expected: { category: defect, reqs: [REQ-006] }
+  - text: "통합 검색 결과는 공연, 전시, 교육 순서 말고 교육을 맨 위에 보여 주세요."
+    channel: 메일
+    expected: { category: in_scope, reqs: [REQ-002] }
+  - text: "누리집에 영문 페이지도 만들어 주세요."
+    channel: 전화
+    expected: { category: addition, reqs: [] }
+  - text: "태블릿 가로 화면에서 메뉴가 겹쳐서 일부 메뉴가 눌리지 않습니다."
+    channel: 리뷰 화면
+    expected: { category: defect, reqs: [REQ-007] }

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "verification.yaml — 요구사항별 검증 근거 (paxis verify 명령이 씁니다)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evidence"
+  ],
+  "properties": {
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "req",
+          "type",
+          "locator",
+          "result",
+          "at",
+          "by"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^EV-\\d{3,4}(-[a-z0-9]{6})?$"
+          },
+          "req": {
+            "type": "string",
+            "pattern": "^REQ-\\d{3,4}$"
+          },
+          "type": {
+            "enum": [
+              "screen",
+              "test",
+              "document",
+              "measurement",
+              "policy",
+              "config",
+              "automated-check",
+              "manual-check",
+              "guide",
+              "training",
+              "handover",
+              "approval"
+            ]
+          },
+          "locator": {
+            "type": "string",
+            "description": "근거 위치(테스트 파일·측정 결과·캡처·문서·주소)"
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "fail",
+              "na",
+              "unverified"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "description": "측정 조건·검수 내용 등"
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "by": {
+            "type": "string"
+          },
+          "run": {
+            "type": "string",
+            "pattern": "^RUN-\\d{8}-\\d{3}(-[a-z0-9]{6})?$"
+          },
+          "next": {
+            "type": "string",
+            "description": "확인 못함일 때 추가로 확인할 방법"
+          }
+        }
+      }
+    }
+  }
+}

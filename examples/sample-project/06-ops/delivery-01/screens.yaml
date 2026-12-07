@@ -1,0 +1,35 @@
+# 화면 목록 — 2단계(/planning)에서 채웁니다.
+screens:
+  - id: SCR-001
+    name: 메인
+    path: /
+    kind: page
+    reqs: [REQ-003]
+    functions: [상단 배너(신제품 페이지 바로가기)]
+    audience: [일반 고객]
+    notes: 기존 브랜드 사이트 메인 — 이번 범위는 상단 배너 연결뿐(배너 이미지·문구 제작 주체는 Q-005)
+  - id: SCR-002
+    name: 겨울 신제품 소개
+    path: /winter-new
+    parent: SCR-001
+    kind: page
+    reqs: [REQ-001, REQ-002, REQ-005]
+    functions: [신제품 6종 목록, 제품별 사진·가격·알레르기 정보, 인스타그램 게시물 영역(검토 결과에 따라)]
+    audience: [일반 고객]
+    notes: 이번 일의 최우선 화면(INS-002 답변). 인스타그램 영역은 REQ-005 검토 후 반영 여부 결정(Q-007)
+  - id: SCR-003
+    name: 매장 위치 안내
+    path: /stores
+    parent: SCR-001
+    kind: page
+    reqs: []
+    functions: [매장 위치·안내(기존 내용 유지, 디자인 개선)]
+    audience: [일반 고객]
+    notes: REQ-004(디자인 요구사항) 대상 기존 화면 — 디자인 요구사항은 reqs에 붙이지 않음. 개선 범위는 Q-006
+  - id: SCR-004
+    name: 제품 정보 관리
+    kind: admin
+    reqs: [REQ-007]
+    functions: [신제품 정보(사진·가격·알레르기 정보) 수정]
+    audience: [마케팅 담당]
+    notes: 관리자는 마케팅 담당(INS-002 답변). 기존 관리자 화면 유무·방식은 Q-003, 구현 방식은 개발 리드 결정

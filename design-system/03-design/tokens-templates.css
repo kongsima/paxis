@@ -1,0 +1,96 @@
+/* 팀데스크 대시보드 템플릿 값 — 손으로 고치는 원본(tokens-dark.css와 같은 방식). 선택지 목록은 config/teamdesk-templates.yaml.
+   기본(paxis)은 tokens.css·tokens-dark.css 그대로라 여기에 없다. 아래 두 템플릿은 샘플(C:\web_directors\paxis-dashboard-skins, 최신 style.css — 가독성 개선본)의 값이며 밝게 고정이다.
+   같은 토큰 이름(--color-*)을 덮어써서 팀데스크의 모든 화면이 템플릿 색을 따르고, 템플릿 전용 표현(어두운 패널·입체 그림자·알약 메뉴)은 --tpl-* 토큰으로 둔다.
+   대비: 본문·보조 글자는 바탕·카드·옅은 칸 모두 4.5:1 이상(자가 시험 33번이 계산해 확인). */
+[data-template="ops"] {
+  color-scheme: light;
+  --color-background: #e5e9ec; --color-surface: #f6f8f9; --color-surface-subtle: #e8edeb; --color-border: #cbd4d9; --color-border-strong: #6f7c84;
+  --color-text-primary: #1f272b; --color-text-secondary: #4b5860; --color-primary: #2c3031; --color-primary-hover: #1a1e1f; --color-primary-subtle: #e4edd2;
+  --color-info: #0f5f8a; --color-info-subtle: #dfecf2; --color-success: #3f5f1e; --color-success-subtle: #e2e9dd; --color-warning: #8a4a12; --color-warning-subtle: #f3e7da; --color-danger: #a1261f; --color-danger-subtle: #f5e1de;
+  --color-ai: #23605a; --color-ai-subtle: #dcebe7; --color-accent-cyan: #4e6b25; --color-accent-cyan-subtle: #e4edd2; --color-accent-pink: #b0603c; --color-accent-pink-subtle: #f1e3db; --color-accent-violet-subtle: #e0e6e2; --color-track: #d9e0e2;
+  --radius-card: 24px; --radius-control: 14px;
+  --shadow-card: 6px 8px 19px #aebbc452, -5px -5px 16px #ffffffb3;
+  --tpl-on-primary: #ffffff; --tpl-accent: #d1ed8a; --tpl-accent-text: #55702a; --tpl-dot-muted: #b9c2c3; --tpl-dot-warn: #c9774f;
+  --tpl-nav-track: #dde2e3; --tpl-shadow-inset: inset 3px 3px 8px #b9c1c535, inset -3px -3px 8px #ffffff90; --tpl-shadow-raise: 0 4px 10px #12191c29; --tpl-shadow-icon: 3px 3px 8px #bac2c644, -3px -3px 7px #ffffffa8;
+  --tpl-edge: #ffffff73; --tpl-inner: #e8edeb; --tpl-inner-strong: #dfe5e2;
+  --tpl-dark: #252e29; --tpl-on-dark: #fcfef9; --tpl-on-dark-muted: #c4cec6; --tpl-dark-edge: #ffffff1f;
+  --tpl-chart-1: #657b56; --tpl-chart-2: #9fc25a; --tpl-chart-3: #b5c4b0; --tpl-chart-grid: #c3ccc6; --tpl-chart-mark: #d4e4bb;
+  --tpl-session: #e0e8da; --tpl-session-edge: #b9c8af;
+  --tpl-scrim: #29332c4d; --tpl-drawer-shadow: -20px 0 80px #26332c26;
+  --tpl-h1-size: 36px; --tpl-h1-weight: 480; --tpl-h1-tracking: -0.04em; --tpl-num-size: 42px; --tpl-num-weight: 480;
+  --tpl-ease: cubic-bezier(.22, 1, .36, 1);
+}
+[data-template="studio"] {
+  color-scheme: light;
+  --color-background: #e1e7df; --color-surface: #f4f7f0; --color-surface-subtle: #e6ece1; --color-border: #c9d3c4; --color-border-strong: #6c7967;
+  --color-text-primary: #222e25; --color-text-secondary: #4b584a; --color-primary: #30372f; --color-primary-hover: #1e241d; --color-primary-subtle: #dde6d6;
+  --color-info: #2e5e74; --color-info-subtle: #dde8ea; --color-success: #3d5c33; --color-success-subtle: #dfe8d8; --color-warning: #85501a; --color-warning-subtle: #f0e6d8; --color-danger: #a1261f; --color-danger-subtle: #f3e0dc;
+  --color-ai: #2f5e4f; --color-ai-subtle: #dbe8e1; --color-accent-cyan: #4f6b45; --color-accent-cyan-subtle: #dde6d6; --color-accent-pink: #a35c46; --color-accent-pink-subtle: #efe1da; --color-accent-violet-subtle: #dde6d6; --color-track: #d8e0d2;
+  --radius-card: 23px; --radius-control: 14px;
+  --shadow-card: 5px 7px 17px #a7b59b50, -4px -4px 14px #ffffffad;
+  --tpl-on-primary: #ffffff; --tpl-accent: #a9bc9b; --tpl-accent-text: #4f6b45; --tpl-dot-muted: #b9c2b4; --tpl-dot-warn: #c47c5a;
+  --tpl-nav-track: #dce2d8; --tpl-shadow-inset: inset 3px 3px 8px #b3bdac35, inset -3px -3px 8px #ffffff90; --tpl-shadow-raise: 0 4px 10px #12191c29; --tpl-shadow-icon: 3px 3px 8px #b3bdac44, -3px -3px 7px #ffffffa8;
+  --tpl-edge: #ffffff73; --tpl-inner: #e6ece1; --tpl-inner-strong: #dbe3d4;
+  --tpl-dark: #252e29; --tpl-on-dark: #fcfef9; --tpl-on-dark-muted: #c4cec6; --tpl-dark-edge: #ffffff1f;
+  --tpl-chart-1: #505e45; --tpl-chart-2: #8da27c; --tpl-chart-3: #b9c4b2; --tpl-chart-grid: #c3ccbf; --tpl-chart-mark: #d4dfc8;
+  --tpl-session: #e0e8da; --tpl-session-edge: #b9c8af;
+  --tpl-scrim: #29332c4d; --tpl-drawer-shadow: -20px 0 80px #26332c26;
+  --tpl-h1-size: 36px; --tpl-h1-weight: 480; --tpl-h1-tracking: -0.04em; --tpl-num-size: 42px; --tpl-num-weight: 480;
+  --tpl-ease: cubic-bezier(.22, 1, .36, 1);
+}
+[data-template="glass"] {
+  color-scheme: light;
+  --color-background: #eee6d9; --color-surface: #fbf8f2; --color-surface-subtle: #f1ece2; --color-border: #ded6c8; --color-border-strong: #7d7868;
+  --color-text-primary: #292b29; --color-text-secondary: #42453c; --color-primary: #31362e; --color-primary-hover: #20241e; --color-primary-subtle: #ece5d8;
+  --color-info: #2e5e74; --color-info-subtle: #dde8ea; --color-success: #3f5b35; --color-success-subtle: #dfe8d8; --color-warning: #85501a; --color-warning-subtle: #f2e6d6; --color-danger: #a1261f; --color-danger-subtle: #f5e0dc;
+  --color-ai: #2f5e4f; --color-ai-subtle: #dbe8e1; --color-accent-cyan: #8a4a2c; --color-accent-cyan-subtle: #f1e2d8; --color-accent-pink: #a35c46; --color-accent-pink-subtle: #efe1da; --color-accent-violet-subtle: #ece5d8; --color-track: #e4ddd0;
+  --radius-card: 20px; --radius-control: 14px;
+  --shadow-card: 0 4px 18px #4e3d2414, inset 0 1px 0 #ffffff88;
+  --tpl-on-primary: #ffffff; --tpl-accent: #bd6b45; --tpl-accent-text: #6b351d; --tpl-dot-muted: #b9b2a3; --tpl-dot-warn: #bd6b45;
+  --tpl-nav-track: #ebe4d6; --tpl-shadow-inset: inset 1px 1px 4px #1e2c1a12; --tpl-shadow-raise: 0 3px 8px #1e281b26; --tpl-shadow-icon: 0 2px 7px #6c51381c;
+  --tpl-edge: #ffffffcc; --tpl-inner: #f3eee5; --tpl-inner-strong: #e8e1d4;
+  --tpl-dark: #31362e; --tpl-on-dark: #fcfaf5; --tpl-on-dark-muted: #cfd2c6; --tpl-dark-edge: #ffffff1f;
+  --tpl-chart-1: #8f9c83; --tpl-chart-2: #c98a68; --tpl-chart-3: #c9c2b2; --tpl-chart-grid: #cfc8b8; --tpl-chart-mark: #efe2d4;
+  --tpl-session: #e3e9db; --tpl-session-edge: #bec8b0;
+  --tpl-scrim: #292d2440; --tpl-drawer-shadow: -12px 0 60px #3c2f1b30;
+  --tpl-h1-size: 32px; --tpl-h1-weight: 540; --tpl-h1-tracking: -0.04em; --tpl-num-size: 42px; --tpl-num-weight: 480;
+  --tpl-ease: cubic-bezier(.22, 1, .36, 1);
+  /* 유리 표현(반투명 층) — 글자는 흐리게 하지 않는다. 투명도 감소·블러 미지원이면 아래 단색으로 */
+  --tpl-glass: #fcfaf5e6; --tpl-glass-dock: #f8f3e6eb; --tpl-glass-top: #f7f1e9c7; --tpl-glass-solid: #faf6ed;
+  --tpl-canvas: linear-gradient(120deg, #ffffffa6 0%, #ffffff66 60%, #efe3d166 100%); --tpl-canvas-solid: #eee6d9; --tpl-canvas-shadow: 0 14px 60px #38261026, inset 0 1px 0 #ffffffe3;
+  --tpl-rail: #5f584cb8; --tpl-rail-on: #ffffff; --tpl-rail-active: #fffffff0; --tpl-orb: radial-gradient(circle at 32% 30%, #e4f6ea 0%, #8ba8b6 28%, #a69bd2 50%, #5b516e 78%);
+  /* 공간 배경: 샘플용으로 직접 구성한 정적 SVG(design-system/03-design/assets) — paxis desk가 data 주소로 넣는다. 승인된 배경으로 바꿔도 위 층의 가독성은 그대로 */
+  --tpl-bg-color: #c6b49e; --tpl-bg-image: url("assets/ambient-room.svg");
+}
+/* Project Journey — 기본 템플릿. 2026-12-04 참고 제작자 규칙(v7, Downloads/Web_Design_Implementation_Rules_FINAL.md — 참고 아티팩트 CSS에서 뽑은 정답 값)으로 맞춤
+   (검토안 C:/P.AXIS/docs/teamdesk-vs-pasix-rules-review.md 승인 — D1 원본 크기(10px 라벨만 12px), D2 활성 메뉴는 굵은 글자·알약은 마우스 올린 곳만, D3 Manrope + Pretendard만).
+   바탕 → 웜그레이 그룹(#eeedeb) → 흰 카드(경계 #ebe9e6)의 명도 계층, 웜블랙 글자·주 버튼, 보조 글자는 역할별 4단. */
+[data-template="journey"] {
+  color-scheme: light;
+  --font-family-base: "Manrope", "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --tpl-serif: var(--font-family-base);
+  --color-background: #f7f6f5; --color-surface: #ffffff; --color-surface-subtle: #efede9; --color-border: #e4e2df; --color-border-strong: #cfccc8;
+  --color-text-primary: #292827; --color-text-secondary: #6b6763; --color-primary: #292827; --color-primary-hover: #000000; --color-primary-subtle: #e9e7e1;
+  --color-info: #2f5878; --color-info-subtle: #e3eaf0; --color-success: #2f6a3e; --color-success-subtle: #e2eee4; --color-warning: #8a4f12; --color-warning-subtle: #f4e9da; --color-danger: #a1261f; --color-danger-subtle: #f6e1de;
+  --color-ai: #3d5a80; --color-ai-subtle: #e4e9f1; --color-accent-cyan: #3d5a80; --color-accent-cyan-subtle: #e4e9f1; --color-accent-pink: #a35c46; --color-accent-pink-subtle: #f1e4dd; --color-accent-violet-subtle: #e9e7e1; --color-track: #e6e4df;
+  --radius-card: 15px; --radius-control: 10px;
+  --shadow-card: none;
+  --tpl-on-primary: #ffffff; --tpl-accent: #292827; --tpl-accent-text: #3d5a80; --tpl-dot-muted: #c9c6bf; --tpl-dot-warn: #c47c5a;
+  --tpl-nav-track: #ebe9e6; --tpl-shadow-inset: none; --tpl-shadow-raise: none; --tpl-shadow-icon: none;
+  --tpl-edge: #ffffff00; --tpl-inner: #f7f6f5; --tpl-inner-strong: #ebe9e6;
+  --tpl-dark: #292827; --tpl-on-dark: #fafaf8; --tpl-on-dark-muted: #c9c7c0; --tpl-dark-edge: #ffffff1f;
+  --tpl-chart-1: #292827; --tpl-chart-2: #3d5a80; --tpl-chart-3: #c9c6bf; --tpl-chart-grid: #dedcd6; --tpl-chart-mark: #e4e9f1;
+  --tpl-session: #e4e9f1; --tpl-session-edge: #b9c6d6;
+  --tpl-scrim: #00000044; --tpl-drawer-shadow: -20px 0 80px #2928271f;
+  --tpl-h1-size: 32px; --tpl-h1-weight: 800; --tpl-h1-tracking: -1.2px; --tpl-num-size: 26px; --tpl-num-weight: 700;
+  --tpl-ease: cubic-bezier(.22, 1, .36, 1);
+  --font-page-title-font-size: 32px; --font-section-title-font-size: 22px; --font-body-font-size: 14px; --font-body-strong-font-size: 14px; --font-supporting-font-size: 13px; --font-caption-font-size: 12px; --font-stat-font-size: 26px; --font-item-title-font-size: 18px; --font-overline-font-size: 12px; --size-topbar: 72px;
+  --tpl-cover: #ebe8df; --tpl-cover-2: #d9d3c6; --tpl-cover-ink: #292827; --tpl-track: #eeedeb; --tpl-jbar: #ebe9e6; --tpl-node: #292827;
+  /* 규칙 v7 역할 토큰 — 보조 글자 4단(설명·라벨 = text-secondary #6b6763 — 참고 #77736f는 바탕 위 4.36:1이라 글자 대비 4.5:1 필수 기준에 맞춰 가장 가까운 값으로 올림 / 보조 #55514d / 메타·eyebrow #6f6b67 / 대표 영역 eyebrow·최하위 #73706b — 2026-12-06 담당자 결정으로 참고 값 #85817d·#a3a09b(3.2~3.9:1·2.1~2.6:1)를 글자 대비 4.5:1로 올림: 메타는 흰 카드·바탕·옅은 칸 모두 4.5 이상, 최하위는 흰 카드·바탕 위 4.5 이상) */
+  --tpl-ink-2: #55514d; --tpl-meta: #6f6b67; --tpl-subtle: #73706b;
+  --tpl-border-card: #ebe9e6; --tpl-header-line: #e6e4e1; --tpl-row-line: #f0efed; --tpl-surface-hover: #f3f2f0; --tpl-dialog-edge: #dddddd;
+  --tpl-shadow-button: 0 1px 3px #0000000f, 0 2px 8px #0000000a; --tpl-shadow-hover: 0 9px 28px #0000000d; --tpl-shadow-image-hover: 0 12px 34px #0000000d; --tpl-shadow-feature: 0 22px 52px #0000000f;
+  --tpl-radius-image: 12px; --tpl-radius-content: 18px; --tpl-radius-panel: 22px; --tpl-radius-feature: 25px; --tpl-radius-dialog: 28px; --tpl-radius-seg: 46px;
+  --tpl-scrollbar: #d3d0cb; --tpl-scrollbar-hover: #9d9995;
+  --tpl-ease-indicator: cubic-bezier(.65, 0, .35, 1);
+}

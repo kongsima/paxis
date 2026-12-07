@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "03-design/direction.yaml — 승인된 디자인 방향(DESIGN.md의 글 부분 원본)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "chosen",
+    "why",
+    "hierarchy",
+    "layout",
+    "typography"
+  ],
+  "properties": {
+    "chosen": {
+      "type": "string",
+      "pattern": "^DIR-[A-Z]$",
+      "description": "directions.yaml에서 선택한 방향"
+    },
+    "why": {
+      "type": "string",
+      "description": "사용자·목적과 이 방향을 고른 이유"
+    },
+    "priority_order": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "기준 적용 순서(기본: 필수·KRDS·브랜드 > 승인 방향 > 토큰·컴포넌트 > 화면 규칙 > 외부 참고)"
+    },
+    "hierarchy": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      },
+      "description": "정보 위계: 주요 메시지·행동·보조 정보 순서"
+    },
+    "layout": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      },
+      "description": "페이지 폭·그리드·정렬·밀도·반응형 변화"
+    },
+    "typography": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      },
+      "description": "한글·영문 글꼴, 제목·본문·숫자의 역할, 긴 한국어 제목 처리"
+    },
+    "imagery": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      },
+      "description": "사진·일러스트·아이콘 스타일과 쓰임"
+    },
+    "motion": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      },
+      "description": "목적·강도·움직임 줄이기 대응"
+    },
+    "terms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      },
+      "description": "용어 규칙(같은 것을 같은 말로)"
+    },
+    "states": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      },
+      "description": "상태 표현 규칙(빈 화면·로딩·오류·권한 제한)"
+    },
+    "dont": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      },
+      "description": "이 프로젝트에서 피할 것(판단 이유와 함께)"
+    },
+    "open_areas": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "열린 영역 — 새 표현을 탐색해도 되는 부분(구도·타이포 표현·이미지·모션 등)"
+    }
+  },
+  "$defs": {
+    "rule": {
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "강도 표시 없는 규칙(기본 권장으로 봄)"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rule",
+            "level"
+          ],
+          "properties": {
+            "rule": {
+              "type": "string",
+              "minLength": 1
+            },
+            "level": {
+              "enum": [
+                "required",
+                "default",
+                "open"
+              ],
+              "description": "필수 기준 / 기본 권장 / 열린 영역"
+            },
+            "scope": {
+              "type": "string",
+              "description": "적용 범위 — 어떤 화면·요소, 기법·강도·배치·구현 중 무엇에 대한 규칙인지"
+            },
+            "reason": {
+              "type": "string",
+              "description": "이 규칙이 왜 필요한가(근거: 요구사항·KRDS·접근성·브랜드·결정 번호)"
+            },
+            "source": {
+              "type": "string",
+              "description": "근거 번호(REQ·DEC·INS·KRDS 조항 등)"
+            },
+            "want": {
+              "type": [
+                "string",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "이 규칙이 구현하는 인상 — 브리프 brand.want·avoid의 word"
+            },
+            "avoid": {
+              "type": [
+                "string",
+                "array"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "이 규칙이 막아 주는 인상(피할 인상) — 브리프 brand.avoid의 word"
+            },
+            "from": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(INS|REF|PRN|DEC|REQ)-[0-9A-Za-z-]+$"
+              },
+              "description": "어디서 나왔는가 — 팀원의 말(INS)·참고(REF·PRN)·결정(DEC)·요구사항(REQ) 번호. 디자인 도출 과정 발표가 이 연결을 따라간다"
+            }
+          },
+          "if": {
+            "properties": {
+              "level": {
+                "const": "required"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason",
+              "scope"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

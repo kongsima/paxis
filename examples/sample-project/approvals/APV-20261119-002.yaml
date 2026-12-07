@@ -1,0 +1,55 @@
+# P.AXIS 승인 묶음
+approval_id: APV-20261119-002
+task_key: 02-planning:ia:main
+run_id: RUN-20261119-002
+stage: 02-planning
+inputs:
+  - path: requirements.yaml
+    commit: f8fbad2a15c72173e2a248fca6383fce12ba6508
+    sha256: a86ca31ee7507cca7b83da9c95deb8667b750410a31e9833611c790e5fad472e
+  - path: project.yaml
+    commit: null
+    sha256: ef7f5d5b6eeb4233d90bd21217ea4aa13499343dd38a569bb912a0269929e542
+source_commit: f8fbad2a15c72173e2a248fca6383fce12ba6508
+artifacts:
+  - locator: screens.yaml
+    archive: null
+    sha256: 371a68144eb2bd765c3dd8b829d6593a588e0972684cacbbb836336591193851
+    deploy_url: null
+  - locator: 02-planning/functional-spec.md
+    archive: null
+    sha256: 2fdd477ed987ac6b6baa7588d4573f65214f2ad2d4534274b1d6779d09c78be7
+    deploy_url: null
+  - locator: 02-planning/architecture.md
+    archive: null
+    sha256: 52b9a8cbaf2b3443bc450e641db0221ffc4f1eb7b0cc6e6662a1c0b85bab0985
+    deploy_url: null
+  - locator: project.yaml
+    archive: null
+    sha256: prj:0424a153352b15e8c1dddbd0beee849dadaa213672fb679cc369db5546ee85ca
+    deploy_url: null
+checks:
+  - name: rubric
+    result: pass
+    detail: 연결3 구조3 근거3 기능정의3 수치3 아키텍처3
+  - name: schema
+    result: pass
+approver: 기획리드
+approved_at: 2026-11-19T01:57:10.904Z
+conditions: []
+client_evidence: null
+status: approved
+invalidated_by:
+  requirements:
+    - REQ-001
+    - REQ-002
+    - REQ-003
+    - REQ-005
+    - REQ-007
+  req_hashes:
+    REQ-001: 3146e5dc5565e712303b66179aa58812cb9639408fbf9668896f434d9f16785c
+    REQ-002: 27676c6620c0362f69bef687f1570dbe676fe7d34e51d153bff730435aaa27d9
+    REQ-003: a8d0d329f192544ab31a77593135f425e3a388adffae26cdad04d27db9b9ee2a
+    REQ-005: 4352a4365b72772f3f6152a4174f797a372c249eee835f4de92d365a60bee9b7
+    REQ-007: dbfc2d77804f058356dd3d897035c5839a408d40dbbd4219a4ff1ccedcb8a404
+  tokens: false

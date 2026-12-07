@@ -1,0 +1,96 @@
+# 편집 계획(process-client) — 파생 기록(사실 원본 아님). 도구 초안(--draft-plan) 위에 Claude가 결론(say)·설명(body)·문장 종류(kind)·화면 설명 표시(marks)·확대(crop·focus)·협의 주제(groups)를 기록에 근거해 씀.
+# 숫자·상태·원문은 적지 않는다(그릴 때마다 기록에서 읽음). 예시 프로젝트용 — 사람 확인(reviewed_by)이 비어 있으므로 결과물은 ‘검토본’으로 표시된다.
+kind: process-client
+based_on:
+  - file: 03-design/directions.yaml
+    sha256: a6b29eb9b309922587e53dc0586ed1b963a264aedde5e49e73fb24152d1a46a1
+  - file: 03-design/direction.yaml
+    sha256: eff785247f2db324b71b520c85a1385294a5109e53f29bf6e605da50e07f7f08
+  - file: briefs/03-design.yaml
+    sha256: 96b07cc2997270910a6e9c18e4fb0bb7acf4556677917d57c5a0aa8b7a135a8a
+  - file: change-requests.yaml
+    sha256: 04a4d22c4fcb9305eaec9a3499ae5918407be828e7a869536ef55b180795520f
+drafted_by: paxis
+edited_by: Claude
+reviewed_by: null
+parts: {}
+slides:
+  - id: cover
+    layout: cover
+    kind: grounded_explanation
+    cover_title: |-
+      요청의 느낌을
+      화면의 기준으로.
+    cover_sub: 사진, 제목, 여백을 어떻게 정했는지 보여 드립니다. 처음 고른 방향부터 수정된 시안까지 이어 봅니다.
+  - id: final
+    layout: hero
+    part: 확정한 방향
+    kind: grounded_explanation
+    say: 제품 사진을 먼저 보게 했습니다
+    body: 고객 요청(제품 사진 크게)과 겨울 신제품의 첫인상을 우선했다.
+    marks:
+      - x: 29
+        y: 24
+        text: 큰 제품 사진 — 첫 화면 너비의 절반 이상
+      - x: 55
+        y: 16
+        text: 신제품 이름과 짧은 설명
+      - x: 50
+        y: 61
+        text: 둥근 제품 카드 — 이름과 가격(초기 디자인 3열)
+  - id: direction
+    layout: versus
+    part: 선택의 근거
+    kind: grounded_explanation
+    say: 사진 크기와 첫인상에 더 잘 맞는 방향
+    body: "고른 이유: 고객 요청(사진 크게)과 겨울 신제품 첫인상을 우선  ·  감수한 점: 한 화면에 보이는 제품 수가 줄어 목록은 스크롤로 봄"
+    refs:
+      - INS-018-gv664v
+      - DEC-005-d8allb
+      - CR-001
+  - id: variant-V1
+    layout: versus
+    part: 제목의 표현
+    kind: grounded_explanation
+    say: 크기로 또렷하게, 굵기는 가볍게
+    body: "고른 이유: 크게 보이되 부드러운 인상"
+    crop:
+      x: 54
+      y: 9
+      w: 36
+      h: 27
+    refs:
+      - INS-020-ux9lly
+      - DEC-006-m41775
+  - id: impression-1
+    layout: quote
+    part: 감각을 화면으로
+    kind: grounded_explanation
+    say: 부드러운 인상도, 선명한 색도 함께
+    marks: []
+    focus:
+      x: 2
+      y: 46
+      w: 50
+      h: 29
+    refs:
+      - INS-019-jl4sr1
+      - INS-021-erskkw
+  - id: versions
+    layout: flow
+    part: 방향에서 수정 시안까지
+    kind: fact_summary
+    say: 제품 중심은 유지하고, 사진 비중을 더 키웠습니다
+    refs:
+      - 04-proposal/review-01/manifest.yaml
+      - 04-proposal/review-02/manifest.yaml
+      - CR-001
+      - CR-002
+  - id: carry
+    layout: compare
+    part: 다음 디자인의 기준
+    kind: fact_summary
+    say: 유지할 것과 더 다듬을 것을 나눕니다
+reader: 고객 담당자
+question: 요청이 어떤 해석과 선택을 거쳐 화면이 되었는가
+action: 유지할 기준과 확인할 질문에 답함

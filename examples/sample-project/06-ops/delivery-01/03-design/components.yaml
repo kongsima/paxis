@@ -1,0 +1,64 @@
+guide:
+  title: 누리베이커리 신제품 페이지 디자인 스타일 가이드
+  version: "1.0"
+  basis: 프로젝트 자체 토큰(tokens/nuri.tokens.json) — 기준 디자인 시스템 없음(general). 브랜드 가이드 미수령
+  principles:
+    - 따뜻하고 깔끔한 베이커리 느낌 — 크림 배경, 갈색 주색, 넉넉한 여백
+    - 제품이 주인공 — 사진 → 이름 → 가격 → 알레르기 정보 순서로 읽힌다
+    - 모바일에서 먼저 설계하고 넓은 화면에서 칸을 늘린다
+  fonts:
+    - https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css
+components:
+  - id: CMP-001
+    name: 기본 버튼
+    group: 버튼
+    origin: official
+    source: HTML 기본 button·a 요소(토큰 값만 적용)
+    description: 화면의 주된 행동 하나(신제품 보러 가기)에 쓴다.
+    usage: [한 영역에 하나, 문구는 동사로 끝낸다]
+    states: [기본, 호버, 포커스, 눌림]
+    tokens: [color.primary, color.primary-strong, color.text-inverse, radius.pill, space.md]
+    a11y: [명도 대비 4.5:1 이상, 키보드 포커스 표시, 최소 터치 영역 44px]
+    screens: [SCR-001, SCR-002]
+    reqs: [REQ-003]
+    preview: '<a href="#" style="display:inline-block;background:var(--color-primary);color:var(--color-text-inverse);border-radius:var(--radius-pill);padding:12px var(--space-lg);text-decoration:none;font-weight:700">신제품 보러 가기</a>'
+    status: review
+  - id: CMP-002
+    name: 신제품 배너
+    group: 탐색
+    origin: custom
+    change_reason: 기준 디자인 시스템이 없어 새로 만듦. 메인 상단에서 신제품 페이지로 바로 가는 영역(REQ-003)
+    description: 메인 상단에 겨울 신제품 소식과 바로가기 버튼을 보여 준다.
+    states: [기본, 포커스]
+    tokens: [color.accent, color.primary-strong, radius.md, space.lg]
+    a11y: [배너 전체가 하나의 링크, 이미지가 없어도 문구로 뜻이 통함]
+    screens: [SCR-001]
+    reqs: [REQ-003]
+    preview: '<div style="background:var(--color-accent);border-radius:var(--radius-md);padding:var(--space-lg);color:var(--color-primary-strong)"><strong>겨울 신제품 6종</strong><br>지금 만나 보세요 →</div>'
+    status: draft
+  - id: CMP-003
+    name: 제품 카드
+    group: 콘텐츠
+    origin: custom
+    change_reason: 기준 디자인 시스템이 없어 새로 만듦. 제품마다 사진·가격·알레르기 정보를 한 카드에 보여 줌(REQ-002)
+    description: 신제품 하나의 사진·이름·가격·알레르기 정보를 보여 준다.
+    states: [기본, 사진 없음(자리 표시)]
+    tokens: [color.surface, color.line, color.text, color.text-muted, radius.md, space.md]
+    a11y: [사진에 대체 텍스트, 가격·알레르기 정보는 글자로 제공, 제목은 h3]
+    screens: [SCR-002]
+    reqs: [REQ-002]
+    preview: '<div style="width:220px;background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius-md);overflow:hidden"><div style="aspect-ratio:1/1;background:var(--color-accent)"></div><div style="padding:var(--space-md)"><strong>제품 이름</strong><br><span style="color:var(--color-primary)">0,000원</span><br><small style="color:var(--color-text-muted)">알레르기: 밀·우유</small></div></div>'
+    status: draft
+  - id: CMP-004
+    name: 알레르기 꼬리표
+    group: 콘텐츠
+    origin: custom
+    change_reason: 기준 디자인 시스템이 없어 새로 만듦. 알레르기 유발 성분을 글자 꼬리표로 표시(색만으로 구분하지 않음)
+    description: 제품의 알레르기 유발 성분을 하나씩 꼬리표로 보여 준다.
+    states: [기본]
+    tokens: [color.secondary, color.surface, radius.pill, space.xs, space.sm]
+    a11y: [목록(ul)으로 제공, "앞에 '알레르기 정보' 글자 제목"]
+    screens: [SCR-002]
+    reqs: [REQ-002]
+    preview: '<span style="display:inline-block;border:1px solid var(--color-secondary);color:var(--color-secondary);border-radius:var(--radius-pill);padding:var(--space-xs) var(--space-sm)">밀</span>'
+    status: draft

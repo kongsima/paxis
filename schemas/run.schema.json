@@ -1,0 +1,463 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "runs/RUN-*.yaml — 실행 기록",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "task_key",
+    "mode",
+    "skill",
+    "executor",
+    "started_at",
+    "updated_at",
+    "status",
+    "inputs",
+    "outputs",
+    "events"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^RUN-\\d{8}-\\d{3}(-[a-z0-9]{6})?$"
+    },
+    "task_key": {
+      "type": "string",
+      "pattern": "^(01-rfp|02-planning|03-design|04-proposal|05-dev|06-ops):[A-Za-z0-9._-]+:[A-Za-z0-9._-]+$"
+    },
+    "mode": {
+      "enum": [
+        "resume",
+        "revise",
+        "new_variant",
+        "first"
+      ]
+    },
+    "skill": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+@\\d+\\.\\d+\\.\\d+$"
+    },
+    "model": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "executor": {
+      "type": "string",
+      "minLength": 1
+    },
+    "brief": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ended_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "queued",
+        "running",
+        "checking",
+        "review",
+        "approved",
+        "changes_requested",
+        "failed",
+        "cancelled",
+        "needs_review"
+      ]
+    },
+    "last_step": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parent_run": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "commit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^((req|prj):|ver:\\d+:)?[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "locator"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "file",
+              "figma",
+              "artifact",
+              "deploy",
+              "other"
+            ]
+          },
+          "locator": {
+            "type": "string"
+          },
+          "external_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^((req|prj):|ver:\\d+:)?[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "fail",
+              "skip",
+              "conditional"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "result"
+        ]
+      }
+    },
+    "failure": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "at",
+          "event"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "event": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "instructions": {
+      "type": "array",
+      "description": "팀원이 한 말(지시·수정 지시·의견·답변) 원문",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "at",
+          "by",
+          "kind",
+          "text"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "by": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "start",
+              "revise",
+              "feedback",
+              "answer"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^INS-\\d{3,4}(-[a-z0-9]{6})?$"
+          },
+          "result": {
+            "enum": [
+              "applied",
+              "partial",
+              "rejected",
+              "deferred"
+            ]
+          },
+          "owner": {
+            "type": "string",
+            "description": "미룸(deferred)일 때 맡을 사람"
+          },
+          "when": {
+            "type": "string",
+            "description": "미룸(deferred)일 때 할 시점(예: 5단계 개발 때)"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "resolved_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolved_by": {
+            "type": "string"
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "asked": {
+            "type": "string",
+            "description": "answer일 때 우리가 물은 말"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "실제로 받은 시각(실행 밖에서 받은 의견을 나중에 기록할 때)"
+          },
+          "channel": {
+            "type": "string",
+            "description": "받은 경로(회의·메신저·메일·전화 등)"
+          },
+          "source": {
+            "type": "string",
+            "description": "원문 위치(회의록·메일 파일 경로 등)"
+          },
+          "after_close": {
+            "type": "boolean",
+            "description": "승인·검토 대기인 실행에 나중에 붙은 의견 — 다음 수정 회차로 넘김"
+          },
+          "cause": {
+            "enum": [
+              "input",
+              "direction",
+              "method",
+              "generation",
+              "scope"
+            ],
+            "description": "수정 원인: 입력 부족 / 방향 / 제작 방식 / 생성 품질 / 고객 범위 변경"
+          },
+          "order": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "작업 요청 양식 — 기준 버전·유지·변경·재량·대상·완료 근거",
+            "properties": {
+              "basis": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "도구가 자동 기록하는 기준 버전(최신 03-design 승인·direction.yaml 지문)"
+              },
+              "mode": {
+                "enum": [
+                  "explore",
+                  "build"
+                ],
+                "description": "탐색 요청 / 확정 방향 구현 요청"
+              },
+              "keep": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "change": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "free": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "targets": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "done_when": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "source_uid": {
+            "type": "string",
+            "description": "참여 창구 원본 의견 ID(UUID) — 같은 의견이 두 번 기록되지 않게"
+          },
+          "approval": {
+            "type": "string",
+            "pattern": "^APV-[A-Za-z0-9_-]+$",
+            "description": "팀데스크 검토 화면(「고쳐 주세요」·「질문 있어요」)에서 보낸 글이면 그 승인 번호"
+          },
+          "region": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "image",
+              "rect"
+            ],
+            "description": "디렉팅 보드의 참고 영역 표시 — 이미지와 사각형(이미지 대비 %, x·y·너비·높이)",
+            "properties": {
+              "image": {
+                "type": "string",
+                "description": "아티팩트 자산 주소(/_blob/…) 또는 참고 자료 주소"
+              },
+              "label": {
+                "type": "string",
+                "description": "참고 자료 이름(올린 사람이 적음)"
+              },
+              "rect": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "ref": {
+                "type": "string",
+                "pattern": "^REF-\\d+$",
+                "description": "브리프 참고 자료 번호(보드에서 브리프 참고를 골라 짚었을 때)"
+              }
+            }
+          },
+          "reaction": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "direction",
+              "stance"
+            ],
+            "description": "디렉팅 보드의 방향 후보 반응(좋아요·우려) — 결정이 아님",
+            "properties": {
+              "direction": {
+                "type": "string",
+                "pattern": "^DIR-[A-Z]$"
+              },
+              "stance": {
+                "enum": [
+                  "like",
+                  "concern"
+                ]
+              }
+            }
+          },
+          "reading": {
+            "type": "string",
+            "description": "Claude가 이 말을 어떻게 읽었는가(해석 한 줄) — instruction result --reading"
+          },
+          "public": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "by",
+              "at"
+            ],
+            "description": "고객용 자료에 공개할 정제된 표기(원문은 공개하지 않음) — instruction share --public",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 2
+              },
+              "by": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "description": "실행을 시작할 때 Claude에게 넘긴 해석의 전달본(3단계) — 브리프 해석·참고·제안·가정·열린 영역의 그때 모습과 지문. 브리프가 나중에 바뀌어도 무엇을 넘겼는지 남는다",
+      "additionalProperties": true
+    }
+  }
+}

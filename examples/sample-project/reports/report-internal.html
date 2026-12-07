@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프로젝트 보고서</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* P.AXIS UI 토큰값(design-system/tokens/paxis-ui.tokens.json)과 같은 색·라운드·그림자. 다크 모드는 보고서에만 둔다 */
+  :root { --bg: #F7F8FA; --panel: #fff; --subtle: #F2F4F7; --line: #E5E7EF; --text: #202331; --muted: #5F6678; --accent: #6D28D9; --track: #ECEAF4; --ok: #15803D; --ok-bg: #DCFCE7; --bad: #B91C1C; --bad-bg: #FEE2E2; --warn: #B45309; --warn-bg: #FEF3C7; --shadow: 0 8px 28px #4F2AA314; --r-card: 16px; --r-ctl: 10px; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #12151a; --panel: #1a1e25; --subtle: #222731; --line: #2b313b; --text: #e7eaee; --muted: #9aa4b2; --accent: #b79cf7; --track: #2b313b; --shadow: none; --ok: #5cc995; --ok-bg: #173225; --bad: #f2786d; --bad-bg: #3b1c1a; --warn: #f0a94b; --warn-bg: #3a2a12; } }
+  * { box-sizing: border-box; }
+  html, body { overflow-x: hidden; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 "Pretendard", "Malgun Gothic", system-ui, sans-serif; }
+  header.rp-head { background: var(--panel); border-bottom: 1px solid var(--line); padding: 24px 16px 20px; }
+  
+  .rp-kicker { margin: 0; color: var(--accent); font-size: 13px; font-weight: 600; }
+  .rp-title { margin: 4px 0; font-size: 28px; font-weight: 700; line-height: 1.3; }
+  .rp-meta { margin: 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  main.rp-main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+  .rp-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; list-style: none; margin: 0 0 24px; padding: 0; }
+  .rp-kpis li { background: var(--panel); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 16px 20px; }
+  .rp-kpis strong { display: block; font-size: 28px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .rp-kpis span { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; font-weight: 600; }
+  section.rp-sec { background: var(--panel); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 16px; margin-bottom: 24px; }
+  .rp-sec h2 { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+  .rp-lead { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+  .rp-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); white-space: nowrap; font-size: 12px; font-weight: 600; background: var(--subtle); border-bottom: 0; }
+  th:first-child { border-radius: var(--r-ctl) 0 0 var(--r-ctl); } th:last-child { border-radius: 0 var(--r-ctl) var(--r-ctl) 0; }
+  tr:last-child td { border-bottom: 0; }
+  .chip { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 500; background: var(--subtle); color: var(--muted); white-space: nowrap; }
+  .chip.ok { background: var(--ok-bg); color: var(--ok); } .chip.bad { background: var(--bad-bg); color: var(--bad); } .chip.warn { background: var(--warn-bg); color: var(--warn); }
+  .rp-stages { display: grid; grid-template-columns: 1fr; gap: 16px 12px; list-style: none; margin: 0; padding: 0; }
+  .rp-stages li { position: relative; padding: 16px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; align-content: flex-start; }
+  .rp-stages li::before { content: ""; position: absolute; inset: 0 0 auto; height: 8px; border-radius: 4px; background: var(--track); }
+  .rp-stages li[data-s="done"]::before { background: var(--accent); } .rp-stages li[data-s="current"]::before { background: #1FB6E0; }
+  .rp-stages b { flex-basis: 100%; }
+  .rp-small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+  .rp-h3 { margin: 20px 0 8px; font-size: 15px; font-weight: 700; }
+  .rp-conds { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .rp-conds li { background: var(--warn-bg); border-radius: var(--r-ctl); padding: 12px 16px; }
+  .rp-conds .rp-quote { border-left-color: var(--warn); color: var(--text); }
+  .rp-stages b { display: block; }
+  .rp-shots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .rp-shots img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line, #e5e7ef); display: block; }
+  .rp-bar { height: 8px; background: var(--track); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .rp-bar span { display: block; height: 100%; background: var(--accent); }
+  .rp-quote { margin: 4px 0 0; padding-left: 10px; border-left: 3px solid var(--line); color: var(--muted); white-space: pre-wrap; }
+  .rp-foot { color: var(--muted); font-size: 13px; text-align: center; padding: 8px 16px 32px; }
+  @media (min-width: 640px) { section.rp-sec { padding: 20px 24px; } header.rp-head { padding: 32px max(24px, calc((100% - 1100px) / 2 + 24px)) 24px; } main.rp-main { padding: 24px; } .rp-kpis { grid-template-columns: repeat(3, 1fr); } .rp-stages { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 960px) { .rp-kpis { grid-template-columns: repeat(6, 1fr); } .rp-stages { grid-template-columns: repeat(6, 1fr); } }
+  @media print { body { background: #fff; } section.rp-sec, .rp-kpis li { box-shadow: none; border: 1px solid var(--line); } section.rp-sec, .rp-kpis li { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header class="rp-head">
+  <p class="rp-kicker" id="rp-kicker"></p>
+  <h1 class="rp-title" id="rp-title">프로젝트 보고서</h1>
+  <p class="rp-meta" id="rp-meta"></p>
+</header>
+<main class="rp-main" id="rp-main"></main>
+<p class="rp-foot" id="rp-foot"></p>
+<script type="application/json" id="rp-data">{"audience":"internal","generated":"2026-11-20 09:46","project":{"name":"누리베이커리 신제품 페이지(통합 시험)","client":"누리베이커리(가상)"},"case_study":null,"screens":[],"current_stage":"6 납품·운영 승인 완료","period":{"from":"2026-11-19","to":"2026-11-20","days":2},"kpis":{"reqs":8,"verified":2,"stages_approved":6,"crs":2,"crs_confirmed":1,"reject_rate":25,"instr_rate":71},"stages":[{"stage":"01-rfp","label":"1 요청 분석","runs":1,"approval":{"id":"APV-20261119-001","approver":"PM","approved_at":"2026-11-19","client_evidence":false,"conditions":[],"open_checks":[]}},{"stage":"02-planning","label":"2 기획","runs":1,"approval":{"id":"APV-20261119-002","approver":"기획리드","approved_at":"2026-11-19","client_evidence":false,"conditions":[],"open_checks":[]}},{"stage":"03-design","label":"3 디자인","runs":2,"approval":{"id":"APV-20261119-004","approver":"아트디렉터","approved_at":"2026-11-19","client_evidence":false,"conditions":[],"open_checks":[]}},{"stage":"04-proposal","label":"4 고객 시안","runs":2,"approval":{"id":"APV-20261119-005","approver":"아트디렉터","approved_at":"2026-11-19","client_evidence":true,"conditions":[],"open_checks":[]}},{"stage":"05-dev","label":"5 개발","runs":1,"approval":{"id":"APV-20261119-006","approver":"개발리드","approved_at":"2026-11-19","client_evidence":false,"conditions":["검증 미완료 6건(REQ-002 원고 반영","REQ-003·004·005·007 범위 결정","REQ-008 공개)은 6단계 전 해소"],"open_checks":["verification: 검증 미완료(통과 아님): 완료 2/전체 8 — 실패 REQ-002(원고·사진 미수령 Q-002·Q-004), 미구현 REQ-003·004·005·007, 6단계 예정 REQ-008. fail로는 검토 대기로 넘길 수 없어 skip으로 두고 개발 리드 조건부 판단에 넘김"]}},{"stage":"06-ops","label":"6 납품·운영","runs":5,"approval":{"id":"APV-20261119-008","approver":"PM","approved_at":"2026-11-19","client_evidence":true,"conditions":[],"open_checks":["verification: 검증 미완료(통과 아님): 완료 2/8, 미완료 REQ-002·003·004·005·007·008"]}}],"req_types":[{"type":"feature","n":4,"must":3,"verified":1},{"type":"content","n":1,"must":1,"verified":0},{"type":"design","n":2,"must":1,"verified":1},{"type":"delivery","n":1,"must":1,"verified":0}],"cr":{"defect":0,"in_scope":1,"addition":1,"accept":1,"defer":0,"quote":1,"reject":0,"avg_days":0,"items":[{"id":"CR-001","text":"제품 사진을 더 크게 보여 주세요.","category":"범위 내 수정","decision":"반영","status":"고객 확인"},{"id":"CR-002","text":"가격 옆에 할인 표시도 넣어 주세요.","category":"추가 요청","decision":"별도 견적","status":"종료"}]},"prompts":{"total":17,"applied":12,"partial":3,"rejected":1,"open":1,"items":[{"id":"INS-001","by":"이피엠","kind":"시작 지시","text":"누리베이커리 요청 정리해 줘.","result":"반영","outcome":"요청 메모·덧붙임 메일에서 요구사항 8건(필수 6)과 질문 8건을 정리. 12월 1일 공개는 메일로 12월 3일로 바뀌어 12월 3일만 요구사항으로 둠. 사진 촬영은 요청자 일이라 질문(Q-002)으로"},{"id":"INS-002","by":"김기획","kind":"시작 지시","text":"기획 진행해 줘.","result":"반영","outcome":"IA·화면 목록(4화면: 페이지3·관리자1), 기능정의, 아키텍처 검토(제안 A/B/C, 확정하지 않음)를 작성. feature·content 4건 모두 화면 연결"},{"id":"INS-003","by":"김기획","kind":"답변","text":"주 사용자는 일반 고객, 관리자는 마케팅 담당. 신제품 소개가 제일 중요해. 기술은 개발 리드가 정해.","result":"반영","outcome":"주 사용자 일반 고객·관리자 마케팅 담당을 화면 audience에, 신제품 소개 최우선을 SCR-002 notes와 기능정의에 반영. 기술은 확정하지 않고 개발 리드 결정 항목으로 constraints.notes·architecture.md에 적음"},{"id":"INS-004","by":"박디자인","kind":"시작 지시","text":"디자인 시스템이랑 신제품 페이지 시안 하나.","result":"반영","outcome":"토큰(DTCG 25개)·컴포넌트 4개·스타일 가이드와 신제품 페이지(SCR-002) 코드 시안 1개를 만듦. 제품 이름·가격·알레르기 원고와 사진이 없어 자리 표시로 둠(Q-002·Q-004)"},{"id":"INS-005","by":"박디자인","kind":"답변","text":"경로 B. 따뜻하고 깔끔한 베이커리 느낌, 주색은 갈색 계열.","result":"반영","outcome":"project.yaml design_path를 B로 바꾸고, 크림 배경·갈색 주색(#7A4A2A)·넉넉한 여백으로 토큰과 시안을 만듦"},{"id":"INS-006","by":"박디자인","kind":"시작 지시","text":"고객한테 1차 시안 보여 줘.","result":"반영","outcome":"1차 리뷰 묶음(review-01)을 만들고 고객 회신 2건을 CR-001·CR-002로 접수·분류, PM 결정(반영·견적)과 피드백 분류표 작성"},{"id":"INS-007","by":"박디자인","kind":"답변","text":"신제품 페이지 시안 하나, 확인할 것은 색 느낌과 제품 정보 배치, 회신 기한 12월 1일.","result":"일부 반영","outcome":"시안 1개(SCR-002)·확인할 것 2개(색 느낌·제품 정보 배치)·회신 기한 2026-12-01로 리뷰 묶음 1회차를 만듦. 우리 쪽 담당자·전달 방법은 답에 없어 담당은 지시한 아트디렉터로 적고 전달 방법은 미정으로 둠"},{"id":"INS-008","by":"이가상","kind":"수정 지시","text":"제품 사진을 더 크게 보여 주세요.","result":"반영","outcome":"CR-001 반영: 제품 사진 비율을 4:3에서 1:1로 키우고 넓은 화면의 3칸 배치를 없애 2칸으로 둠(사진이 더 크게 보임). 토큰 변경 없음. 주의: 시작 지시에 고객 요청 원문을 넣었음(수정 요청 반영 실행의 지시 기록 규칙이 스킬에 없음)"},{"id":"INS-009","by":"박디자인","kind":"수정 지시","text":"고객한테 1차 시안 보여 줘.","result":"반영","outcome":"CR-001 반영 시안으로 2회차 리뷰 묶음(review-02)을 만들고 고객 승인 회신을 sources/approvals/client-ok-1.txt로 보관. 주의: 2회차 시작 지시가 따로 없어 1회차 지시를 다시 적음"},{"id":"INS-010","by":"최개발","kind":"시작 지시","text":"구현하고 검증 근거 남겨 줘.","result":"일부 반영","outcome":"신제품 페이지(SCR-002)를 구현하고 모든 요구사항에 검증 근거를 남김(EV-001~011). 검증 완료는 2/8 — REQ-002는 원고·사진 미수령으로 fail, REQ-003·004·005·007은 범위·결정 때문에 미구현(na와 이유), REQ-008은 6단계 예정"},{"id":"INS-011","by":"최개발","kind":"답변","text":"정적 HTML로, 테스트는 브라우저 수동 확인과 간단한 자동 검사로.","result":"반영","outcome":"정적 HTML(05-dev/site/index.html, tokens.css 사본)로 구현하고, 크롬 헤드리스 캡처(375·1280px) 확인과 node 자동 검사(05-dev/tests/check-site.mjs)로 근거를 남김. project.yaml constraints.notes에 구성 방식·테스트 방식 기록. 정적 HTML 결정으로 관리자 화면(REQ-007)은 만들지 않음"},{"id":"INS-012","by":"이피엠","kind":"시작 지시","text":"납품 준비해 줘.","result":"일부 반영","outcome":"운영가이드·인수인계서 작성, 납품 묶음 1차(delivery-01, 승인 5건·파일 32개), 고객 검수 회신 보관(sources/approvals/acceptance.txt). 교육 기록은 실시하지 않아 만들지 않음. 검증 미완료 6건은 인수인계서 남은 일에 적음"},{"id":"INS-013","by":"이피엠","kind":"답변","text":"(답 없음 — 대본에 납품 형식·교육 일정·하자보수 시작일 답이 없음. 교육은 실시하지 않음)","result":"반영 안 함","outcome":"PM 답이 없어 납품 형식·하자보수 기간을 정하지 못함. 교육은 실시하지 않아 교육 기록을 만들지 않음. 문서에 미정으로 적음"},{"id":"INS-014","by":"이피엠","kind":"수정 지시","text":"납품 준비해 줘.","result":"반영","outcome":"RUN-20261119-008의 납품 묶음 사본 파일이 실행 기록 없는 결과물로 pr-check에 걸려, 같은 묶음(delivery-01)의 파일 전체를 이 실행에 등록. 문서 내용 변경 없음"},{"id":"INS-015","by":"이피엠","kind":"시작 지시","text":"내부용이랑 고객용 보고서 만들어 줘.","result":"반영","outcome":"내부용 종합 보고서 reports/report-internal.html 생성(기록에서 자동 생성)"},{"id":"INS-016","by":"이피엠","kind":"시작 지시","text":"내부용이랑 고객용 보고서 만들어 줘.","result":"반영","outcome":"고객용 종합 보고서 reports/report-client.html 생성(사람 이름·지시 원문 제외 확인). 같은 지시를 실행 2개로 나눠 기록됨"},{"id":"INS-017-cbw7ye","by":"김예시","kind":"수정 지시","text":"7번 아티팩트 시험 진행해","result":"미기록","outcome":null}]},"decisions":[{"id":"DEC-001","date":"2026-11-19","decision":"source_kind none 그대로, 요청 메모와 덧붙임 메일을 함께 원문으로 사용","reason":"문서 없이 통화로 받은 요청에 메일이 덧붙음(스킬 1절: none이어도 나중 메일은 원문)","by":"실행자F"},{"id":"DEC-002","date":"2026-11-19","decision":"매장 위치 안내(SCR-003)를 화면으로 두되 reqs는 비움","reason":"REQ-004는 design 유형이라 화면에 억지로 붙이지 않는 규칙(스킬 2절), 대상 화면은 필요","by":"실행자F"},{"id":"DEC-003","date":"2026-11-19","decision":"시안의 제품 이름·가격·알레르기 정보는 지어내지 않고 자리 표시로 둠","reason":"원고(Q-004)·사진(Q-002) 미수령, 원문에 없는 수치를 만들지 않는 규칙","by":"실행자F"},{"id":"DEC-004","date":"2026-11-19","decision":"구현 범위를 신제품 페이지(SCR-002) 하나로 한정, 제품 정보는 자리 표시 유지","reason":"지시 범위와 원고 미수령(Q-004). 메인 배너·매장 위치·인스타그램·관리자 화면은 미구현으로 검증 근거 na에 이유 기록","by":"실행자F"}],"highlights":[],"quality":[{"name":"검수 반려율","value":"25%","how":"재검토·대체·수정 요청된 승인 묶음 / 전체 승인 묶음"},{"name":"요구사항 누락(결함 수정 요청)","value":"0","how":"고객이 결함으로 낸 수정 요청 수"},{"name":"추가 요청","value":"1","how":"범위 밖 요청 수(견적·보류 판단 대상)"},{"name":"사람 수정 지시","value":"4","how":"팀원의 수정 지시 수(사람 수정 시간은 기록만)"},{"name":"수정 회차(원인별)","value":"범위 변경 2 · 그 밖 2","how":"고객 범위 변경(추가·범위 내 수정 요청, cause=scope)과 입력·방향·제작 방식·생성 품질 문제를 나눔"},{"name":"총 소요 기간","value":"2일","how":"첫 실행 시작 ~ 마지막 승인"},{"name":"줄어든 기간","value":"기준 없음","how":"project.yaml baseline: { days, basis }에 예전 방식 기간을 적으면 계산"}],"delivery":{"rel":"06-ops/delivery-01","items":32,"approvals":5,"created_at":"2026-11-19"}}</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById('rp-data').textContent);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  if (!D) { $('rp-main').textContent = '데이터가 없습니다. paxis report로 다시 만드세요.'; return; }
+  const client = D.audience !== 'internal'; // 고객용·영업용은 승인된 정보만
+  const sales = D.audience === 'sales';
+  document.title = `${D.project.name} — ${sales ? '사례 소개' : client ? '진행 보고서' : '내부 보고서'}`;
+  $('rp-kicker').textContent = `${D.project.client} · ${sales ? `영업·제안용 사례(${D.case_study.consent}, 승인된 정보만)` : client ? '고객용(승인된 정보만)' : '내부용'}`;
+  $('rp-title').textContent = D.project.name;
+  $('rp-meta').textContent = `기간 ${D.period.from || '-'} ~ ${D.period.to || '-'}(${D.period.days ?? '-'}일) · 현재 ${D.current_stage} · ${D.generated} 생성`;
+  const table = (head, rows) => rows.length ? `<div class="rp-wrap"><table><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : '<p class="rp-lead">없음</p>';
+  const sec = (id, title, lead, body) => `<section class="rp-sec" aria-labelledby="${id}"><h2 id="${id}">${title}</h2>${lead ? `<p class="rp-lead">${lead}</p>` : ''}${body}</section>`;
+  const K = D.kpis;
+  const kpis = [
+    ['요구사항', K.reqs], ['검증 완료', `${K.verified}/${K.reqs}`], ['승인된 단계', `${K.stages_approved}/6`],
+    ['수정 요청', K.crs], ...(client ? [['고객 확인 완료', K.crs_confirmed]] : [['검수 반려율', K.reject_rate === null ? '-' : `${K.reject_rate}%`], ['지시 반영률', K.instr_rate === null ? '-' : `${K.instr_rate}%`]]),
+  ];
+  const hl = (D.highlights || []).map((h) => [h.name, h.value]);
+  const html = [`<ul class="rp-kpis" aria-label="핵심 지표">${(sales ? hl : kpis).map(([k, v]) => `<li><strong>${esc(v)}</strong><span>${esc(k)}</span></li>`).join('')}</ul>`];
+  if (sales && (D.screens || []).length) html.push(sec('screens', '승인된 시안 화면', '고객 동의를 받은 화면만 싣습니다.', `<ul class="rp-shots">${D.screens.map((s) => `<li><img src="${esc(s.src)}" alt="${esc(s.name)} 시안 화면" loading="lazy"></li>`).join('')}</ul>`));
+  if (sales) html.push(sec('how', '지표 기준', '', table(['지표', '값', '계산'], (D.highlights || []).map((q) => `<tr><td>${esc(q.name)}</td><td>${esc(q.value)}</td><td>${esc(q.how)}</td></tr>`))));
+  { const conds = D.stages.filter((s) => s.approval && (s.approval.conditions?.length || s.approval.open_checks?.length));
+    html.push(sec('stages', '단계별 진행', '단계는 지정 검토자의 승인으로 넘어갑니다.', `<ul class="rp-stages">${D.stages.map((s) => `<li data-s="${s.approval ? 'done' : s.runs ? 'current' : 'wait'}"><b>${esc(s.label)}</b>${s.approval ? `<span class="chip ok">✓ 승인</span>${s.approval.conditions?.length ? ' <span class="chip warn">◐ 조건부</span>' : ''}<span class="rp-small">${esc(String(s.approval.approved_at || '').slice(0, 10))}${client ? '' : ` · ${esc(s.approval.approver)}`}</span>${s.approval.client_evidence ? '<span class="rp-small">고객 승인 근거 있음</span>' : ''}` : s.runs ? '<span class="chip warn">● 진행 중</span>' : '<span class="chip">시작 전</span>'}${client ? '' : `<span class="rp-small">실행 ${s.runs}건</span>`}</li>`).join('')}</ul>`
+      + (conds.length ? `<h3 class="rp-h3">조건부 승인 — 남은 조건</h3><ul class="rp-conds">${conds.map((s) => `<li><b>${esc(s.label)}</b>${s.approval.conditions?.length ? `<p class="rp-quote">${esc(s.approval.conditions.join(' / '))}</p>` : ''}${s.approval.open_checks?.length ? `<p class="rp-quote">남은 검사: ${esc(s.approval.open_checks.join(' / '))}</p>` : ''}</li>`).join('')}</ul>` : ''))); }
+  html.push(sec('reqs', '요구사항과 검증', `유형별 건수와 검증 근거 완료(${K.verified}/${K.reqs}).`, table(['유형', '건수', '필수', '검증 완료', ''], D.req_types.map((t) => `<tr><td>${esc(t.type)}</td><td>${t.n}</td><td>${t.must}</td><td>${t.verified}/${t.n}</td><td style="min-width:120px"><div class="rp-bar" aria-hidden="true"><span style="width:${t.n ? Math.round(t.verified / t.n * 100) : 0}%"></span></div></td></tr>`))));
+  html.push(sec('crs', '수정 요청 처리', `결함 ${D.cr.defect} · 범위 내 수정 ${D.cr.in_scope} · 추가 요청 ${D.cr.addition} / 반영 ${D.cr.accept} · 보류 ${D.cr.defer} · 별도 견적 ${D.cr.quote} · 반영 안 함 ${D.cr.reject}${D.cr.avg_days !== null ? ` · 접수→고객 확인 평균 ${D.cr.avg_days}일` : ''}`,
+    sales ? '' : table(['번호', '요청', '분류', '결정', '상태'], D.cr.items.map((c) => `<tr><td>${esc(c.id)}</td><td>${esc(c.text)}</td><td>${esc(c.category)}</td><td>${esc(c.decision)}</td><td>${esc(c.status)}</td></tr>`))));
+  if (!client) {
+    html.push(sec('prompts', '지시(프롬프트)와 반영', `지시 ${D.prompts.total}건 · 반영 ${D.prompts.applied} · 일부 ${D.prompts.partial} · 반영 안 함 ${D.prompts.rejected} · 미기록 ${D.prompts.open}. 원문 전체는 PROMPTS.md.`,
+      table(['번호', '누가', '종류', '지시 원문', '반영'], D.prompts.items.map((i) => `<tr><td>${esc(i.id)}</td><td>${esc(i.by)}</td><td>${esc(i.kind)}</td><td>${esc(i.text)}</td><td>${esc(i.result)}${i.outcome ? `<p class="rp-quote">${esc(i.outcome)}</p>` : ''}</td></tr>`))));
+    html.push(sec('decisions', '결정', '', table(['번호', '날짜', '결정', '이유', '정한 사람'], D.decisions.map((d) => `<tr><td>${esc(d.id)}</td><td>${esc(d.date)}</td><td>${esc(d.decision)}</td><td>${esc(d.reason)}</td><td>${esc(d.by)}</td></tr>`))));
+    html.push(sec('quality', '품질 지표(설계안)', '사람 수정 시간은 기록만 합니다(설계안 합격 기준).', table(['지표', '값', '계산'], D.quality.map((q) => `<tr><td>${esc(q.name)}</td><td>${esc(q.value)}</td><td>${esc(q.how)}</td></tr>`))));
+  }
+  html.push(sec('deliver', '납품', '', D.delivery ? `<p>${esc(D.delivery.rel)} · 파일 ${D.delivery.items}개 · 근거 승인 ${D.delivery.approvals}건 · ${esc(D.delivery.created_at)}</p>` : '<p class="rp-lead">아직 납품 묶음이 없습니다.</p>'));
+  $('rp-main').innerHTML = html.join('');
+  $('rp-foot').textContent = sales ? `영업·제안용 사례 — 승인된 정보만, ${D.case_study.consent}. 사람 이름·지시 원문·요청 원문·내부 결정은 넣지 않았습니다.` : client ? '이 보고서는 승인된 정보만 담았습니다. 원본: 프로젝트 저장소의 YAML 기록.' : '내부용 — 지시 원문·결정·실행자 정보 포함. 외부로 보내지 않습니다. 원본: runs/, approvals/, change-requests.yaml, verification.yaml, decisions.yaml';
+})();
+</script>
+</body>
+</html>
