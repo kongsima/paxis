@@ -63,7 +63,7 @@ rules:
   - { path: templates/teamdesk/**, areas: [basic-mode, basic-mode-2, basic-mode-3, design-board, design-interp, desk-sync, desk-sync-team, gap-fill, make-together, precise-flow, ui-tokens] }
   - { path: templates/pt/**, areas: [precise-flow, four-docs, rehearsal-fixes, ui-tokens] }
   - { path: templates/report/**, areas: [precise-flow, precise-stages, design-directing, fail-paths, ui-tokens] }
-  - { path: templates/doc/plan/**, areas: [plan-docs], note: 기획 문서 템플릿(2026-12-04 설계안 2차 4장) }
+  - { path: templates/doc/plan/**, areas: [plan-docs, app-skill], note: 기획 문서 템플릿(2026-12-04 설계안 2차 4장) · guide.md는 팀데스크 키트·앱 스킬 원본(2026-12-07) }
   - { path: templates/doc/**, areas: [four-docs, rehearsal-fixes, ui-tokens] }
   - { path: templates/styleguide/**, areas: [precise-flow, precise-stages, fail-paths, basic-mode-2, ui-tokens] }
   - { path: templates/motion/**, areas: [motion] }

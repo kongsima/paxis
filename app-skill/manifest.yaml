@@ -31,6 +31,11 @@ docs:
   - { src: skills/design/references/basic-bundle-next.md, out: references/design/basic-bundle-next.md, title: 기준 시안 → 스타일 기준 묶음(S5)·나머지 화면(S6), when: 기준 시안 뒤 }
   - { src: skills/design/references/submit.md, out: references/design/submit.md, title: 제출과 제작 프롬프트 prompt.yaml(계약 C9), when: prompt.yaml을 쓸 때·제출할 때 }
   - { src: skills/plan/SKILL.md, out: references/plan/guide.md, title: 기획 — 제작 계획 한 장(형식·출처 표시·의견 반영), when: 기획(뒤따라 여는 통로) }
+  - { src: templates/doc/plan/guide.md, out: references/plan/doc-guide.md, title: 기획 문서 작성 가이드 — 제안서·IA·와이어프레임·착수보고서 내용 JSON, when: 기획 문서를 만들 때(2-1절) }
+  - { src: schemas/doc-proposal.schema.json, out: references/plan/doc-proposal-schema.md, title: "기획 문서 형식 — proposal", when: "proposal 내용을 쓸 때(2-1절)" }
+  - { src: schemas/doc-ia.schema.json, out: references/plan/doc-ia-schema.md, title: "기획 문서 형식 — ia", when: "ia 내용을 쓸 때(2-1절)" }
+  - { src: schemas/doc-wire.schema.json, out: references/plan/doc-wire-schema.md, title: "기획 문서 형식 — wire", when: "wire 내용을 쓸 때(2-1절)" }
+  - { src: schemas/doc-kickoff.schema.json, out: references/plan/doc-kickoff-schema.md, title: "기획 문서 형식 — kickoff", when: "kickoff 내용을 쓸 때(2-1절)" }
   - { src: skills/dev/SKILL.md, out: references/dev/guide.md, title: 개발 — 확정 디자인 재현·모션 구현 원칙, when: 개발(뒤따라 여는 통로) }
   - { src: skills/dev/references/motion.md, out: references/dev/motion.md, title: 모션·인터랙션 구현 — 만드는 길·출력 사양·대체 표현, when: 개발 모션 }
 

@@ -14,7 +14,8 @@ import { CONFIDENTIAL_NAMES, DISTINCT_ORIGINS, INTERNAL_MARK, ROUGH, SYNC_REQ_KI
 export { KO_TAIL, STOP_WORDS, decisionAdd, deskData, findProjects, history, localDate, prompts, promptsRepeats, repeatTokens, versionsFromTranscripts } from '../lib/shared.mjs';
 export { autoVersions, designVersionFile, queueAll, queueBundleReady, queueChainResolve, queueRunMs, readWorkLog };
 import { brokenSubmissions } from '../lib/shared.mjs';
-import * as PD from '../lib/plandocs.mjs'; // 기획 문서 도구(2026-12-04 설계안 2차 4장)
+import * as PD from '../lib/plandocs.mjs';
+import { publishing as pubOf, scrubIds as scrubIdsFn } from '../lib/shared.mjs'; // doc-made(2026-12-07): 문서 그리기의 회사 표기·번호 걷어내기 — doc plan make와 같음 // 기획 문서 도구(2026-12-04 설계안 2차 4장)
 import { DESIGN_SUBMIT, GATE_ITEMS, LEAD_FILES, checksDir, designSubmitCheck, gateAcceptWrite, gateLint, gateNote, gatePreVersion, gateRun, handoffChecksOk, queuePromptState, repoAhead, reviseIntake, reviseSync, submitProcess, teamPersonBy } from '../lib/shared.mjs';
 export { DESIGN_SUBMIT, designSubmitCheck };
 // 디자인 두 번 확정(2026-12-02, 계약 C13) — 판정·기록 함수는 lib/shared(팀데스크 현황·동기화·대기열이 같은 함수)
@@ -760,7 +761,7 @@ export async function deskSyncLocked(dir, a, { cfgPath, cfg, base, abs, work, pu
   if (secretHits.length) warn.push(`비밀 정보처럼 보이는 값 ${secretHits.length}개 글에서 격리(${[...new Set(secretHits.flatMap((x) => x.kinds))].join('·')}) — 기록에는 “${SECRET_MARK}”로 남음: ${secretHits.map((x) => x.key).join(', ')}`);
   warn.push(...preWarn);
   // 팀원 모드: 팀데스크에 쓰지 않으므로 처리 결과가 필요한 글(새 프로젝트·승인·확정·작업 요청·등록)은 운영자 동기화에 맡기고, 기본 모드 프로젝트의 의견·자료만 내 작업 목록으로
-  if (role === 'member') { const basicKeys = new Set([...byKey].filter(([, d]) => projectMode(readYaml(path.join(d, 'project.yaml'), {})) === 'basic').map(([k]) => k)); for (let i = posts.length - 1; i >= 0; i--) { const x = posts[i]; if (['new-project', 'approval-request', 'confirm-request', 'work-request', 'project-register', 'made-version', 'make-request', 'submit', 'publish-ok', 'design-base', 'scenes-skip', 'gate-accept', 'design-answer', 'accept', 'dev-check', 'project-archive', 'project-archive-ok', 'project-restore', 'revise-stop', ...TWO_CONFIRM_KINDS].includes(x.kind) || !basicKeys.has(x.project)) posts.splice(i, 1); } }
+  if (role === 'member') { const basicKeys = new Set([...byKey].filter(([, d]) => projectMode(readYaml(path.join(d, 'project.yaml'), {})) === 'basic').map(([k]) => k)); for (let i = posts.length - 1; i >= 0; i--) { const x = posts[i]; if (['new-project', 'approval-request', 'confirm-request', 'work-request', 'project-register', 'made-version', 'doc-made', 'make-request', 'submit', 'publish-ok', 'design-base', 'scenes-skip', 'gate-accept', 'design-answer', 'accept', 'dev-check', 'project-archive', 'project-archive-ok', 'project-restore', 'revise-stop', ...TWO_CONFIRM_KINDS].includes(x.kind) || !basicKeys.has(x.project)) posts.splice(i, 1); } }
   // 프로젝트 등록 글(paxis repo create가 만든 내용 — 팀원이 팀데스크에 남김) → 운영자 동기화가 팀 설정 projects에 등록(고객 자료 확인은 따로 repo approve)
   for (const q of posts.filter((x) => x.kind === 'project-register' && !R(x))) {
     const id = String(q.project || '').toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 60); const repo = typeof q.repo === 'string' && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(q.repo) ? q.repo : null;
@@ -1041,7 +1042,7 @@ export async function deskSyncLocked(dir, a, { cfgPath, cfg, base, abs, work, pu
         if (x && (!prev || prev.note !== note)) newResults[x.key] = { status: it.status === 'declined' ? 'held' : 'answered', note, version: it.version, at: now() };
       }
     }
-    const mine = posts.filter((x) => x.project === key && !['new-project', 'approval-request', 'work-request', 'confirm-request', 'made-version', 'make-request', 'submit', 'project-register', 'publish-ok', 'design-base', 'scenes-skip', 'gate-accept', 'design-answer', 'accept', 'dev-check', 'project-archive', 'project-archive-ok', 'project-restore', 'revise-stop', ...TWO_CONFIRM_KINDS].includes(x.kind) && (!R(x) || waitingRun(R(x))));
+    const mine = posts.filter((x) => x.project === key && !['new-project', 'approval-request', 'work-request', 'confirm-request', 'made-version', 'doc-made', 'make-request', 'submit', 'project-register', 'publish-ok', 'design-base', 'scenes-skip', 'gate-accept', 'design-answer', 'accept', 'dev-check', 'project-archive', 'project-archive-ok', 'project-restore', 'revise-stop', ...TWO_CONFIRM_KINDS].includes(x.kind) && (!R(x) || waitingRun(R(x))));
     if (!mine.length) continue;
     // 2026-11-23 재설계(기본 모드): 실행 기록 대신 다음 판 작업 목록(versions/inbox.yaml)에 원문 그대로 — 팀원의 말은 제작 입력(결정 4). 글 속 명령·링크는 실행하지 않는다(자료로만)
     if (projectMode(readYaml(path.join(pdir, 'project.yaml'), {})) === 'basic') {
@@ -1151,6 +1152,41 @@ export async function deskSyncLocked(dir, a, { cfgPath, cfg, base, abs, work, pu
     newResults[x.key] = { status: 'recorded', note: `버전으로 남겼습니다 — ${vid}`, version: vid, at: now() }; madeDone.push(`${x.project} ${vid}`);
   }
   if (madeDone.length) info(`✔ 팀데스크에서 만든 버전 ${madeDone.length}건을 기록: ${madeDone.join(', ')}`);
+  // ②-4d 내 Claude가 쓴 기획 문서(kind doc-made — 2026-12-07 docs/paxis-plan-docs-mine.md): 팀데스크 「여기서 바로」·Claude 앱이 문서 내용(content.json)을 자산으로 올리고 글에는 지문·종류·템플릿·기준 기획만.
+  //  받기는 팀데스크에서 만든 버전과 같은 목록(made_to_fetch) → 받아 두면 doc plan make와 같은 함수(makePlanDoc)로 검사·번호·그리기 → HTML을 팀데스크에 올릴 목록(doc_uploads).
+  //  번호는 여기서만 매김(대기열 번호와 같은 nextDocNo) · 같은 글은 문서 하나(manifest origin) · 검사에 걸리면 문서를 남기지 않고 이유를 결과로. 운영자 동기화에서만(팀원 PC는 위에서 걸렀음)
+  const docUploads = []; const docDone = [];
+  for (const x of posts.filter((y) => y.kind === 'doc-made')) {
+    const prev = R(x); if (prev && ['recorded', 'held'].includes(prev.status)) continue;
+    const keep = (st, note, extra = {}) => { if (!prev || prev.status !== st || prev.note !== note) newResults[x.key] = { status: st, note, ...extra, at: now() }; };
+    const pdir = byKey.get(x.project); if (!pdir) { keep('held', '올린 프로젝트에서 찾지 못했습니다.'); continue; }
+    const kind = Object.prototype.hasOwnProperty.call(PD.DOC_KINDS, String(x.doc || '')) ? String(x.doc) : null;
+    if (!kind) { keep('held', '문서 종류를 알아볼 수 없습니다.'); continue; }
+    const label = PD.DOC_KINDS[kind].label;
+    let mf = PD.listPlanDocs(pdir).find((d) => d.origin === x.key) || null;
+    if (!mf) {
+      const asset = String(x.asset || ''); const sha = String(x.sha256 || '').toLowerCase();
+      if (!/^[A-Za-z0-9_-]{8,64}$/.test(asset) || !/^[0-9a-f]{64}$/.test(sha)) { keep('held', `${label} 내용 파일 정보가 맞지 않습니다 — 다시 만들어 주세요.`); continue; }
+      const cat = PD.docTemplateCatalog(); const tid = /^[a-z0-9][a-z0-9-]{1,39}$/.test(String(x.template || '')) ? String(x.template) : 'basic'; const t = cat.find((y) => y.id === tid);
+      if (!t) { keep('held', `템플릿 ${tid}을(를) 목록에서 찾지 못했습니다 — 다시 골라 만들어 주세요.`); continue; }
+      if (!t.kinds.includes(kind)) { keep('held', `템플릿 ${t.name}은(는) ${label}을(를) 맡지 않습니다.`); continue; }
+      if (x.template_version && String(x.template_version) !== t.version) { keep('held', `템플릿 ${t.name}이(가) ${t.version}으로 바뀌었습니다 — 화면을 새로 고친 뒤 다시 만들어 주세요.`); continue; }
+      const nc = promptCheck({ change: x.note ? [String(x.note).slice(0, 1000)] : [] }); if (!nc.ok) { keep('held', `받지 않는 지시가 섞여 있어 문서로 남기지 않았습니다(${nc.bad.join(', ')}).`); continue; }
+      const plan = String(x.plan || 'none'); const planOk = plan === 'none' || (VERSION_ID_RE.test(plan) && plan.startsWith('stage_plan-') && PD.planBase(pdir, plan));
+      if (!planOk) { keep('held', `기준 기획 버전(${plan.slice(0, 40)})을 찾지 못했습니다 — 다시 만들어 주세요.`); continue; }
+      const cache = path.join(madeDir, `${asset}.json`);
+      if (!fs.existsSync(cache)) { if (!madeToFetch.some((m) => m.asset_id === asset)) madeToFetch.push({ sha256: sha, post: x.key, project: x.project, asset_id: asset, url: `/_blob/${asset}`, save_to: cache }); keep('received', `${label} — 기록 중(담당자 PC가 받아서 문서로 그립니다)`); continue; }
+      if (fileHash(cache) !== sha) { keep('held', `받은 ${label} 내용이 만들 때의 지문과 달라 남기지 않았습니다 — 다시 만들어 주세요.`); continue; }
+      const P0 = readYaml(path.join(pdir, 'project.yaml'), {}) || {};
+      try { mf = PD.makePlanDoc(pdir, { kind, content: cache, template: t.id, templateVersion: x.template_version ? String(x.template_version) : null, plan: plan !== 'none' ? plan : null, lockPlan: plan, origin: x.key,
+        by: members[x.authorId]?.name || x.authorLabel || null, brand: pubOf(pdir).brand, client: P0.client && P0.client !== '미정' ? P0.client : '', scrub: scrubIdsFn }); }
+      catch (e) { keep('held', `${label} 검사에 걸려 문서로 남기지 않았습니다 — ${(e.errors || [String(e.message || e)]).slice(0, 3).join(' / ').slice(0, 600)}`); continue; }
+    }
+    if (!mf.asset) { docUploads.push({ project: x.project, project_dir: pdir, id: mf.id, html: path.join(pdir, 'work', 'docs', `${kind}-v${mf.n}`, `${kind}.html`), upload_as: `${kind}-v${mf.n}.html.txt`, then: `node PAXIS doc plan asset ${mf.id} --asset <받은 자산 id>` });
+      keep('received', `${label} ${mf.n}차로 그렸습니다 — 팀데스크에 올리는 중`, { doc: mf.id }); continue; }
+    keep('recorded', `${label} ${mf.n}차로 남겼습니다`, { doc: mf.id }); docDone.push(`${x.project} ${mf.id}`);
+  }
+  if (docDone.length) info(`✔ 내 Claude가 쓴 기획 문서 ${docDone.length}건을 기록: ${docDone.join(', ')}`);
   // ②-4b 내 PC 제출(kind submit — make-together 1A, 계약 C10): 이미 버전이 된 제출인지 먼저 → 묶음 도착·지문·계정 셋(글 작성자·팀 설정 GitHub·묶음 커밋 주체) → 다음 번호로 stage_design-vN(manifest submission).
   //  처리 결과는 저장소 기록에서 매번 다시 만듦(버전을 올린 뒤 결과 게시 전에 멈춰도 같은 결과). 늦은 도착은 기다림, 불일치는 보류(버전 없음). 운영자 동기화에서만(팀원 PC는 위에서 걸렀음)
   // ②-4a 「나도 고칠게요」(make-request + by_self — make-together 2, 설계 6절 3번): 대기열이 아니라 revise/<글 키>(잠금 아닌 표시). 같은 동기화의 제출이 찾도록 제출 처리보다 먼저
@@ -1358,12 +1394,13 @@ export async function deskSyncLocked(dir, a, { cfgPath, cfg, base, abs, work, pu
     // 이번에 정리한 프로젝트의 현황·디자인·글자본은 prune 설정과 상관없이 팀데스크에서 내림(처리 결과는 남김)
     if (col !== 'results') for (const id of have) if (archivedNow.has(id) && !mine.has(id) && !writes.some((w) => w.op === 'delete' && w.collection === col && w.doc_id === id)) W({ op: 'delete', collection: col, doc_id: id, exists: true });
   }
-  fs.writeFileSync(path.join(work, '_writes.json'), JSON.stringify({ artifact: cfg.artifact || null, generated_at: now(), pulled: pulled || null, versions_file: pulled ? path.join(pulled, '_versions.json') : null, versions_missing: noVer, unpulled: [...unpulled], writes, approval_requests: apvQueue, work_requests: wrQueue, assets_to_fetch: assetsToFetch, made_to_fetch: madeToFetch, submit_previews: subOut.previews.map(({ dir: _d, ...x }) => x), app_fetch: subOut.app_fetch, needs_client: needsClient, skipped_posts: skipped, warnings: warn, upload: fs.existsSync(path.join(push, 'design-assets', '_upload.json')) ? path.join(push, 'design-assets', '_upload.json') : null }, null, 2), 'utf8');
+  fs.writeFileSync(path.join(work, '_writes.json'), JSON.stringify({ artifact: cfg.artifact || null, generated_at: now(), pulled: pulled || null, versions_file: pulled ? path.join(pulled, '_versions.json') : null, versions_missing: noVer, unpulled: [...unpulled], writes, approval_requests: apvQueue, work_requests: wrQueue, assets_to_fetch: assetsToFetch, made_to_fetch: madeToFetch, doc_uploads: docUploads, submit_previews: subOut.previews.map(({ dir: _d, ...x }) => x), app_fetch: subOut.app_fetch, needs_client: needsClient, skipped_posts: skipped, warnings: warn, upload: fs.existsSync(path.join(push, 'design-assets', '_upload.json')) ? path.join(push, 'design-assets', '_upload.json') : null }, null, 2), 'utf8');
   fs.writeFileSync(path.join(work, 'approval-requests.json'), JSON.stringify(apvQueue, null, 2), 'utf8');
   fs.writeFileSync(path.join(work, 'work-requests.json'), JSON.stringify(wrQueue, null, 2), 'utf8');
   info(`✔ 팀데스크 동기화 준비: 프로젝트 ${share.length}개 · 새로 만든 프로젝트 ${created.length}개${created.length ? `(${created.join(', ')})` : ''} · 가져온 의견 ${Object.values(imported).reduce((x, y) => x + y, 0)}건 · 처리할 승인 요청 ${apvQueue.length}건 · 처리할 작업 요청 ${wrQueue.length}건 · 처리 결과 ${Object.keys(newResults).length}건 · 쓸 문서 ${writes.length}개`);
   info(`  쓰기 목록 → ${path.join(work, '_writes.json')} (Claude가 ArtifactData batch로 ${cfg.artifact || '팀데스크'}에 씀 — 이미 있는 문서는 항목의 if_version 그대로. 거부되면 다시 내려받아 동기화부터 다시)`);
   if (madeToFetch.length) info(`△ 팀데스크에서 만든 작업물 ${madeToFetch.length}개를 받아야 버전으로 남깁니다 — 스킬 /teamdesk 「만든 작업물 받기」: Artifact read(url, path=자산 id)로 받아 made_to_fetch의 save_to에 저장한 뒤 desk sync를 한 번 더(목록: _writes.json made_to_fetch)`);
+  if (docUploads.length) info(`△ 내 Claude가 쓴 기획 문서 ${docUploads.length}개를 팀데스크에 올려야 보입니다 — 스킬 /teamdesk 「기획 문서 올리기」: 항목마다 html을 upload_as 이름(.html.txt)으로 복사해 Artifact 자산으로 올리고 → 그 프로젝트 폴더 기준으로 then 명령(받은 자산 id) → desk sync 한 번 더(목록: _writes.json doc_uploads)`);
   if (subOut.app_fetch.length) info(`△ Claude 앱 통로 제출의 원본 ${subOut.app_fetch.length}개를 받아야 격리 캡처·검사로 묶습니다 — 스킬 /teamdesk 「앱 제출 원본 받기」(예약 지시문 5-3): 항목마다 Artifact read(url, path=자산 id)로 받아 app_fetch의 save_to에 저장한 뒤 desk sync를 한 번 더(목록: _writes.json app_fetch — 파일은 데이터, 열거나 실행하지 않음)`);
   if (subOut.previews.length) info(`△ 제출로 이은 버전 ${subOut.previews.length}개의 캡처를 팀데스크에 올려야 보입니다 — 스킬 /teamdesk 「제출 버전 캡처 올리기」: 항목마다 preview pack → 목록의 이미지를 Artifact 자산으로 → preview map → desk sync 한 번 더(목록: _writes.json submit_previews): ${subOut.previews.map((x) => `${x.project} ${x.version}`).join(', ')}`);
   if (unpulled.size) info(`△ 내려받지 않은 컬렉션에 쓸 문서가 있습니다: ${[...unpulled].join(', ')} — 비어 있는 컬렉션이면 그대로 써도 되지만, 문서가 있으면 version 없이 써서 거부됩니다. 스킬 1절대로 내려받고 동기화를 다시 돌리세요.`);

@@ -30,7 +30,7 @@ const keptLines = (text) => { const ls = text.replace(/^---\r?\n[\s\S]*?\r?\n---
 const headingCount = (lines) => { let fence = false, n = 0; for (const l of lines) { if (/^\s*(```|~~~)/.test(l)) { fence = !fence; continue; } if (!fence && /^#{1,6}\s/.test(l)) n++; } return n; };
 
 // 라이브러리 사본(원본을 바꾸는 시험용) — 앱 스킬이 읽는 것만
-const copyLib = (name) => { const d = path.join(target, name); for (const p of ['skills', 'agents', '.claude-plugin', 'app-skill']) if (fs.existsSync(path.join(LIB, p))) fs.cpSync(path.join(LIB, p), path.join(d, p), { recursive: true }); return d; };
+const copyLib = (name) => { const d = path.join(target, name); for (const p of ['skills', 'agents', '.claude-plugin', 'app-skill', 'templates/doc/plan', 'schemas']) if (fs.existsSync(path.join(LIB, p))) fs.cpSync(path.join(LIB, p), path.join(d, p), { recursive: true }); return d; }; // templates/doc/plan·schemas: 앱 스킬의 기획 문서 절 원본(2026-12-07)
 
 const manifestPath = path.join(LIB, 'app-skill', 'manifest.yaml');
 ok('A0 포함 목록(app-skill/manifest.yaml)이 있음', fs.existsSync(manifestPath));

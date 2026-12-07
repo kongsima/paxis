@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // P.AXIS 자가 시험 영역 「plan-docs」 — 기획 문서 도구(2026-12-04 설계안 2차 4장: 제안서·IA·와이어프레임·착수보고서).
 // 실행: node tools/test.mjs plan-docs (단독: node tools/tests/plan-docs.test.mjs [--keep <폴더>])
-// 시험359 만들기·검사 · 시험360 동기화 접수(번호·템플릿) · 시험361 대기열 종료 조건. 가상 프로젝트만 씀(고객 자료 없음).
+// 시험359 만들기·검사 · 시험360 동기화 접수(번호·템플릿) · 시험361 대기열 종료 조건 · 시험365 내 Claude가 쓴 문서(doc-made). 가상 프로젝트만 씀(고객 자료 없음).
 import fs from 'node:fs';
 import os from 'node:os';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { spawnSync as rawSpawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -188,6 +189,41 @@ let syncD = null;
     && ls.length === 2 && ls.find((x) => x.id === 'rpt_process-internal-v1')?.asset === '0123456789abcdef0123456789abcdef' && ls.find((x) => x.id === 'rpt_process-internal-v1')?.queue === 'u_x~p1' && ls.find((x) => x.id === 'rpt_process-internal-v1')?.title === '과정 문서 — 시험'
     && /reports: reportsForDesk\(dir\)/.test(shared),
     [a1, a2, a3, bad, asOk, asBad].map(o).join('\n---\n') + JSON.stringify(ls));
+}
+
+// 시험365 내 Claude가 쓴 기획 문서(2026-12-07 docs/paxis-plan-docs-mine.md): 글 doc-made → 받기 전엔 기록 중·받을 목록(made_to_fetch)
+//  · 받은 뒤 doc plan make와 같은 검사·번호·그리기(manifest origin = 글) → 올릴 목록(doc_uploads) · 자산 기록 뒤 「1차로 남겼습니다」, 같은 글로 두 번 만들지 않음
+//  · 목록에 없는 화면 번호는 보류(문서 없음) · 지문이 다른 내용은 보류
+{
+  const d = withPlan('pd65'); const key = path.basename(d); const cfg = path.join(tW, 'sync6.yaml');
+  fs.writeFileSync(cfg, Y.stringify({ artifact: 'https://claude.ai/artifact/test', projects_dir: 'projects', share: [`projects/${key}`], prune: false }));
+  const pulled = path.join(tW, 'pulled6'); for (const c of ['posts', 'results', 'members', 'desk', 'projects']) fs.mkdirSync(path.join(pulled, c), { recursive: true });
+  const ko = { schema_version: 1, kind: 'kickoff', title: '착수보고서', basis: { plan_version: 'stage_plan-v1', screens_from: 'plan' }, overview: { text: '사업 개요', items: [{ name: '기간', value: '협의' }] }, goals: ['목표 하나'], scope: { in: ['메인 개편'], out: [] },
+    team: [{ role: 'PM', duty: '일정' }], schedule: [{ phase: '기획', period: '협의', output: '기획 문서' }], deliverables: [{ name: '화면', stage: '개발', form: 'HTML' }], comms: [{ what: '주간 보고', how: '메일', when: '매주' }], risks: [{ risk: '자료 늦음', plan: '가정으로 진행' }] };
+  const iaBad = iaC('plan', { tree: [{ name: '없는 화면', screen: 'SCR-77' }], screens: [{ id: 'SCR-77', name: '없는 화면' }] });
+  const txt = (c) => JSON.stringify(c); const sha = (t0) => crypto.createHash('sha256').update(Buffer.from(t0)).digest('hex');
+  const items = {
+    d1: { uuid: 'd1', kind: 'doc-made', project: key, doc: 'kickoff', template: 'basic', template_version: '1.0.0', plan: 'stage_plan-v1', asset: 'assetKO0001', sha256: sha(txt(ko)), createdAt: '2026-12-07T01:00:00Z' },
+    d2: { uuid: 'd2', kind: 'doc-made', project: key, doc: 'ia', template: 'basic', plan: 'stage_plan-v1', asset: 'assetIA0002', sha256: sha(txt(iaBad)), createdAt: '2026-12-07T01:01:00Z' },
+    d3: { uuid: 'd3', kind: 'doc-made', project: key, doc: 'kickoff', template: 'basic', plan: 'stage_plan-v1', asset: 'assetKO0003', sha256: sha('다른 내용'), createdAt: '2026-12-07T01:02:00Z' } };
+  fs.writeFileSync(path.join(pulled, 'posts', 'u_b.json'), JSON.stringify({ items }));
+  const run = (w) => Q(tW, 'desk', 'sync', '--config', cfg, '--pulled', pulled, '--work', path.join(tW, w));
+  const res = (w, k) => { try { return JSON.parse(fs.readFileSync(path.join(tW, w, 'push', 'results', `u_b~${k}.json`), 'utf8')); } catch { return {}; } };
+  const wr = (w) => { try { return JSON.parse(fs.readFileSync(path.join(tW, w, '_writes.json'), 'utf8')); } catch { return {}; } };
+  const s1 = run('w6a'); const w1 = wr('w6a');
+  // 받기(동기화 실행자가 Artifact read로 받아 save_to에 두는 것과 같게) — 세 번째는 글의 지문과 다른 내용
+  for (const m of w1.made_to_fetch || []) fs.mkdirSync(path.dirname(m.save_to), { recursive: true }), fs.writeFileSync(m.save_to, m.asset_id === 'assetIA0002' ? txt(iaBad) : txt(ko));
+  const s2 = run('w6b'); const w2 = wr('w6b'); const mf = (() => { try { return JSON.parse(fs.readFileSync(path.join(d, 'work', 'docs', 'kickoff-v1', 'manifest.json'), 'utf8')); } catch { return {}; } })();
+  const as = Q(d, 'doc', 'plan', 'asset', 'doc_kickoff-v1', '--asset', '0123456789abcdef0123456789abcdef');
+  const s3 = run('w6c'); const w3 = wr('w6c');
+  okT('시험365 내 Claude가 쓴 기획 문서(doc-made): 받기 전 기록 중·받을 목록 · 받은 뒤 같은 검사·번호·그리기(origin)·올릴 목록 · 자산 기록 뒤 남김(다시 만들지 않음) · 없는 화면 번호·다른 지문은 보류',
+    s1.status === 0 && (w1.made_to_fetch || []).length === 3 && res('w6a', 'd1').status === 'received' && /기록 중/.test(res('w6a', 'd1').note || '')
+    && s2.status === 0 && mf.id === 'doc_kickoff-v1' && mf.origin === 'u_b~d1' && fs.existsSync(path.join(d, 'work', 'docs', 'kickoff-v1', 'kickoff.html'))
+    && (w2.doc_uploads || []).length === 1 && w2.doc_uploads[0].upload_as === 'kickoff-v1.html.txt' && /doc plan asset doc_kickoff-v1/.test(w2.doc_uploads[0].then) && res('w6b', 'd1').status === 'received'
+    && res('w6b', 'd2').status === 'held' && /SCR-77/.test(res('w6b', 'd2').note || '') && !fs.existsSync(path.join(d, 'work', 'docs', 'ia-v1'))
+    && res('w6b', 'd3').status === 'held' && /지문/.test(res('w6b', 'd3').note || '')
+    && as.status === 0 && s3.status === 0 && res('w6c', 'd1').status === 'recorded' && /착수보고서 1차로 남겼습니다/.test(res('w6c', 'd1').note || '') && !(w3.doc_uploads || []).length && !fs.existsSync(path.join(d, 'work', 'docs', 'kickoff-v2')),
+    [s1, s2, as, s3].map(o).join('\n---\n') + JSON.stringify([w1.made_to_fetch, res('w6b', 'd1'), res('w6b', 'd2'), res('w6b', 'd3'), res('w6c', 'd1'), w2.doc_uploads]).slice(0, 2500) + JSON.stringify({ st: [s1.status, s2.status, as.status, s3.status], mf: [mf.id, mf.origin], up3: w3.doc_uploads, r1: res('w6a', 'd1'), n1: (w1.made_to_fetch || []).length, html: fs.existsSync(path.join(d, 'work', 'docs', 'kickoff-v1', 'kickoff.html')), ia: fs.existsSync(path.join(d, 'work', 'docs', 'ia-v1')), k2: fs.existsSync(path.join(d, 'work', 'docs', 'kickoff-v2')) }));
 }
 
 console.log(`\n결과: 통과 ${pass} · 실패 ${failN}  (영역 plan-docs, 폴더: ${tW})`);

@@ -325,7 +325,7 @@ export function deskPending(a) {
     if (bad.length) { console.log(JSON.stringify({ ok: false, incomplete: bad })); info(`✖ 내려받기가 온전하지 않아 판단하지 않습니다: ${bad.join(' · ')}`); process.exitCode = 3; return { ok: false, incomplete: bad }; }
   }
   const results = Object.fromEntries(readDocs('results').map((d) => [d.id, d.data]));
-  const ACT = ['make-request', 'design-answer', 'design-base', 'gate-accept', 'dev-check', 'confirm-request', 'new-project', 'work-request', 'publish-ok', 'accept', 'made-version', 'approval-request', 'project-archive', 'project-archive-ok', 'project-restore', 'revise-stop', 'submit', 'proposal-confirm', 'proposal-subs', 'client-ok', 'client-more', 'client-fix', 'batch-next', 'batch-pause', 'batch-resume']; // 끝 8개 = 디자인 두 번 확정(lib/shared TWO_CONFIRM_KINDS와 같음 — 팀데스크 WORK_KINDS와도 같아야 함, 시험)
+  const ACT = ['make-request', 'doc-made', 'design-answer', 'design-base', 'gate-accept', 'dev-check', 'confirm-request', 'new-project', 'work-request', 'publish-ok', 'accept', 'made-version', 'approval-request', 'project-archive', 'project-archive-ok', 'project-restore', 'revise-stop', 'submit', 'proposal-confirm', 'proposal-subs', 'client-ok', 'client-more', 'client-fix', 'batch-next', 'batch-pause', 'batch-resume']; // 끝 8개 = 디자인 두 번 확정(lib/shared TWO_CONFIRM_KINDS와 같음 — 팀데스크 WORK_KINDS와도 같아야 함, 시험)
   const posts = readDocs('posts').flatMap((d) => Object.values(d.data?.items || {}).filter((x) => x && typeof x === 'object' && x.uuid).map((x) => ({ ...x, key: `${d.id}~${x.uuid}` })));
   const fresh = posts.filter((x) => ACT.includes(x.kind) && !results[x.key] && !results[x.uuid]);
   // 내 PC 제출(make-together 1A)의 「올라오길 기다리는 중」은 묶음이 저장소에 오면 바로 이어야 하므로 하루 동안은 처리할 일로 봄(그 뒤는 1시간 안전망)

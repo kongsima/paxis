@@ -28,6 +28,11 @@ export const kindOfJob = (job) => { const m = String(job || '').match(/^doc_(pro
 const docsRoot = (dir) => path.join(dir, 'work', 'docs');
 const SCR_RE = /^SCR-[0-9]{2,3}$/;
 
+// ── 문서 키트(2026-12-07 docs/paxis-plan-docs-mine.md): 팀데스크 「여기서 바로」가 내 Claude에게 넘기는 작성 가이드·내용 형식 — 빌드 때 화면에 실림(/*__DOCKIT__*/)
+export function docKit(lib = LIB) {
+  const schemas = Object.fromEntries(Object.keys(DOC_KINDS).map((k) => [k, JSON.parse(fs.readFileSync(path.join(lib, 'schemas', `doc-${k}.schema.json`), 'utf8'))]));
+  return { guide: fs.readFileSync(path.join(lib, 'templates', 'doc', 'plan', 'guide.md'), 'utf8'), schemas };
+}
 // ── 템플릿 목록(동기화가 팀데스크에 올리는 고르기 목록 — 새 템플릿 폴더를 넣으면 다음 동기화부터 보임, 코드 수정 없음)
 export function listDocTemplates(lib = LIB) {
   const root = path.join(lib, 'templates', 'doc', 'plan'); if (!fs.existsSync(root)) return [];
@@ -179,7 +184,7 @@ export function renderPlanDoc(kind, content, tpl, shared, meta = {}, lib = LIB) 
 }
 
 // ── 만들기: 검사 → 그리기 → work/docs/<문서>-v<n>/ 세 파일(content.json·manifest.json·<문서>.html)
-//  opts = { kind, content(경로), template(id), no, plan, from, screensDraft(경로), queue(id), by, brand, client, scrub }
+//  opts = { kind, content(경로), template(id), no, plan, from, screensDraft(경로), queue(id), origin(팀데스크 글 — 내 Claude가 쓴 내용, 2026-12-07), by, brand, client, scrub }
 export function makePlanDoc(dir, opts) {
   const kind = opts.kind; if (!DOC_KINDS[kind]) throw new Error(`문서 종류는 ${Object.keys(DOC_KINDS).join('·')} 중 하나입니다.`);
   let content; try { content = JSON.parse(fs.readFileSync(opts.content, 'utf8')); } catch (e) { throw new Error(`내용 파일(content.json)을 읽지 못했습니다: ${e.message}`); }
@@ -205,7 +210,7 @@ export function makePlanDoc(dir, opts) {
   const files = [{ path: 'content.json', sha256: sha256(Buffer.from(cj)) }, { path: `${kind}.html`, sha256: fileHash(path.join(tmp, `${kind}.html`)), bytes: Buffer.byteLength(html) }];
   const mf = { id, kind, n: no, label: DOC_KINDS[kind].label, title: String(content.title).slice(0, 120), template: { id: tpl.id, version: tpl.version, name: tpl.name },
     basis: { screens_from: shared.from, plan: shared.plan || null, ...(shared.draft ? { draft: shared.draft } : {}), screens: shared.screens.length }, sections,
-    queue: opts.queue || null, by: opts.by || null, at: now(), files, asset: null, sha256: sha256(Buffer.from(JSON.stringify(files.map((f) => [f.path, f.sha256])))) };
+    queue: opts.queue || null, ...(opts.origin ? { origin: opts.origin } : {}), by: opts.by || null, at: now(), files, asset: null, sha256: sha256(Buffer.from(JSON.stringify(files.map((f) => [f.path, f.sha256])))) };
   fs.writeFileSync(path.join(tmp, 'manifest.json'), `${JSON.stringify(mf, null, 2)}\n`, 'utf8');
   if (fs.existsSync(out)) throw new Error(`${id}이(가) 방금 다른 실행으로 만들어졌습니다 — 같은 번호로 다시 만들지 않습니다.`);
   if (draftN && fs.existsSync(path.join(docsRoot(dir), `screens-draft-v${draftN}.json`))) throw new Error(`화면 목록 초안 v${draftN}을(를) 방금 다른 실행이 만들었습니다 — 다시 실행해 주세요.`);
@@ -257,7 +262,7 @@ export function setDocAsset(dir, id, asset) {
   mf.asset = String(asset); mf.asset_at = now(); fs.writeFileSync(f, `${JSON.stringify(mf, null, 2)}\n`, 'utf8'); return mf;
 }
 // 팀데스크 현황에 싣는 칸
-export const planDocsForDesk = (dir) => listPlanDocs(dir).map((d) => ({ id: d.id, kind: d.kind, n: d.n, label: d.label, title: d.title, template: d.template, plan: d.basis?.plan?.version || null, from: d.basis?.screens_from || null, asset: d.asset || null, by: d.by || null, at: d.at || null, queue: d.queue || null }));
+export const planDocsForDesk = (dir) => listPlanDocs(dir).map((d) => ({ id: d.id, kind: d.kind, n: d.n, label: d.label, title: d.title, template: d.template, plan: d.basis?.plan?.version || null, from: d.basis?.screens_from || null, asset: d.asset || null, by: d.by || null, at: d.at || null, queue: d.queue || null, origin: d.origin || null }));
 
 // ── 과정 문서·발표(보고서) — 2026-12-04 「산출물·과정을 보고서로」: 작업 PC가 만든 HTML(process/process-*.html·/pt 발표)을 팀데스크에서 보이게
 //  work/reports/<종류>-<대상>-v<n>/{report.html, manifest.json} · 번호 rpt_<종류>-<대상>-v<n> — 단계 버전이 아님(확정·관문과 섞지 않음)

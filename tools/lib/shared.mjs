@@ -7,7 +7,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import YAML from 'yaml';
-import { planDocsForDesk, docTemplateCatalog, reportsForDesk } from './plandocs.mjs'; // 기획 문서 도구(2026-12-04 설계안 2차 4장) — 팀데스크 work.docs·work.doc_templates
+import { planDocsForDesk, docTemplateCatalog, reportsForDesk, docKit } from './plandocs.mjs'; // 기획 문서 도구(2026-12-04 설계안 2차 4장) — 팀데스크 work.docs·work.doc_templates
 import { commitSignerCheck, CLIENT_LATER, CONFIRMERS_DEFAULT, EVIDENCE_RULES, EXIT, LIB, SECRET_RULES, STAGES, STAGE_KINDS, STAGE_ORDER, STALE_HOURS_DEFAULT, STATUS_KO, VERSION_ID_RE, VERSION_ID_SRC, VERSION_KINDS, actorGithub, actorRole, actorTrailer, confirmerOfTeam, currentConfirmed, ensureLatest, fail, fileHash, git, gitInitProject, gx, handoffsDir, info, insideDir, isStageKind, latestBundle, latestHandoff, readHandoff, list, listBundles, listHandoffs, listVersions, load, normName, now, objHash, projectMode, promptCheck, readBundle, readConfirmations, readTeam, readVersion, readYaml, redactDeep, redactSecrets, refItem, refKind, refSrc, sameHash, seqOf, sha256, sourceKindLabel, sourceKindOf, stageState, tagged, teamOperatorDrift, teamPeople, uiTokensCss, upstreamOf, versionIntact, versionManifestPath, versionsDir, writeYaml, writeYamlList } from './core.mjs';
 
 // ── (cmd/browser-checks.mjs에서 옮김)
@@ -112,7 +112,7 @@ export function desk(dir, a) {
   }
   // 대시보드 템플릿 선택지(config/teamdesk-templates.yaml) — 설정 화면이 이 목록으로 카드를 만들고, 저장된 값이 목록에 없으면 기본으로
   const tplJson = JSON.stringify(deskTemplates()).replace(/</g, '\\u003c');
-  const tpl = fs.readFileSync(path.join(LIB, 'templates', 'teamdesk', 'teamdesk.html'), 'utf8').replace('/*__TEMPLATES__*/null', () => tplJson);
+  const tpl = fs.readFileSync(path.join(LIB, 'templates', 'teamdesk', 'teamdesk.html'), 'utf8').replace('/*__TEMPLATES__*/null', () => tplJson).replace('/*__DOCKIT__*/null', () => JSON.stringify(docKit()).replace(/</g, '\\u003c'));
   // P.AXIS 화면 디자인 시스템(design-system/)의 CSS 변수 — 화면들이 한 원본을 쓴다.
   const uiCss = uiTokensCss({ templates: true });
   if (a.artifact) {
