@@ -18,14 +18,34 @@ export const DOC_KINDS = {
   proposal: { job: 'doc_proposal', label: '제안서' },
   ia: { job: 'doc_ia', label: 'IA(정보 구조도)' },
   wire: { job: 'doc_wire', label: '와이어프레임' },
+  spec: { job: 'doc_spec', label: '화면설계서' }, // 2026-12-07 검토안 P1 — 기획 화면 구성(parts)·흐름을 문서로
+  story: { job: 'doc_story', label: '스토리보드' }, // 2026-12-07 검토안 P1 — 기획 장면(scenes)을 문서로
   kickoff: { job: 'doc_kickoff', label: '착수보고서' },
 };
 export const DOC_JOBS = Object.fromEntries(Object.entries(DOC_KINDS).map(([k, v]) => [v.job, v.label]));
 export const DOC_NO_MAX = 999999; // 번호 상한 — 만들기·찾기·자산 기록이 같은 규칙(Codex 검토 F8)
-export const DOC_ID_RE = /^doc_(proposal|ia|wire|kickoff)-v(\d{1,6})$/;
+export const DOC_ID_RE = /^doc_(proposal|ia|wire|spec|story|kickoff)-v(\d{1,6})$/;
 export const DRAFT_RE = /^screens-draft-v(\d{1,6})\.json$/;
-export const kindOfJob = (job) => { const m = String(job || '').match(/^doc_(proposal|ia|wire|kickoff)$/); return m ? m[1] : null; };
+export const kindOfJob = (job) => { const m = String(job || '').match(/^doc_(proposal|ia|wire|spec|story|kickoff)$/); return m ? m[1] : null; };
 const docsRoot = (dir) => path.join(dir, 'work', 'docs');
+// RFP 주요사항(2026-12-07 docs/paxis-plan-dev-cards.md 2차 F1) — 담당자 PC 대기열 작업 plan_brief가 받은 자료(sources/)를 읽고 plan/brief.json에 쓴다.
+//  팀데스크 기획 Brief 「RFP 주요사항」 카드가 이 값을 처음 값(AI 제안)으로 쓰고, 사람이 고친 칸은 다시 정리해도 남긴다. 원문 문장·비밀·고객 원문 통째 인용은 넣지 않는다(요약만).
+export const BRIEF_FIELDS = ['scope', 'reqs', 'schedule', 'eval', 'tech', 'open'];
+export const BRIEF_MAX = 3000; // 칸마다 글자 상한
+export const briefPath = (dir) => path.join(dir, 'plan', 'brief.json');
+export function briefProblems(b) {
+  const errs = []; if (!b || typeof b !== 'object' || Array.isArray(b)) return ['plan/brief.json이 JSON 객체가 아닙니다.'];
+  for (const k of BRIEF_FIELDS) if (b[k] != null && typeof b[k] !== 'string') errs.push(`${k}는 글(문자열)이어야 합니다.`);
+  if (!BRIEF_FIELDS.some((k) => String(b[k] || '').trim())) errs.push(`정리한 칸이 하나도 없습니다(${BRIEF_FIELDS.join('·')}).`);
+  for (const k of BRIEF_FIELDS) if (String(b[k] || '').length > BRIEF_MAX) errs.push(`${k}가 ${BRIEF_MAX}자를 넘습니다 — 요약으로 줄여 주세요.`);
+  if (b.materials != null && !Array.isArray(b.materials)) errs.push('materials는 자료 이름 목록이어야 합니다.');
+  return errs;
+}
+export function readBrief(dir) {
+  const f = briefPath(dir); if (!fs.existsSync(f)) return null; let b; try { b = JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, '')); } catch { return null; }
+  if (briefProblems(b).length) return null;
+  return { ...Object.fromEntries(BRIEF_FIELDS.map((k) => [k, String(b[k] || '').slice(0, BRIEF_MAX)])), materials: (b.materials || []).map((x) => String(x).slice(0, 160)).slice(0, 30), at: String(b.at || fs.statSync(f).mtime.toISOString()), queue: b.queue ? String(b.queue).slice(0, 160) : null };
+}
 const SCR_RE = /^SCR-[0-9]{2,3}$/;
 
 // ── 문서 키트(2026-12-07 docs/paxis-plan-docs-mine.md): 팀데스크 「여기서 바로」가 내 Claude에게 넘기는 작성 가이드·내용 형식 — 빌드 때 화면에 실림(/*__DOCKIT__*/)
@@ -52,7 +72,7 @@ export const docTemplateCatalog = (lib = LIB) => listDocTemplates(lib).filter((t
 // ── 만든 문서 목록·번호
 export function listPlanDocs(dir) {
   const root = docsRoot(dir); if (!fs.existsSync(root)) return [];
-  return fs.readdirSync(root).map((x) => { const m = x.match(/^(proposal|ia|wire|kickoff)-v(\d{1,6})$/); if (!m) return null;
+  return fs.readdirSync(root).map((x) => { const m = x.match(/^(proposal|ia|wire|spec|story|kickoff)-v(\d{1,6})$/); if (!m) return null;
     try { const mf = JSON.parse(fs.readFileSync(path.join(root, x, 'manifest.json'), 'utf8')); return mf && mf.id === `doc_${x}` ? mf : null; } catch { return null; } })
     .filter(Boolean).sort((a, b) => (a.kind === b.kind ? a.n - b.n : a.kind.localeCompare(b.kind)));
 }
@@ -129,9 +149,19 @@ export function checkDocContent(kind, c, tpl, shared) {
     for (const id of inTree) if (!seen.has(id)) errs.push(`구조도의 ${id}이(가) 화면 목록(screens)에 없습니다.`);
     for (const id of seen) if (!inTree.has(id)) errs.push(`화면 목록의 ${id}이(가) 구조도(tree)에 없습니다.`); }
   if (kind === 'wire') { const seenW = new Set(); for (const s of c.screens) { if (seenW.has(s.id)) errs.push(`와이어프레임에 같은 화면(${s.id})이 두 번 있습니다.`); seenW.add(s.id); } }
-  if (kind === 'wire') for (const s of c.screens) { refs.push([s.id, 'screens', false]); const nos = s.regions.map((r) => r.no); if (new Set(nos).size !== nos.length) errs.push(`와이어프레임 ${s.id}의 영역 번호가 겹칩니다.`); }
-  if (shared.from === 'none') { if (refs.length) errs.push('화면 목록 없이(screens_from: none) 만드는 문서에는 화면 번호를 쓰지 않습니다.'); if (kind === 'ia' || kind === 'wire') errs.push(`${DOC_KINDS[kind].label}은(는) 같은 화면 목록(기획 버전이나 초안)이 있어야 만듭니다.`); }
-  else for (const [id, where, est] of refs) if (!known.has(id) && !est) errs.push(`${where}의 ${id}이(가) 같은 화면 목록에 없습니다 — 목록에 있는 번호를 쓰거나, 새로 추정한 화면이면 estimated: true로 표시하세요.`);
+  if (kind === 'wire') for (const s of c.screens) { refs.push([s.id, 'screens', false]); const nos = s.regions.map((r) => r.no); if (new Set(nos).size !== nos.length) errs.push(`와이어프레임 ${s.id}의 영역 번호가 겹칩니다.`);
+    for (const r of s.regions) for (const to of r.to || []) refs.push([to, `와이어프레임 ${s.id} 영역 ${r.no} 이동처`, false, true]); } // 기획 보강 A3(2026-12-07, Codex F4): 영역 이동처도 같은 화면 목록에 있어야 함(추정 화면 표시 없음)
+  // 화면설계서(2026-12-07 검토안 P1): 와이어와 같은 영역 규칙 + 상위 화면·이동처가 같은 화면 목록에
+  if (kind === 'spec') { const seenS = new Set(); for (const s of c.screens) { if (seenS.has(s.id)) errs.push(`화면설계서에 같은 화면(${s.id})이 두 번 있습니다.`); seenS.add(s.id); refs.push([s.id, 'screens', false]);
+    if (s.parent) { if (s.parent === s.id) errs.push(`화면설계서 ${s.id}의 parent가 자기 자신입니다.`); else refs.push([s.parent, `화면설계서 ${s.id} 상위 화면`, false, true]); }
+    const nos = s.regions.map((r) => r.no); if (new Set(nos).size !== nos.length) errs.push(`화면설계서 ${s.id}의 영역 번호가 겹칩니다.`);
+    for (const r of s.regions) for (const to of r.to || []) refs.push([to, `화면설계서 ${s.id} 영역 ${r.no} 이동처`, false, true]); } }
+  // 스토리보드(2026-12-07 검토안 P1): 장면 번호·단계 번호가 겹치지 않고, 단계의 화면·이동처가 같은 화면 목록에
+  if (kind === 'story') { const sn = c.scenes.map((s) => s.no); if (new Set(sn).size !== sn.length) errs.push('스토리보드의 장면 번호가 겹칩니다.');
+    for (const s of c.scenes) { const st = s.steps.map((x) => x.no); if (new Set(st).size !== st.length) errs.push(`스토리보드 장면 ${s.no}의 단계 번호가 겹칩니다.`);
+      for (const x of s.steps) { if (x.screen) refs.push([x.screen, `스토리보드 장면 ${s.no} 단계 ${x.no}`, false, true]); if (x.to) refs.push([x.to, `스토리보드 장면 ${s.no} 단계 ${x.no} 이동처`, false, true]); } } }
+  if (shared.from === 'none') { if (refs.length) errs.push('화면 목록 없이(screens_from: none) 만드는 문서에는 화면 번호를 쓰지 않습니다.'); if (kind === 'ia' || kind === 'wire' || kind === 'spec') errs.push(`${DOC_KINDS[kind].label}은(는) 같은 화면 목록(기획 버전이나 초안)이 있어야 만듭니다.`); }
+  else for (const [id, where, est, moveTo] of refs) if (!known.has(id) && !est) errs.push(`${where}의 ${id}이(가) 같은 화면 목록에 없습니다 — ${moveTo ? '이동처는 목록에 있는 화면 번호만 씁니다.' : '목록에 있는 번호를 쓰거나, 새로 추정한 화면이면 estimated: true로 표시하세요.'}`);
   return errs;
 }
 
@@ -158,6 +188,21 @@ export function docSections(kind, c, shared) {
   if (kind === 'wire') return [
     { title: '와이어프레임', lead: '흑백 로우파이입니다 — 영역의 순서와 역할만 정하고, 색·사진·글꼴은 디자인 단계에서 정합니다.', blocks: [{ wire: c.screens }] },
     extras(c)];
+  if (kind === 'spec') return [ // 화면설계서(2026-12-07 검토안 P1): 화면마다 한 절 — 배치(흑백 상자) + 영역별 기능 표 + 상태·예외
+    ...c.screens.map((s) => ({ title: `${s.id} ${s.name}`, lead: [s.purpose, s.parent ? `상위 화면: ${s.parent} ${nameOf(s.parent)}`.trim() : ''].filter(Boolean).join(' · '),
+      blocks: [{ wire: [{ ...s, purpose: '' }] },
+        ...((s.info || []).length ? [{ h3: '먼저 알아야 할 정보' }, { list: s.info }] : []), ...((s.actions || []).length ? [{ h3: '핵심 행동' }, { list: s.actions }] : []),
+        // 배치 그림 옆 설명(이름·메모·이동)과 겹치지 않게 — 규칙·필수 표시가 있는 영역만 표로(2026-12-07 「장황하지 않게」)
+        ...(s.regions.some((r) => (r.rules || []).length || r.required) ? [{ h3: '영역별 기능·규칙' }, tbl(['번호', '영역', '기능·규칙'], s.regions.filter((r) => (r.rules || []).length || r.required).map((r) => [String(r.no), `${r.name}${r.required ? ' (기획 필수)' : ''}`, (r.rules || []).join(' / ') || '기획에서 꼭 넣기로 한 구간입니다.']))] : []),
+        ...((s.states || []).length ? [{ h3: '상태와 예외' }, tbl(['상태', '보여 줄 것'], s.states.map((x) => [x.name, x.desc]))] : []),
+        ...(s.admin ? [{ h3: '관리' }, { p: s.admin }] : [])] })),
+    extras(c)];
+  if (kind === 'story') { const KO = { normal: '', branch: '갈림', error: '오류', return: '되돌아감' }; return [ // 스토리보드(2026-12-07 검토안 P1): 장면마다 한 절 — 누가·왜 + 단계 표
+    ...c.scenes.map((s) => ({ title: `장면 ${s.no}. ${s.title}`, lead: [s.user ? `누가: ${s.user}` : '', s.goal ? `하려는 일: ${s.goal}` : ''].filter(Boolean).join(' · '),
+      blocks: [...(s.entry ? [{ p: `시작: ${s.entry}` }] : []),
+        tbl(['단계', '화면', '사용자 행동', '화면 반응', '다음'], s.steps.map((x) => [`${x.no}${KO[x.kind] ? ` (${KO[x.kind]})` : ''}`, x.screen ? `${x.screen} ${nameOf(x.screen)}`.trim() : '—', x.action, [x.result, x.note].filter(Boolean).join(' — '), x.to || ''])),
+        ...(s.success ? [{ p: `끝(성공): ${s.success}` }] : [])] })),
+    extras(c)]; }
   return [ // kickoff — 기본 7장(Codex 상의 결정 3)
     { title: '사업 개요', blocks: [{ p: c.overview.text }, tbl(['항목', '내용'], (c.overview.items || []).map((x) => [x.name, x.value]))] },
     { title: '목표', blocks: [{ list: c.goals }] },

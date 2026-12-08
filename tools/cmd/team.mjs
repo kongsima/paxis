@@ -182,7 +182,7 @@ export function inviteCmd(name, a) {
   if (cur) Object.assign(cur, rec); else ppl.push(rec);
   const g = ghOrg(T, ['-X', 'PUT', `orgs/{org}/memberships/${gh}`, '-f', `role=${role === 'operator' ? 'admin' : 'member'}`], a);
   if (role === 'operator' && me.role === 'admin') T.data.operators_confirmed = { by: me.name, at: now(), list: teamOperators(T), sha: operatorsSha(T) }; // 관리자가 직접 지정했으면 확인도 함께
-  writeTeam(T);
+  if (a['dry-run']) info('  (시험) 팀 설정(team.yaml)은 바꾸지 않았습니다 — --dry-run 없이 다시 실행하면 반영'); else writeTeam(T); // 모의 실행은 기록도 바꾸지 않는다(2026-12-07 yooha14 초대 때 발견)
   info(`✔ ${cur ? '갱신' : '초대'}: ${name} — ${TEAM_ROLES[role]} · ${g.note}`);
   info(`  팀원에게 전할 것: ① GitHub 초대 메일 수락 ② PowerShell 한 줄 설치(paxis release export가 만든 install/setup.ps1) ③ 팀데스크 공유는 ${role === 'operator' ? '관리자가 편집자로' : '운영자가 참여자로'} 공유 ④ 팀데스크 계정 연결이 안 됐으면 첫 글을 남긴 뒤 운영자가 --teamdesk로 연결`);
 }
@@ -197,7 +197,7 @@ export function revokeCmd(name, a) {
   for (const pr of T.data.projects || []) for (const k of Object.keys(pr.confirmers || {})) pr.confirmers[k] = (pr.confirmers[k] || []).filter((x) => normName(x) !== normName(p.name));
   const g = p.github ? ghOrg(T, ['-X', 'DELETE', `orgs/{org}/memberships/${p.github}`], a) : { note: 'GitHub 계정 없음' };
   if (p.role === 'operator' && me.role === 'admin') T.data.operators_confirmed = { by: me.name, at: now(), list: teamOperators(T), sha: operatorsSha(T) };
-  writeTeam(T);
+  if (a['dry-run']) info('  (시험) 팀 설정(team.yaml)은 바꾸지 않았습니다 — --dry-run 없이 다시 실행하면 반영'); else writeTeam(T); // 모의 실행은 기록도 바꾸지 않는다(2026-12-07 yooha14 초대 때 발견)
   info(`✔ ${p.name} 권한 회수 — 팀 설정(확정 권한에서도 뺌) · ${g.note}`);
   info('  남은 일: 팀데스크 공유에서 이 사람을 빼기(공유 메뉴 — 편집자는 관리자, 참여자는 운영자), 이 사람 PC의 프로젝트 사본은 GitHub 권한이 없어져 더 올릴 수 없음');
 }

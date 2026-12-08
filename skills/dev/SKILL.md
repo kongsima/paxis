@@ -1,7 +1,7 @@
 ---
 name: dev
 description: P.AXIS 5단계 공용 명령. 승인된 요구사항·화면·디자인(토큰 CSS)으로 구현 방식을 정하고, 구현·테스트를 기록하며, 모든 요구사항에 유형별 검증 근거(verification.yaml)를 남겨 검증 리포트와 승인 묶음 초안까지 만든다. P.AXIS 프로젝트 폴더에서 "개발", "구현", "검증 리포트", "테스트 근거", "/dev"를 요청받으면 사용한다. 기본 모드(디자인 체계 3판)는 최종 인계 manifest로 구현하고, 운영용 모션·인터랙션·WebGL을 장면표대로 구현하며, dev fidelity·design lint·기술 검수 결과(dev/checks.json)와 디자인 리드의 구현 결과 확인(D4)을 거쳐 확정한다.
-version: 0.6.3
+version: 0.6.7
 ---
 
 # /dev — 개발과 검증 (P.AXIS 5단계)
@@ -20,6 +20,7 @@ version: 0.6.3
 <!-- /pc-only -->
 
 ### D1. 구현 계획
+- **개발 보드 카드**(2026-12-07): 「디자인 확정 인계」(`dv-input`)는 인계 manifest 범위 그대로, 「기술 기준」(`dv-stack` — 사이트 형식·호스팅·지원 브라우저·기기·첫 로딩 용량)은 `dev/run.json`의 `stack`으로, 「장면별 모션」(`dv-motion` — 장면마다 만드는 길 css·실시간·미리 렌더링 영상, 시작, 기술, 모바일, 움직임 줄이기·재생 실패 대체, 출력 사양)은 장면별 `spec.yaml`과 `references/motion.md`의 만드는 길로 옮긴다. 「확인 필요」(직접 적은 기술·빈 사양)로 온 줄은 정한 값과 이유를 보고에 적는다.
 - 화면마다 manifest의 확정 이미지·원본 HTML을 기준으로, 기준 묶음의 `tokens.css`·`components.yaml`(사용 지침)·`DESIGN.md`를 먼저 읽는다.
 - 장면표(`scenes.yaml`)가 있으면 아래 「모션·인터랙션 구현」의 만드는 길을 정한다. 장면표가 없으면 모션은 상태 변화(호버·포커스 등)만, 디자인의 상태 견본대로.
 
@@ -36,11 +37,16 @@ node PAXIS tokens check --files <CSS·HTML> --dims
 node PAXIS design lint --files <HTML들> --mode post --bundle <B-…>     # 넘침·잘림·글꼴·대비·컴포넌트 우회·토큰
 ```
 - 모션이 있으면 기술 검수(M-01~M-08·C-08, `paxis motion check`), 접근성.
-- 결과를 `dev/checks.json`에: `{ manifest: { id, sha256 }, fidelity: { result }, tokens: { result }, lint: { result }, motion_tech: { result } | "none", a11y: { result }, unresolved: [{ item, why, accepted_by }] }`. 받아들인 미해결만 `accepted_by`(사람 이름)를 단다 — Claude가 스스로 받아들이지 않는다.
+- **바뀐 것만 골라 검사**(2026-12-08 — 설계 `C:/P.AXIS/docs/paxis-plan-dev-cards.md` 10절): 고쳐 낸 개발 버전이면 먼저 `node PAXIS dev changed --version <새 버전>`으로 앞 개발 버전과 비교한다 — 바뀐·새 화면과 다시 볼 파일 목록(`design lint --files`·`tokens check --files`에 그대로)을 보여 준다. 화면 재현은 `dev fidelity --version <새 버전> --since --out dev/fidelity.json`: 같은 인계·같은 폭·같은 허용 오차로 대조한 앞 버전 기록(`dev/fidelity.json`)이 있고 공통 파일(CSS·JS·자산)이 그대로면, HTML이 같은 화면은 앞 결과를 이어 쓴다(`carried_from`).
+  이어 쓰려면 앞 기록이 **그 파일로 대조한 것**이어야 한다 — 대조 기록에 화면마다 대조한 파일(`dev_file`·`dev_sha256`)과 공통 파일 지문(`shared_sha256`)이 남고, 앞 버전 파일과 맞지 않거나 이 칸이 없는 예전 기록이면 다시 대조한다.
+  그러니 **화면을 고쳤으면 `dev/fidelity.json`을 다시 만든 뒤** 버전에 넣는다. 화면은 묶음 맨 위 HTML만이고, 하위 폴더 HTML(머리글 조각 등)은 공통 파일로 센다. 공통 파일이 바뀌었거나 앞 기록이 맞지 않으면 도구가 이유를 알리고 모든 화면을 대조한다. 이어 쓴 결과도 `dev/checks.json`의 `fidelity.result`에 그대로 합쳐 적는다. 다른 항목(lint·tokens check·a11y·flows)도 바뀐 화면만 다시 돌렸으면, 그대로인 화면은 앞 버전 결과를 근거로 적고 지어내지 않는다. 화면 재현 기록 `dev/fidelity.json`은 버전에 함께 넣는다(다음 버전이 이어 쓰는 근거).
+- 결과를 `dev/checks.json`에: `{ manifest: { id, sha256 }, fidelity: { result }, tokens: { result }, lint: { result }, motion_tech: { result } | "none", a11y: { result }, flows: { result, items: [{ scene, path: "normal"|"error"|"return", result, evidence }] }, unresolved: [{ item, why, accepted_by }] }`.
+- **기능·흐름 검증 `flows`**(2026-12-07 — 설계 `C:/P.AXIS/docs/paxis-plan-dev-cards.md` 2차): 기획의 장면마다 정상 경로와, 기획에 적힌 오류·복귀 경로(`scenes[].flow`의 `kind: error|return`)를 미리보기에서 직접 눌러 보고 장면·경로·결과·근거(캡처 경로나 확인한 동작 한 줄)를 적는다. 하나라도 실패면 `result: fail`. 기획에 오류·복귀 흐름이 있으면 D5가 이 항목의 통과(또는 사람이 받아들인 미해결 `item: flows`)를 요구한다. 받아들인 미해결만 `accepted_by`(사람 이름)를 단다 — Claude가 스스로 받아들이지 않는다.
 - 버전: `node PAXIS version cut --kind stage_dev --files <화면들>,dev/checks.json,… --upstream <manifest의 디자인 버전>@<지문>` → `queue done <키> --version <버전>` → `preview pack/map`(움직이는 미리보기).
 <!-- /pc-only -->
 
 ### D3-1. 내 PC에서 만든 개발본 제출 (make-together 6)
+- 카드 묶음(2026-12-07 단계 보드): 팀데스크 시작 안내 끝에 「[P.AXIS 카드 묶음 — …]」이 붙어 오면 그 카드(입력 카드 — 예전에 대화로 묻던 것, 직접 더한 메모·요청·참고·결정)를 만들기의 첫 입력으로 읽고 적힌 것을 먼저 따른다. 비어 있는 입력 카드는 자료를 보고 가정으로 진행해 가정으로 표시하고, 카드로 이미 답한 것을 다시 묻지 않는다. 받은 카드는 `prompt.yaml`의 `cards`(`[{ id, col_name, title, type, text, by }]` — 안내의 카드 제목·내용 그대로)로 남긴다 — 팀데스크 버전 창의 「이 버전을 만든 카드」 기록이다.
 - 대기열(D0)을 거치지 않고 **내 PC에서 코딩·모션을 구현**한 팀원도 같은 고리로 올린다 — 디자인 제출과 같은 제출 번호·묶음 지문·계정 셋 대조·한 번만 버전·보류. 결과는 `stage_dev` 버전(앞 단계 = 인계한 디자인 버전)이고, **검사(D3 `dev/checks.json`)·확인(D4)·개발 확정(D5) 관문은 그대로**다(제출 때는 막지 않고, 확정 때 본다).
 - 작업 폴더에 둘 것: **미리보기 HTML**(폴더 맨 위 — `index.html`·`SCR-01.html` 등 화면 번호 이름, 필수) · 그 HTML이 쓰는 CSS·JS·자산 · `prompt.yaml`(필수, 계약 C9 — 과정 발표의 「프롬프트 카드」가 이것을 씀. 팀데스크 버전이면 `run.prompt`에 `target`·`keep`·`text`가 있어야 하고 없으면 버전 기록이 막힘(0.45.0) — `stage: dev`, `based_on.handoff: { id: H-…, sha256 }` = **지금 최종 인계 manifest**, 고쳐 낸 개발본이면 `based_on.from`에 원래 `stage_dev-vN`) · 있으면 `dev/checks.json`(D3 — `manifest`가 같은 인계여야 함).
 - 보류되는 경우: 인계 지문이 다름 · 제출 뒤 디자인이 다시 확정돼 **인계가 바뀜**(지금 인계로 다시 검사해 새로 제출) · 확정되지 않은 디자인의 인계 · `dev/checks.json`이 다른 인계 기준 · 계정·지문 불일치.
@@ -56,7 +62,7 @@ node PAXIS submit <작업 폴더>                      # based_on.handoff를 비
 - 팀데스크 개발 버전 화면의 「구현 결과 확인」(`dev-check`)으로 디자인 리드가 장면표·확정 시안과 비교해 「의도대로입니다 / 다시 고쳐 주세요」(모션이 있는지는 `dev/checks.json`의 `motion_tech`로 정해지므로 따로 고르지 않는다 — 2026-12-04 「모션 없음 — 의도대로」 버튼 없앰). 이 개발본 지문에만 유효(바뀌면 다시 확인). D4는 구현 결과 확인이지 디자인 기준 변경 승인이 아니다.
 
 ### D5. 개발 확정
-- 확정 권한자가 「확정」 → 동기화가 확인: `dev/checks.json`이 지금 manifest 기준이고 필수 항목 통과(미해결은 사람이 받아들임), 모션이 있으면 같은 지문의 D4 「의도대로」. 아니면 확정되지 않고 이유가 보인다.
+- 확정 권한자가 「확정」 → 동기화가 확인: `dev/checks.json`이 지금 manifest 기준이고 필수 항목 통과(미해결은 사람이 받아들임), 기획에 오류·복귀 흐름이 있으면 `flows` 통과, 모션이 있으면 같은 지문의 D4 「의도대로」. 아니면 확정되지 않고 이유가 보인다.
 - **서지 게시**(개발 확정 뒤, 프로젝트 팀원 누구나 자기 PC에서 — 팀데스크 개발 단계 「서지 게시」의 「게시 요청문 복사」): `/deploy` 기본 모드(`paxis deploy plan|publish --stage-version <개발 확정본> --project <폴더>`). 고객 컨펌은 서지 주소를 보고 P.AXIS 밖에서 받고, 고칠 것은 「N차 작업 시작」에 붙여 넣는다(고객 컨펌 단계 없음). 공개 금지 프로젝트는 게시하지 않고 결과 묶음(zip)으로 전달. Figma 내보내기는 그대로.
 
 ### 의견 → 다시 만들기 (`stage_dev_revise`)

@@ -1,0 +1,19 @@
+#!/bin/sh
+# P.AXIS 올리기 전 검사 — `node tools/doctor.mjs --fix`가 연결한다(git config core.hooksPath .githooks).
+# 1) main에 바로 올리지 않는다: 브랜치로 올리고 수정 제안(PR)으로 합친다(CONTRIBUTING.md).
+#    합친 main을 올리는 사람(담당자)의 PC만 `git config paxis.mainpush allow`로 허용한다.
+# 2) 도구 파일 구문 검사(node --check) — 깨진 도구를 올리지 않는다.
+allow=$(git config --get paxis.mainpush)
+while read local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "$allow" != "allow" ]; then
+    echo "✖ main에 바로 올리지 않습니다 — 브랜치로 올리고 GitHub에서 수정 제안(PR)을 여세요(CONTRIBUTING.md)." >&2
+    echo "  예: git switch -c fix/설명 → git push -u origin fix/설명 → gh pr create" >&2
+    exit 1
+  fi
+done
+root=$(git rev-parse --show-toplevel)
+for f in "$root"/tools/*.mjs "$root"/tools/cmd/*.mjs "$root"/tools/lib/*.mjs; do
+  [ -f "$f" ] || continue
+  node --check "$f" || { echo "✖ 구문 오류가 있는 도구 파일: $f" >&2; exit 1; }
+done
+exit 0

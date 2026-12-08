@@ -125,15 +125,26 @@ const RUN = ['--skill', 'rfp-analysis@0.5.1'];
     // 2026-11-24 팀데스크 개편: 결재 화면 메뉴(내 할 일·검토)를 빼고 작업실 메뉴(프로젝트·기록·팀)로 — 예전 화면은 주소로만 남김
     // 2026-11-25: 담당자 도구(작업 기록·하고 싶은 일) 메뉴도 지움 — 예전 주소는 새 화면으로
     // 2026-12-04: 참고 「Project journey」의 Library — 산출물 라이브러리(모든 프로젝트의 버전)로 #/library를 다시 씀(옛 「하고 싶은 일」과 다른 화면)
-    const okNav = JSON.stringify(mainNav) === JSON.stringify(['dash', 'log', 'team', 'library', 'help', 'settings']) && !/id="desk-navstaff"/.test(td2) && !/data-nav="(runs|my|reviews)"/.test(td2) && td2.includes('views.library = ') && td2.includes('<h1>산출물 라이브러리</h1>')
-      && /class="desk-tabbar"/.test(td2) && ['dash', 'log', 'team'].every((k) => td2.includes(`data-tab="${k}"`)) && !/data-tab="(my|reviews)"/.test(td2) && td2.includes("['my', 'reviews', 'review', 'projects', 'runs', 'talk'].includes(v)) return '#/'");
-    ok(okNav, '메뉴(개편): 프로젝트·기록·팀·산출물 라이브러리·도움말·설정만, 담당자 도구 메뉴 없음, 휴대폰 아래 메뉴 바 3개, 지운 화면의 옛 주소는 새 화면으로', mainNav.join(',') + staff.slice(0, 0));
+    // 2026-12-07 메뉴 정리(D2 · 담당자 「네비게이션이 너무 어려워」): 위 메뉴는 Projects · My work · Library, History·Team·Help·Settings는 계정 메뉴, 프로젝트 안 이동은 본문 내부 메뉴(.wk-pnav) — 위 메뉴를 프로젝트 탭으로 바꿔치기하지 않음
+    // 2026-12-07 담당자 「마이웍스 메뉴는 딱히 필요가 없을거 같아」: 위 메뉴·휴대폰 아래 메뉴는 Projects · Library 둘(옛 #/my 주소는 화면이 남아 바로가기가 깨지지 않음)
+    const acct = (td2.split('id="desk-acct"')[1] || '').split('</div></span>')[0];
+    const okNav = JSON.stringify(mainNav) === JSON.stringify(['dash', 'library']) && ['log', 'team', 'help', 'settings'].every((k) => acct.includes(`data-nav="${k}"`)) && !/id="desk-navstaff"/.test(td2) && !/data-nav="(runs|reviews)"/.test(td2) && td2.includes('views.library = ') && td2.includes('views.my = ') && td2.includes('<h1>산출물 라이브러리</h1>')
+      && /class="desk-tabbar"/.test(td2) && ['dash', 'library'].every((k) => td2.includes(`data-tab="${k}"`)) && !/data-tab="(log|team|reviews|my)"/.test(td2) && td2.includes("['reviews', 'review', 'projects', 'runs', 'talk'].includes(v)) return '#/'")
+      && !td2.includes("h.dataset.inproj = ''") && td2.includes('<nav class="wk-tbar-l wk-pnav" aria-label="프로젝트 메뉴">');
+    // 2026-12-07 담당자 「포커스링은 안생기게」·「레이어팝업 버튼에 마우스 오버할 때 하얀 글씨」 — 전역 포커스 링 끄기는 스타일 맨 끝, 스킨 단추 올림은 글자색까지 정한다
+    const css1 = td2.split('</style>')[0];
+    const okRing = css1.trimEnd().endsWith('*:focus, *:focus-visible, *:focus-within { outline: none !important; }') && /html\[data-skinned\] \.desk-btn:not\(\.desk-btn--primary\):hover \{[^}]*\bcolor: var\(--color-text-primary\)/.test(td2);
+    // 2026-12-07 담당자 「메인메뉴에 프로젝트에 마우스 올리면 검정색이 되서 글자가 안보여」: 지금 화면 메뉴([data-ink] 현재 규칙이 더 강함)도 올리면 밝은 글자
+    const okInkCur = td2.includes('html[data-layout="journey"][data-ink] :is(.desk-nav a.desk-navlink, .desk-projnav a)[aria-current="page"].hov { color') || /[data-ink] :is(.desk-nav a.desk-navlink, .desk-projnav a)[aria-current="page"].hov/.test(td2);
+    ok(okInkCur, '지금 화면 메뉴에 올려도 검은 알약 위 글자가 밝은색(현재 메뉴 규칙보다 강함)', '');
+    ok(okRing, '포커스 링 없음(전역, 스타일 맨 끝)·스킨 단추 올림에 글자색(흰 바탕 흰 글자 방지)', '');
+    ok(okNav, '메뉴(D2):위 메뉴는 Projects·Library(My work 뺌), 기록·팀·도움말·설정은 계정 메뉴, 휴대폰 아래 메뉴 2개, 프로젝트 안은 본문 내부 메뉴, 지운 화면의 옛 주소는 새 화면으로', mainNav.join(','));
     const okLegacy = /function legacyHash\(\)/.test(td2) && td2.includes("if ((v === 'talk' || v === 'board') && h[1])") && td2.includes('`#/project/${pi}/${v}`') && td2.includes('`#/project/${pi >= 0 ? pi : 0}/board`') && td2.includes("if (v === 'dashboard' || v === 'dash') return '#/';") && /history\.replaceState\(null, '', lg\)/.test(td2) && td2.includes('data-ptab="talk"') && td2.includes('data-ptab="board"');
     ok(okLegacy, '옛 주소: #/talk/<키>·#/board(/<키>) → 프로젝트 › 의견·디자인 방향 탭, #/dashboard → 홈(깨진 링크 없음)', '');
     const words = ["'조건부 완료'", '>참여 창구<', "'디자인 디렉팅'", '기록에 쓰는 내 이름', "'실행 실패'", "'재검토 필요', 'danger'"].filter((w) => td2.includes(w));
-    const need = ['마무리 중', '승인 요청 보내기', '고쳐 주세요', '질문 있습니다', '자세히(담당자용)', '결과물 열어 보기', '처음이세요?', '오늘 내 할 일', '내 의견에 온 답', '나는 ${esc(l)}입니다', '용어 사전', '반려 ${p.quality.rejected || 0}회 · 다시 작업 ${p.quality.revise_runs || 0}회', '6단계 중 ${done}단계 승인', '승인할 사람', '검토로 넘김', 'AD(아트디렉터)', '담당자가 정해도 됨'].filter((w) => !td2.includes(w));
+    const need = ['마무리 중', '승인 요청 보내기', '고쳐 주십시오', '질문 있습니다', '자세히(담당자용)', '결과물 열어 보기', '처음이십니까?', '오늘 내 할 일', '내 의견에 온 답', '나는 ${esc(l)}입니다', '용어 사전', '반려 ${p.quality.rejected || 0}회 · 다시 작업 ${p.quality.revise_runs || 0}회', '6단계 중 ${done}단계 승인', '승인할 사람', '검토로 넘김', 'AD(아트디렉터)', '담당자가 정해도 됨'].filter((w) => !td2.includes(w));
     ok(!words.length && !need.length, '쉬운 말: 마무리 중·승인 요청 보내기·자세히(담당자용)·검토로 넘김 등, 옛 말(조건부 완료·참여 창구·기록에 쓰는 내 이름) 없음', `남은 옛 말: ${words.join(' | ')} / 없는 말: ${need.join(' | ')}`);
-    const okForm = /\['np-deadline', '마감일', 'date', '', false, '— 정해지지 않았으면 비워 두세요'\]/.test(td2) && !/bad\('np-deadline', '마감일을 골라 주세요\.'\)/.test(td2) && /\['np-summary', '한 줄 요약', 'text'/.test(td2) && td2.includes("kind: 'approval-request'") === false && td2.includes("postFor(fk, kind, memo || '승인 요청', { project: p.key, target: what(a), approval: a.approval_id, stage: a.stage")
+    const okForm = /\['np-deadline', '마감일', 'date', '', false, '— 정해지지 않았으면 비워 두십시오'\]/.test(td2) && !/bad\('np-deadline', '마감일을 골라 주십시오\.'\)/.test(td2) && /\['np-summary', '한 줄 요약', 'text'/.test(td2) && td2.includes("kind: 'approval-request'") === false && td2.includes("postFor(fk, kind, memo || '승인 요청', { project: p.key, target: what(a), approval: a.approval_id, stage: a.stage")
       && /id="op-dialog" aria-labelledby="op-title"/.test(td2) && td2.includes("d.showModal(); (isMat && $('op-paste') ? $('op-paste') : $('op-text')).focus();") && /const back = o && \(o\.isConnected \? o :/.test(td2) && td2.includes("kind === 'approval-request' && !canApprove(p, a)") && /namePick\('ob', knownNames\(\)\.find/.test(td2) && /const knownNames = \(\)/.test(td2);
     ok(okForm, '검토 글(승인 번호·단계)·승인할 사람만 승인 요청, 의견 창(포커스·Esc·되돌림), 이름은 기록에 나온 이름에서(계정 이름과 같으면 미리 고름), 요청 양식 필수 3개+고객사 나중에', '');
     const toolTxt = ['paxis.mjs', ...['lib', 'cmd'].flatMap((d) => fs.readdirSync(path.join(TOOLS, d)).filter((f) => f.endsWith('.mjs')).map((f) => path.join(d, f)))].map((f) => fs.readFileSync(path.join(TOOLS, f), 'utf8')).join(String.fromCharCode(10)) /* 도구 원본 전체(입구 + lib·cmd 모듈, 효율화 3단계) */;
@@ -172,8 +183,10 @@ const RUN = ['--skill', 'rfp-analysis@0.5.1'];
     ok(R('a-5').status === 'received' && q3.some((x) => x.uuid === 'a-5' && x.match === 'name-only' && x.candidates.includes('심디렉터') && x.command.includes('--approver ""')) && R('a-6').status === 'held' && /PM: 심디렉터, 박피엠/.test(R('a-6').note || ''), '승인할 사람은 사람 단위: 별칭(공백·끝의 역할 무시)으로 people에 맞으면 접수(계정 연결이 없어 “이름만 일치 — 계정 확인 필요”, --approver 비움), 역할만 같은 사람은 보류', JSON.stringify({ a5: R('a-5'), a6: R('a-6'), q3 }));
     const pg = R('o-1').progress || {};
     ok(pg.step === 'result' && pg.result === 'deferred' && pg.owner === '심디렉터' && pg.when === '5단계 개발 때' && pg.outcome === '이번 회차 범위 밖' && R('o-1').status === 'recorded', '의견 진행: 지시의 반영 결과(미룸·담당·시점)를 처리 결과 progress에 실음', JSON.stringify(R('o-1')));
+    // 다른 드라이브(GitHub 검사: 저장소 D:·임시 폴더 C:)면 상대 경로를 만들 수 없어 rel_dir은 비어야 맞음(내 PC 절대 경로는 공유 자료에 넣지 않음 — shared.mjs)
+    const sameRoot67 = path.parse(LIB).root.toLowerCase() === path.parse(SX('projects')).root.toLowerCase();
     const dk3 = JSON.parse(W('work3/push/desk/nuri-bakery.json') || '{}'); const pj3 = JSON.parse(W('work3/push/projects/nuri-bakery.json') || '{}');
-    ok((dk3.people?.PM || []).includes('심디렉터') && typeof dk3.rel_dir === 'string' && !/^[A-Za-z]:/.test(dk3.rel_dir) && !('path' in dk3) && pj3.key === 'nuri-bakery', '현황 자료: people(역할 → 사람)·명령용 상대 경로(rel_dir, 절대 경로 없음)·projects 문서에 프로젝트 key', JSON.stringify({ people: dk3.people, rel: dk3.rel_dir, key: pj3.key }));
+    ok((dk3.people?.PM || []).includes('심디렉터') && (sameRoot67 ? typeof dk3.rel_dir === 'string' && !/^[A-Za-z]:/.test(dk3.rel_dir) : dk3.rel_dir === null) && !('path' in dk3) && pj3.key === 'nuri-bakery', '현황 자료: people(역할 → 사람)·명령용 상대 경로(rel_dir, 절대 경로 없음)·projects 문서에 프로젝트 key', JSON.stringify({ people: dk3.people, rel: dk3.rel_dir, key: pj3.key, lib: LIB, cwd: process.cwd(), tmp: os.tmpdir(), proj: SX('projects'), keys: Object.keys(dk3).slice(0, 40) }) /* 12-07: GitHub 검사에서만 rel_dir이 비어 원인을 보려고 경로를 함께 찍음 */);
     // 다시 돌려도 진행이 같으면 처리 결과를 다시 쓰지 않음(시각 없이 같은 값)
     fs.writeFileSync(path.join(p3, 'results', 'u_a~o-1.json'), JSON.stringify(R('o-1')));
     PX('desk', 'sync', '--config', SX('sync.yaml'), '--pulled', p3, '--work', SX('work4'));
@@ -230,10 +243,10 @@ const RUN = ['--skill', 'rfp-analysis@0.5.1'];
     // 2026-12-03 담당자 「다 받을 수 있게는 안 돼?」 — 저장 공간이 오피스 원본을 받지 않으므로 브라우저에서 글만 뽑아 .txt로 올림
     ok(/const OFFICE_EXT = \['docx', 'pptx', 'xlsx', 'hwpx'\];/.test(td3) && /jszip\/3\.10\.1\/jszip\.min\.js/.test(td3) && /async function officeText\(f, ext\)/.test(td3)
       && /filter\(\(x\) => nearOf\(x, p\) === q\)/.test(td3) && /\.\.\.\(office \? \{ from: String\(f0\.name\)/.test(td3) && /accept="\$\{\[\.\.\.Object\.keys\(ATT_TYPES\), \.\.\.OFFICE_EXT\]/.test(td3)
-      && /글을 찾지 못했습니다\(암호가 걸렸거나 그림뿐인 파일\)/.test(td3) && !/올릴 수 없는 종류입니다\(PDF·이미지·텍스트·CSV만\) — 링크로 보내 주세요/.test(td3),
+      && /글을 찾지 못했습니다\(암호가 걸렸거나 그림뿐인 파일\)/.test(td3) && !/올릴 수 없는 종류입니다\(PDF·이미지·텍스트·CSV만\) — 링크로 보내 주십시오/.test(td3),
       'N17 오피스 첨부: docx·pptx·xlsx·hwpx는 글만 뽑아 텍스트로 올림(표 안 글 중복 없음 · 원본 이름 기록) · 못 읽으면 PDF·링크 안내 · 그 밖의 종류는 PDF로 저장하라고 안내', '');
     const copies = [...td3.matchAll(/data-copy="([^"]*)"/g)].map((m) => m[1]);
-    ok(!/&lt;라이브러리|<라이브러리>|&lt;프로젝트 폴더|<프로젝트 폴더>|&lt;보기&gt;|<승인할 사람>|<메모>/.test(td3) && copies.every((c) => !/&lt;|</.test(c)) && td3.includes('const PASTE_HINT = \'복사한 요청문은 이 프로젝트가 열린 Claude Code 채팅에 붙여넣으세요.\';') && td3.includes('확정 요청문 복사') && td3.includes('다음 할 일 요청문 복사') && !/>[^<>]{0,10}시작<\/button>/.test(td3.replace(/시작하기<\/button>/g, '')),
+    ok(!/&lt;라이브러리|<라이브러리>|&lt;프로젝트 폴더|<프로젝트 폴더>|&lt;보기&gt;|<승인할 사람>|<메모>/.test(td3) && copies.every((c) => !/&lt;|</.test(c)) && td3.includes('const PASTE_HINT = \'복사한 요청문은 이 프로젝트가 열린 Claude Code 채팅에 붙여넣으십시오.\';') && td3.includes('확정 요청문 복사') && td3.includes('다음 할 일 요청문 복사') && !/>[^<>]{0,10}시작<\/button>/.test(td3.replace(/시작하기<\/button>/g, '')),
       'N2 요청문: 빈칸(<라이브러리>·<프로젝트 폴더> 등) 없음, 기본은 채워진 자연어 요청문 + 붙여넣을 곳 안내, 실행 안 하는 단추에 ‘시작’ 없음', copies.filter((c) => /&lt;|</.test(c)).join('\n'));
     ok(td3.includes("const PSTEPS = ['보냄', '담당자 확인', '작업에 포함', '결과 확인', '마무리'];") && td3.includes('deferred: \'다음으로 미뤘습니다\'') && td3.includes('progressHtml(r)') && /작업에 포함<\/span>/.test(td3), 'N3 의견 진행 5단계·반영 안 함 이유·미룸 담당/시점 표시(의견·내 글·검토 화면)', '');
     // 2026-11-25 개편: 예전 프로젝트 상세의 “지금 할 일” 카드 대신 작업실 프로젝트 화면의 단계 막대 + “지금 — 단계”
@@ -241,7 +254,7 @@ const RUN = ['--skill', 'rfp-analysis@0.5.1'];
     ok(td3.includes('const postFor = (fk, kind, text, extra = {})') && td3.includes('if (snap.exists) await ref.update(patch);') && td3.includes('await T.db.doc(`posts/${T.myId}`).update({ items: { [id]: null } });') && td3.includes('data-resend') && !/delete items\[id\]; await ref\.set/.test(td3) && /\.filter\(\(p\) => p && typeof p === 'object' && p\.uuid\)/.test(td3),
       'N5 같은 글 다시 보내기는 같은 번호, 첫 글도 병합 쓰기(다른 탭 글 보존), 지우기는 그 칸만(null), 실패에 「다시 보내기」', '');
     ok(td3.includes('팀 의견 저장: <b>') && td3.includes('제작 현황 업데이트: <b>') && td3.includes('담당자 확인 전') && td3.includes('<b>조회용 사본</b>') && td3.includes('최신은 게시된 팀데스크'), 'N6·N7 화면 위 두 시각(팀 의견 저장·제작 현황 업데이트)·아직 담당자에게 안 간 내 글, 내 컴퓨터용은 “조회용 사본 — 최신은 게시 주소”', '');
-    ok(td3.includes("const attachHtml = (pre) =>") && td3.includes("${BD.assets ? '' : ' hidden'}") && td3.includes('BD.assets.upload(f, { type })') && td3.includes("attachHtml('np')") && td3.includes("attachHtml('talk')") && td3.includes("attachHtml('op')") && !/eval\(|new Function/.test(td3.split('<script>').slice(-1)[0]), 'N8 자료 붙이기(링크·본문·파일 — assets가 없으면 파일 칸 숨김) 요청 양식·의견·의견 창에', '');
+    ok(td3.includes("const attachHtml = (pre, open) =>") && td3.includes("${BD.assets ? '' : ' hidden'}") && td3.includes('BD.assets.upload(f, { type })') && td3.includes("attachHtml('np', true)") && td3.includes("attachHtml('talk')") && td3.includes("attachHtml('op')") && !/eval\(|new Function/.test(td3.split('<script>').slice(-1)[0]), 'N8 자료 붙이기(링크·본문·파일 — assets가 없으면 파일 칸 숨김) 요청 양식·의견·의견 창에', '');
     // 2026-11-25 담당자 결정(예전 화면 정리): 「하고 싶은 일」(요청문 복사)은 지우고 단계 화면의 「만들기」 버튼으로
     ok(!td3.includes("head('하고 싶은 일'") && !td3.includes('하고 싶은 일</') && td3.includes('data-wkmine=') && td3.includes('data-wkteam=') && td3.includes('data-wkqueue='), 'N10(개편) 「하고 싶은 일」 화면 없음 — 할 일은 단계 화면의 「만들기」(팀데스크 안·대기열)', '');
     // N9 이름 맞추기 단위 시험: 화면 코드의 함수를 그대로 떼어 실행

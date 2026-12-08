@@ -234,6 +234,24 @@ const RUN = ['--skill', 'rfp-analysis@0.5.1'];
   fs.rmSync(tS, { recursive: true, force: true });
 }
 
+// 시험369 올리기 전 검사(.githooks/pre-push, 2026-12-07 팀원도 시스템을 고침): main 바로 올리기는 막고(담당자 PC만 git config paxis.mainpush allow), 브랜치는 통과
+{
+  const tH = fs.mkdtempSync(path.join(os.tmpdir(), 'paxis-selftest-hook-'));
+  const g = (...a) => rawSpawn('git', ['-C', tH, ...a], { encoding: 'utf8', timeout: 60000, stdio: ['ignore', 'pipe', 'pipe'] });
+  g('init', '-q');
+  const hook = path.join(LIB, '.githooks', 'pre-push');
+  const sh = (line) => rawSpawn('sh', [hook], { cwd: tH, input: line + '\n', encoding: 'utf8', timeout: 60000 });
+  const m1 = sh('refs/heads/x 1 refs/heads/main 2');
+  if (m1.error && m1.error.code === 'ENOENT') { pass++; console.log('✔ 시험369 올리기 전 검사 — sh가 없어 건너뜀'); }
+  else {
+    const b1 = sh('refs/heads/fix/a 1 refs/heads/fix/a 2');
+    g('config', 'paxis.mainpush', 'allow'); const m2 = sh('refs/heads/x 1 refs/heads/main 2');
+    const ok369 = m1.status === 1 && /main에 바로 올리지 않습니다/.test(m1.stderr) && b1.status === 0 && m2.status === 0;
+    ok369 ? pass++ : failN++; console.log(`${ok369 ? '✔' : '✖'} 시험369 올리기 전 검사: main 바로 올리기 막음 · 브랜치 통과 · 담당자 PC(paxis.mainpush allow)만 main 허용${ok369 ? '' : `\n${m1.status} ${m1.stderr} / ${b1.status} ${b1.stderr} / ${m2.status} ${m2.stderr}`}`);
+  }
+  fs.rmSync(tH, { recursive: true, force: true });
+}
+
 console.log(`\n결과: 통과 ${pass} · 실패 ${failN}  (영역 desk-sync-team, 프로젝트: ${target})`);
 console.log('@@RESULT ' + JSON.stringify({ area: 'desk-sync-team', pass, fail: failN }));
 if (keepIdx < 0) fs.rmSync(target, { recursive: true, force: true });

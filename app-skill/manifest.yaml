@@ -36,6 +36,9 @@ docs:
   - { src: schemas/doc-ia.schema.json, out: references/plan/doc-ia-schema.md, title: "기획 문서 형식 — ia", when: "ia 내용을 쓸 때(2-1절)" }
   - { src: schemas/doc-wire.schema.json, out: references/plan/doc-wire-schema.md, title: "기획 문서 형식 — wire", when: "wire 내용을 쓸 때(2-1절)" }
   - { src: schemas/doc-kickoff.schema.json, out: references/plan/doc-kickoff-schema.md, title: "기획 문서 형식 — kickoff", when: "kickoff 내용을 쓸 때(2-1절)" }
+  - { src: schemas/doc-spec.schema.json, out: references/plan/doc-spec-schema.md, title: "기획 문서 형식 — spec(화면설계서)", when: "spec 내용을 쓸 때(2-1절)" }
+  - { src: schemas/doc-story.schema.json, out: references/plan/doc-story-schema.md, title: "기획 문서 형식 — story(스토리보드)", when: "story 내용을 쓸 때(2-1절)" }
+  - { src: skills/plan/references/ia-flow-check.md, out: references/plan/ia-flow-check.md, title: IA·사용자 흐름 검토 기준 — 구조 여섯 겹·흐름 다섯 가지(진입·성공·경로·분기·오류와 복귀)·흐름 형식·자체 점검, when: 기획의 화면 목록·장면·화면설계서를 만들거나 고칠 때(guide.md 다음) }
   - { src: skills/dev/SKILL.md, out: references/dev/guide.md, title: 개발 — 확정 디자인 재현·모션 구현 원칙, when: 개발(뒤따라 여는 통로) }
   - { src: skills/dev/references/motion.md, out: references/dev/motion.md, title: 모션·인터랙션 구현 — 만드는 길·출력 사양·대체 표현, when: 개발 모션 }
 

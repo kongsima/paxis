@@ -13,7 +13,7 @@ import { AUTHOR_ID_RE, CLIENT_LATER, CONFIRMERS_DEFAULT, EXIT, ID_TAIL, LIB, MOO
 import { CONFIDENTIAL_NAMES, DISTINCT_ORIGINS, INTERNAL_MARK, ROUGH, SYNC_REQ_KIND, allInstructions, autoVersions, claimWork, confirmerOf, designVersionFile, desk, deskDocs, extractSources, loadRun, newProject, pushCheck, pushRangeFor, queueAll, queueBundleReady, queueChainResolve, queueRunMs, readClaims, readInbox, readWorkLog, report, runPath, saveRun, syncInboxFromVersions, syncReqAuthor, syncRequestLatest, syncRequestsWaiting, syncSchedule, versionConfirm, versionCut, walk, walkFiles, writeInboxItem } from '../lib/shared.mjs';
 export { KO_TAIL, STOP_WORDS, decisionAdd, deskData, findProjects, history, localDate, prompts, promptsRepeats, repeatTokens, versionsFromTranscripts } from '../lib/shared.mjs';
 export { autoVersions, designVersionFile, queueAll, queueBundleReady, queueChainResolve, queueRunMs, readWorkLog };
-import { brokenSubmissions } from '../lib/shared.mjs';
+import { brokenSubmissions, planContentCheck } from '../lib/shared.mjs';
 import * as PD from '../lib/plandocs.mjs';
 import { publishing as pubOf, scrubIds as scrubIdsFn } from '../lib/shared.mjs'; // doc-made(2026-12-07): 문서 그리기의 회사 표기·번호 걷어내기 — doc plan make와 같음 // 기획 문서 도구(2026-12-04 설계안 2차 4장)
 import { DESIGN_SUBMIT, GATE_ITEMS, LEAD_FILES, checksDir, designSubmitCheck, gateAcceptWrite, gateLint, gateNote, gatePreVersion, gateRun, handoffChecksOk, queuePromptState, repoAhead, reviseIntake, reviseSync, submitProcess, teamPersonBy } from '../lib/shared.mjs';
@@ -327,6 +327,8 @@ export function queueCmd(dir, sub, arg, a) {
     if (String(q.job).startsWith('stage_') && !q.job.endsWith('_base') && q.job !== 'stage_design_scenes') { if (!vs.length) fail('만든 버전이 없습니다(--version 또는 --versions).'); for (const v of vs) { const m = readVersion(dir, v); if (!m) fail(`만든 버전이 없습니다: ${v}`); if (q.job === 'stage_plan' && m.kind !== 'stage_plan') fail(`기획 요청은 기획 버전(stage_plan-vN)으로 끝냅니다: ${v}`); if (String(q.job).startsWith('stage_design') && !a.legacy) { const miss = [...designSubmitCheck(dir, m), ...designMoodboardCheck(dir, m, q)]; if (miss.length) fail(`제출 조건이 모자랍니다(${v}): ${miss.join(', ')}`); queueFillGate(dir, q, m); const qp = queuePromptState(dir, q, m); if (qp.error) fail(qp.error); if (qp.warn) info(`△ ${qp.warn}`); } } }
     // 디자인 두 번 확정(F5): 다음 화면(대상 화면이 있는 요청)은 대상 화면이 실제로 추가됐는지·앞 화면이 그대로인지·기획·기준 묶음이 같은지 본 뒤에 끝냄(일괄 제작은 이 검사를 통과한 결과로만 다음 화면을 엶)
     if (q.job === 'stage_design_next' && q.target_screen && vs.length) { const nd = nextDoneCheck(dir, q, readVersion(dir, vs[vs.length - 1])); if (nd.length) fail(`다음 화면 결과 검사에 걸렸습니다(${vs[vs.length - 1]}): ${nd.join(' / ')}`); q.check = { ok: true, at: now() }; }
+    // RFP 주요사항(2026-12-07 기획 카드 F1): plan/brief.json이 이 요청(queue)으로 쓰였고 형식에 맞을 때만 끝냄 — 버전이 아님
+    if (q.job === 'plan_brief') { const f = PD.briefPath(dir); if (!fs.existsSync(f)) fail(`정리한 주요사항이 없습니다 — plan/brief.json(칸: ${PD.BRIEF_FIELDS.join('·')}, queue: "${q.id}")을 쓴 뒤 다시 끝내세요.`); let b = null; try { b = JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, '')); } catch { fail('plan/brief.json을 JSON으로 읽지 못했습니다.'); } const pe = PD.briefProblems(b); if (pe.length) fail(`plan/brief.json 형식: ${pe.join(' / ')}`); if (String(b.queue || '') !== q.id) fail(`plan/brief.json의 queue가 이 요청(${q.id})이 아닙니다.`); }
     // 기획 문서(설계안 2차 4-2·4-3): 접수 때 매긴 번호의 문서가 있고, 팀데스크 자산으로 올려 기록(doc plan asset)했을 때만 끝냄
     if (PD.kindOfJob(q.job)) { const want = `doc_${q.doc?.kind}-v${q.doc?.no}`; if (vs.length !== 1 || vs[0] !== want) fail(`이 요청의 문서는 ${want}입니다 — queue done ${q.id} --version ${want}`); const d = PD.readPlanDoc(dir, want); if (!d) fail(`만든 문서가 없습니다: ${want} — doc plan make --kind ${q.doc.kind} --content content.json --queue ${q.id}`); if (d.queue !== q.id) fail(`${want}은(는) 이 요청(--queue ${q.id})으로 만든 문서가 아닙니다.`); const bp = q.doc.plan; if (bp && bp !== 'none' ? d.basis?.plan?.version !== bp : bp === 'none' && d.basis?.screens_from === 'plan') fail(`${want}의 기준(${d.basis?.plan?.version || d.basis?.screens_from})이 요청 때 고정한 기준(${bp === 'none' ? '기획 없음' : `기획 ${bp}`})과 다릅니다.`); if (!d.asset) fail(`${want}을(를) 아직 팀데스크에 올리지 않았습니다 — HTML을 .html.txt로 올리고 doc plan asset ${want} --asset <id>`); }
     q.run_ms = queueRunMs(q); Object.assign(q, { status: 'done', version: vs[vs.length - 1] || null, result: { versions: vs, at: now() }, done_at: now(), taker: null, progress: { at: now(), note: vs.length ? `만들었습니다 — ${vs.join(', ')}` : q.bundle ? `새 장면표 — 기준 묶음 ${q.bundle}` : '끝났습니다' } });
@@ -746,6 +748,8 @@ export async function deskSyncLocked(dir, a, { cfgPath, cfg, base, abs, work, pu
   // 「즉시 처리 요청」 글은 의견·작업 글이 아님 — 빼 두고, 이번 동기화가 어디까지 처리했는지(handled_until)만 desk/_meta.sync에 남김
   const syncReq = syncRequestLatest(posts); const syncReqs = posts.filter((x) => x.kind === SYNC_REQ_KIND);
   for (let i = posts.length - 1; i >= 0; i--) if (posts[i].kind === SYNC_REQ_KIND) posts.splice(i, 1);
+  // 단계 보드 카드 편집 글(board-card — 추가·수정·삭제·옮김)은 팀데스크 화면 상태라 의견·작업 글이 아님. 카드 내용은 만들기 요청(make-request.cards)에 묶여 들어온다
+  for (let i = posts.length - 1; i >= 0; i--) if (posts[i].kind === 'board-card' || posts[i].kind === 'schedule') posts.splice(i, 1); // 일정(schedule — My work 달력)도 화면 상태
   let prevSync = {}; try { const mf = pulled ? path.join(pulled, 'desk', '_meta.json') : null; prevSync = (mf && fs.existsSync(mf) ? JSON.parse(fs.readFileSync(mf, 'utf8')) : {})?.sync || {}; } catch { prevSync = {}; }
   // 처리 표시는 요청한 사람마다(2026-11-30 Codex F6) — 이번 동기화가 지금 있는 요청을 모두 처리하므로 각 작성자의 요청 시각을 handled에 적음.
   //  handled_until(가장 새 요청 시각)은 예전 화면·도구 호환으로 함께 남김
@@ -761,7 +765,7 @@ export async function deskSyncLocked(dir, a, { cfgPath, cfg, base, abs, work, pu
   if (secretHits.length) warn.push(`비밀 정보처럼 보이는 값 ${secretHits.length}개 글에서 격리(${[...new Set(secretHits.flatMap((x) => x.kinds))].join('·')}) — 기록에는 “${SECRET_MARK}”로 남음: ${secretHits.map((x) => x.key).join(', ')}`);
   warn.push(...preWarn);
   // 팀원 모드: 팀데스크에 쓰지 않으므로 처리 결과가 필요한 글(새 프로젝트·승인·확정·작업 요청·등록)은 운영자 동기화에 맡기고, 기본 모드 프로젝트의 의견·자료만 내 작업 목록으로
-  if (role === 'member') { const basicKeys = new Set([...byKey].filter(([, d]) => projectMode(readYaml(path.join(d, 'project.yaml'), {})) === 'basic').map(([k]) => k)); for (let i = posts.length - 1; i >= 0; i--) { const x = posts[i]; if (['new-project', 'approval-request', 'confirm-request', 'work-request', 'project-register', 'made-version', 'doc-made', 'make-request', 'submit', 'publish-ok', 'design-base', 'scenes-skip', 'gate-accept', 'design-answer', 'accept', 'dev-check', 'project-archive', 'project-archive-ok', 'project-restore', 'revise-stop', ...TWO_CONFIRM_KINDS].includes(x.kind) || !basicKeys.has(x.project)) posts.splice(i, 1); } }
+  if (role === 'member') { const basicKeys = new Set([...byKey].filter(([, d]) => projectMode(readYaml(path.join(d, 'project.yaml'), {})) === 'basic').map(([k]) => k)); for (let i = posts.length - 1; i >= 0; i--) { const x = posts[i]; if (['new-project', 'approval-request', 'confirm-request', 'work-request', 'project-register', 'made-version', 'doc-made', 'make-request', 'submit', 'publish-ok', 'design-base', 'scenes-skip', 'gate-accept', 'design-answer', 'accept', 'dev-check', 'project-archive', 'project-archive-ok', 'project-restore', 'revise-stop', 'job-cancel', ...TWO_CONFIRM_KINDS].includes(x.kind) || !basicKeys.has(x.project)) posts.splice(i, 1); } }
   // 프로젝트 등록 글(paxis repo create가 만든 내용 — 팀원이 팀데스크에 남김) → 운영자 동기화가 팀 설정 projects에 등록(고객 자료 확인은 따로 repo approve)
   for (const q of posts.filter((x) => x.kind === 'project-register' && !R(x))) {
     const id = String(q.project || '').toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 60); const repo = typeof q.repo === 'string' && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(q.repo) ? q.repo : null;
@@ -1042,7 +1046,7 @@ export async function deskSyncLocked(dir, a, { cfgPath, cfg, base, abs, work, pu
         if (x && (!prev || prev.note !== note)) newResults[x.key] = { status: it.status === 'declined' ? 'held' : 'answered', note, version: it.version, at: now() };
       }
     }
-    const mine = posts.filter((x) => x.project === key && !['new-project', 'approval-request', 'work-request', 'confirm-request', 'made-version', 'doc-made', 'make-request', 'submit', 'project-register', 'publish-ok', 'design-base', 'scenes-skip', 'gate-accept', 'design-answer', 'accept', 'dev-check', 'project-archive', 'project-archive-ok', 'project-restore', 'revise-stop', ...TWO_CONFIRM_KINDS].includes(x.kind) && (!R(x) || waitingRun(R(x))));
+    const mine = posts.filter((x) => x.project === key && !['new-project', 'approval-request', 'work-request', 'confirm-request', 'made-version', 'doc-made', 'make-request', 'submit', 'project-register', 'publish-ok', 'design-base', 'scenes-skip', 'gate-accept', 'design-answer', 'accept', 'dev-check', 'project-archive', 'project-archive-ok', 'project-restore', 'revise-stop', 'job-cancel', ...TWO_CONFIRM_KINDS].includes(x.kind) && (!R(x) || waitingRun(R(x))));
     if (!mine.length) continue;
     // 2026-11-23 재설계(기본 모드): 실행 기록 대신 다음 판 작업 목록(versions/inbox.yaml)에 원문 그대로 — 팀원의 말은 제작 입력(결정 4). 글 속 명령·링크는 실행하지 않는다(자료로만)
     if (projectMode(readYaml(path.join(pdir, 'project.yaml'), {})) === 'basic') {
@@ -1126,6 +1130,8 @@ export async function deskSyncLocked(dir, a, { cfgPath, cfg, base, abs, work, pu
     if (!fs.existsSync(cache)) { madeToFetch.push({ sha256: sha, post: x.key, project: x.project, asset_id: asset, url: `/_blob/${asset}`, save_to: cache }); keep('received', '기록 중 — 작업 PC가 받아서 버전으로 남깁니다.'); continue; }
     if (fileHash(cache) !== sha) { keep('held', '받은 작업물이 만들 때의 지문과 달라 버전으로 남기지 않았습니다 — 다시 만들어 주세요.'); continue; }
     let content; try { content = JSON.parse(fs.readFileSync(cache, 'utf8')); } catch { keep('held', '작업물을 읽지 못했습니다 — 다시 만들어 주세요.'); continue; }
+    // 기획 보강 A1(2026-12-07, Codex F1): 팀데스크에서 만든 기획도 내 PC 제출과 같은 기획 내용 검사(화면 번호 겹침·흐름의 화면·이동처가 화면 목록에 있는지). 팀데스크 저장 직전에도 같은 규칙으로 막으므로 여기 걸리는 것은 옛 화면·손으로 고친 글
+    if (x.stage === 'stage_plan') { const pp = planContentCheck(content); if (pp.length) { keep('held', `기획 내용이 맞지 않아 버전으로 남기지 않았습니다 — ${pp.slice(0, 3).join(' · ')}${pp.length > 3 ? ` 외 ${pp.length - 3}건` : ''}`); continue; } }
     // 기반: 버전 번호 또는 아직 기록 전인 팀데스크 결과(글 번호) — 기록 전이면 다음 동기화에
     const allV = listVersions(pdir); let base0 = null;
     if (x.base) { if (VERSION_ID_RE.test(String(x.base))) base0 = allV.find((v) => v.id === x.base) ? String(x.base) : null; else { const bk = String(x.base).includes('~') ? String(x.base) : `${x.authorId}~${x.base}`; base0 = allV.find((v) => v.origin && (v.origin.post === bk || String(v.origin.post).endsWith(`~${x.base}`)))?.id || null; } if (!base0) { keep('received', '기반 버전이 아직 기록 전이라 다음에 이어서 남깁니다.'); continue; } if (readVersion(pdir, base0).kind !== x.stage) { keep('held', '기반 버전이 다른 단계입니다.'); continue; } }
@@ -1226,10 +1232,28 @@ export async function deskSyncLocked(dir, a, { cfgPath, cfg, base, abs, work, pu
     if (r.changed) writeYaml(qf, q, '# 작업 PC 대기열 한 건 — desk sync가 넣고 queue take·step·wait·cand·done·fail·held가 바꿈(계약 C1)');
     put(r.changed ? 'recorded' : 'held', r.note);
   }
+  // ②-6b 요청 그만두기(kind job-cancel: { project, request }) — 2026-12-07 담당자 「이대로 진행」: 예전 방식으로 낸 요청이 답 대기로 남아 새 카드 보드와 겹칠 때 팀원이 직접 닫는다.
+  //  요청한 사람 본인 또는 운영자·관리자만, 아직 만들지 않는 요청(대기·답 대기·보류·게시 승인 대기)만 — 만드는 중(running)은 작업 PC가 쥐고 있어 여기서 끊지 않음
+  { const opAcc = new Set(TM0 ? [TM0.data.admin?.teamdesk, ...teamPeople(TM0).filter((p) => p.role === 'operator').map((p) => p.teamdesk)].filter(Boolean).map(String) : []);
+    for (const x of posts.filter((y) => y.kind === 'job-cancel')) {
+      const pdir = byKey.get(x.project); const prev = R(x); const put = (st, note) => { if (!prev || prev.status !== st || prev.note !== note) newResults[x.key] = { status: st, note, at: now() }; };
+      if (prev && prev.status === 'recorded') continue;
+      if (!pdir) { put('held', '올린 프로젝트에서 찾지 못했습니다.'); continue; }
+      const qf = queueFile(pdir, String(x.request || '')); const q = fs.existsSync(qf) ? readYaml(qf, null) : null;
+      if (!q) { put('held', '그만둘 요청을 찾지 못했습니다.'); continue; }
+      if (q.status === 'cancelled') { put('recorded', '이미 그만둔 요청입니다.'); continue; }
+      const mine = String(q.account || '') === String(x.authorId); const op = opAcc.has(String(x.authorId)); // 팀 설정이 없으면 요청한 본인만
+      if (!mine && !op) { put('held', '요청한 사람이나 운영자만 그만둘 수 있습니다.'); continue; }
+      if (!['queued', 'waiting_answer', 'held', 'needs_ok'].includes(q.status)) { put('held', q.status === 'running' ? '만드는 중이라 여기서 멈출 수 없습니다 — 끝난 뒤 다시 만들기로 고칩니다.' : '이미 끝난 요청입니다.'); continue; }
+      const who = members[x.authorId]?.name || x.authorLabel || '팀원';
+      Object.assign(q, { status: 'cancelled', cancelled_at: now(), reason: `${who}이(가) 그만뒀습니다 — 카드 보드에서 다시 만듭니다`, taker: null });
+      writeYaml(qf, q, '# 작업 PC 대기열 한 건 — desk sync가 넣고 queue take·step·wait·cand·done·fail·held가 바꿈(계약 C1)');
+      put('recorded', '요청을 그만뒀습니다 — 카드를 채우고 「시안 만들기」로 다시 요청하면 됩니다.');
+    } }
   // ②-5 작업 PC에 맡기는 만들기(kind make-request) — 디자인 체계 3판 계약 C1·C2(docs/paxis-design-system-v3-contracts.md)
   //  접수 때 기획 확정본·기반·기준 묶음을 고정(pin), 진행 중·대기 중 요청에 든 의견은 다시 못 고름, 같은 기반의 수정은 앞 요청에 이어 적용(D18, branch면 분기)
   //  처리 결과는 실행 상태·진행 단계를 그대로 보임. 시간 제한은 누적 실행 시간(답 대기·다른 작업 대기 제외)
-  const QJOBS = { stage_plan: '기획', stage_design: '디자인 시안', stage_design_revise: '디자인 다시 만들기', stage_design_next: '다음 화면', stage_design_base: '기준 묶음', stage_design_scenes: '장면표 고치기', stage_dev: '개발본', stage_dev_revise: '개발 다시 만들기', process_doc: '과정 문서', process_deck: '과정 발표', publish_surge: 'Surge 게시', figma_export: 'Figma로 보내기', ...PD.DOC_JOBS }; // 기획 문서 4종(2026-12-04 설계안 2차 4-2): 번호는 접수 때 매김(q.doc.no), 단계 버전이 아님
+  const QJOBS = { stage_plan: '기획', stage_design: '디자인 시안', stage_design_revise: '디자인 다시 만들기', stage_design_next: '다음 화면', stage_design_base: '기준 묶음', stage_design_scenes: '장면표 고치기', stage_dev: '개발본', stage_dev_revise: '개발 다시 만들기', process_doc: '과정 문서', process_deck: '과정 발표', publish_surge: 'Surge 게시', figma_export: 'Figma로 보내기', plan_brief: 'RFP 주요사항 정리', ...PD.DOC_JOBS }; // 기획 문서 4종(2026-12-04 설계안 2차 4-2): 번호는 접수 때 매김(q.doc.no), 단계 버전이 아님
   const STEP_KO = { interpreting: '해석 중', researching: '참고 조사 중', drafting: '시안 만드는 중', linting: '결함 검사 중', critiquing: '자기 비평·수정 중', submitting: '올리는 중', building_bundle: '기준 묶음 만드는 중', implementing: '구현 중', checking: '검사 중' };
   // 공개 게시(Surge)는 되돌리기 어려워 운영자·관리자의 「게시 승인」(kind publish-ok — 계정 확인) 뒤에만 대기열에 들어감(2026-11-25 담당자 결정: 버튼은 두되 사람이 한 번 더)
   const okAccounts = new Set(TM0 ? [TM0.data.admin?.teamdesk, ...teamPeople(TM0).filter((p) => p.role === 'operator').map((p) => p.teamdesk)].filter(Boolean).map(String) : []);
@@ -1241,6 +1265,10 @@ export async function deskSyncLocked(dir, a, { cfgPath, cfg, base, abs, work, pu
   const pinOf = (pdir, x) => { const pl = currentConfirmed(pdir, 'stage_plan'); const base = x.base && VERSION_ID_RE.test(String(x.base)) ? String(x.base) : null; const bm = base ? readVersion(pdir, base) : null; const lb = latestBundle(pdir); const bref = bm && bm.bundle_ref ? bm.bundle_ref : (['stage_design_next'].includes(x.job) && lb && lb.status === 'ready' ? { id: lb.id, sha256: lb.sha256 } : null); const hm = String(x.job).startsWith('stage_dev') ? latestHandoff(pdir) : null;
     return { plan: pl ? { version: pl.version, sha256: pl.sha256 } : null, base, bundle: bref, manifest: hm ? { id: hm.id, sha256: hm.sha256 } : null }; };
   //  본인 수정(by_self)은 여기서 다루지 않음(②-4a·②-4c) — 대기열 실행 대상·이어 적용 선행 후보·③ 중복 거부 검사 대상이 아니고, 거꾸로 ③도 본인 수정 picked에 막히지 않음(설계 6절 3번 — 3-F3)
+  // 카드 묶음(2026-12-07 단계 보드): 팀원이 보드 카드에 적은 것을 보드 순서대로 모은 목록과 프롬프트 전문 — 작업 PC는 이것을 먼저 읽고(비어 있는 카드는 가정으로), 결과 버전에 그대로 기록한다
+  const queueCards = (x) => { if (!Array.isArray(x.cards) || !x.cards.length) return {};
+    const cards = x.cards.slice(0, 60).filter((c) => c && typeof c === 'object' && /^[\w-]{1,80}$/.test(String(c.id || ''))).map((c) => ({ id: String(c.id), col: Number.isInteger(c.col) ? c.col : 0, col_name: String(c.col_name || '').slice(0, 30), title: String(c.title || '').slice(0, 80), type: String(c.type || 'note').slice(0, 20), text: String(c.text || '').slice(0, 4000), ...(c.by ? { by: String(c.by).slice(0, 40) } : {}), ...(/^stage_(plan|design|dev)$/.test(String(c.stage || '')) ? { stage: String(c.stage) } : {}) })); // stage: 보고서 요청은 세 단계 카드를 함께 실음(2026-12-07 보고서 정리 설계안 2차)
+    return cards.length ? { cards, cards_prompt: typeof x.cards_prompt === 'string' ? x.cards_prompt.slice(0, 60000) : null, cards_at: x.createdAt || null } : {}; };
   for (const x of posts.filter((y) => y.kind === 'make-request' && !y.by_self).sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')))) {
     const pdir = byKey.get(x.project); const prev = R(x);
     const keep = (st, note, extra = {}) => { if (!prev || prev.status !== st || prev.note !== note || (extra.need || null) !== (prev.need || null)) newResults[x.key] = { status: st, note, ...extra, at: now() }; }; // need(장면표 밖)만 새로 붙어도 올림
@@ -1302,10 +1330,13 @@ export async function deskSyncLocked(dir, a, { cfgPath, cfg, base, abs, work, pu
       const chainAfter =isRevise(x.job) && !x.branch && pin.base ? (open.filter((y) => (y.base || y.pin?.base) === pin.base || y.pin?.base_from_chain === pin.base).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0] || null) : null;
       q = { id: x.key, job: x.job, stage: String(x.job).replace(/_(revise|next|base|scenes)$/, ''), ...(scenes ? { scenes_only: true, from_held: scenes.from_held } : {}), label: fill.length ? '기준 시안 관문 채우기' : two ? `${two.purpose === 'proposal' ? '대표 서브' : '나머지 화면'}${two.target_screen ? ` — ${two.target_screen}` : ''}` : QJOBS[x.job], ...(fill.length ? { fill } : {}), ...(two ? { purpose: two.purpose, target_screen: two.target_screen } : {}), base: pin.base, pin, line: x.line ? String(x.line).slice(0, 40) : null, prompt: x.prompt || null,
         said: scenes ? scenes.said : Array.isArray(x.said) ? x.said.slice(0, 40).map((s) => ({ key: s.key ? String(s.key) : null, by: s.by ? String(s.by).slice(0, 40) : null, text: String(s.text || '').slice(0, 1500), ...(s.target ? { target: String(s.target).slice(0, 120) } : {}), ...(s.pin && typeof s.pin === 'object' ? { pin: s.pin } : {}) })) : [],
+        ...queueCards(x),
         picked, branch: !!x.branch, chain_after: chainAfter ? chainAfter.id : null, conflicts_resolved: Array.isArray(x.conflicts_resolved) ? x.conflicts_resolved.slice(0, 10) : [],
         by: members[x.authorId]?.name || x.authorLabel || (TM0 ? teamPersonBy(TM0, (pp) => String(pp.teamdesk || '') === String(x.authorId)).person?.name : null) || null, account: x.authorId, ...(x.retry_of ? { retry_of: String(x.retry_of).slice(0, 200) } : {}),
         ...(redo ? { redo, ...(round ? { round } : {}) } : {}),
         ...(docQ ? { doc: docQ, stage: 'doc', label: `${PD.DOC_KINDS[docQ.kind].label} ${docQ.no}차` } : {}),
+        // 보고서 요청(2026-12-07 보고서 정리 설계안 2차 — Codex F4·F5): 대상(내부·고객)과 형태(문서·발표)를 요청부터 등록까지 잇는다 — 한 요청에서 정리본을 한 번 검사하고 두 형태를 연달아 만듦
+        ...(['process_doc', 'process_deck'].includes(x.job) ? { report: { audience: x.report && x.report.audience === 'client' ? 'client' : 'internal', forms: (() => { const f = (x.report && Array.isArray(x.report.forms) ? x.report.forms : [x.job === 'process_deck' ? 'deck' : 'doc']).filter((v) => v === 'doc' || v === 'deck'); return f.length ? [...new Set(f)] : ['doc']; })() } } : {}),
         status: heldWhy ? 'held' : x.job === 'publish_surge' && !publishOk.has(x.key) ? 'needs_ok' : 'queued', ...(heldWhy ? { reason: heldWhy } : {}), step: null, run_ms: 0, at: now() };
       writeYaml(qf, q, QHEAD);
     }

@@ -193,7 +193,7 @@ export function info(msg) { console.log(msg); }
 
 // ---------- 스키마 ----------
 // 검사기는 검사할 때 처음 한 번 만들고, 스키마는 쓰는 것만 컴파일해 둔다(효율화 1단계 — 예전에는 명령마다 17개 전부 컴파일)
-export const SCHEMA_NAMES = new Set(['project', 'requirements', 'screens', 'decisions', 'run', 'outputs', 'approval', 'change-requests', 'components', 'verification', 'design-directions', 'direction', 'qa', 'expressions', 'principles', 'deployments', 'compliance', 'doc-proposal', 'doc-ia', 'doc-wire', 'doc-kickoff', 'doc-template']); // doc-*: 기획 문서 도구(2026-12-04 설계안 2차 4-1)
+export const SCHEMA_NAMES = new Set(['project', 'requirements', 'screens', 'decisions', 'run', 'outputs', 'approval', 'change-requests', 'components', 'verification', 'design-directions', 'direction', 'qa', 'expressions', 'principles', 'deployments', 'compliance', 'doc-proposal', 'doc-ia', 'doc-wire', 'doc-kickoff', 'doc-spec', 'doc-story', 'doc-template']); // doc-*: 기획 문서 도구(2026-12-04 설계안 2차 4-1)
 export let AJV = null; export const SCHEMA_CACHE = new Map();
 export function schemaValidator(n) {
   if (!SCHEMA_NAMES.has(n)) throw new Error(`알 수 없는 스키마: ${n}`);

@@ -1,7 +1,7 @@
 ---
 name: plan
 description: P.AXIS 기본 모드의 첫 걸음 — 받은 자료(RFP·작업 지시·요청 메일·회의 메모·제품소개서·참고 링크)를 읽고 "이번 사이트 제작 계획" 한 장을 제안해 판(plan-v1)으로 올리고, 팀 의견을 반영해 다음 판을 만들고, 총괄이 확정하면 디자인 준비로 넘긴다. 자료에 적힌 사실과 Claude의 제안·가정을 구분해 보여 주되, 모르는 것을 모두 질문으로 돌리지 않고 가정으로 진행하며 표시한다. P.AXIS 기본 모드 프로젝트에서 "제작 계획", "계획 세워 줘", "어떤 사이트를 만들지", "자료 넣었어", "기획 시작", "/plan"을 요청받으면 사용한다. 정밀 모드(공공 입찰·KRDS) 프로젝트는 /rfp-analysis → /planning을 쓴다.
-version: 0.2.1
+version: 0.3.2
 ---
 
 # /plan — 제작 계획 (기본 모드, 확정 1)
@@ -16,6 +16,14 @@ version: 0.2.1
 - 이전 판이 있으면 먼저 읽는다: `node PAXIS version list`, 마지막 `versions/plan-vN/files/`, 의견 `versions/inbox.yaml`(팀데스크 의견, 원문), `versions/plan-vN/feedback.md`(검토 보드 위치 의견). 이미 확정된 계획이 있으면 새 판은 **바뀐 부분만** 고친다.
 - **팀 작업(GitHub에 연결된 프로젝트)**: 시작할 때 `node PAXIS work claim --kind plan`로 작업 중 표시를 남긴다(다른 사람이 같은 종류를 작업 중이면 도구가 알림 — 막지 않음, 사람에게 전한다). `version cut`은 원격이 있으면 **판 번호 전에 최신을 받고, 만든 뒤 바로 올린다**. 같은 번호가 먼저 올라와 있으면 작업 파일을 합쳐 다음 번호로 다시 만든다(도구가 알림 — 같은 줄이 부딪쳐 멈추면 두 내용을 사람에게 보여 주고 고르게 한다). 확정·작업 목록·작업 기록은 한 건 한 파일이라 합칠 때 충돌하지 않는다.
 <!-- /pc-only -->
+
+### 이 작업이면 먼저 읽을 참고 문서
+
+| 이 작업이면 | 먼저 읽을 것 |
+|---|---|
+| 화면 목록(IA)·스토리보드 장면·화면설계서(`plan.json`)를 만들거나 고칠 때, 계획의 「페이지·콘텐츠 구성」을 짤 때 | `references/ia-flow-check.md` — 구조 여섯 겹·사용자 흐름 다섯 가지(진입·성공·경로·분기·오류와 복귀)·흐름 형식·내기 전 자체 점검 |
+
+- 위 파일이 없으면 **멈추고** "기획 참고 문서(references/ia-flow-check.md)가 없어 진행하지 않습니다 — P.AXIS를 다시 설치해 주세요"라고 알린다(짐작으로 이어 가지 않음).
 
 ## 1. 자료 모으기
 
@@ -79,8 +87,13 @@ node PAXIS version cut --kind plan --files work/plan.md --note "<이번 판 한 
 팀데스크 안의 「만들기·내 버전·합본」은 그대로다. 그와 별도로 **내 PC(Claude Code + P.AXIS)에서 만든 스토리보드·화면설계서**를 디자인 제출과 같은 길(제출 번호·묶음 지문·계정 셋 대조·한 번만 버전·보류)로 팀데스크 기획 버전(`stage_plan`)에 올린다. 기획 확정 권한·흐름(5절)은 그대로다.
 
 - **작업 폴더**(예: `work/<이름>/`)에 둘 것:
-  - `plan.json` — **필수**. 팀데스크 기획 「만들기」와 같은 형식의 작업물: `{ "summary", "read_scope", "scenes": [{ "no", "title", "user", "goal", "flow": [], "screen": "SCR-01" }], "screens": [{ "id": "SCR-01", "name", "purpose", "parts": [{ "name", "content" }], "functions": [], "copy": [], "states": [], "notes" }], "assumptions": [], "questions": [] }`. 화면 번호(`screens[].id`)는 디자인·인계·개발이 그대로 쓴다 — 겹치면(대소문자 무시) 받지 않는다. 120KB 이하(팀데스크에 내용이 실림). 디자인의 「화면 HTML·1440·390 캡처」 자리를 이 파일이 맡는다.
+  - `plan.json` — **필수**. 팀데스크 기획 「만들기」와 같은 형식의 작업물: `{ "summary", "read_scope", "scenes": [{ "no", "title", "user", "goal", "entry": [], "flow": [], "success", "screen": "SCR-01" }], "screens": [{ "id": "SCR-01", "name", "purpose", "parent": "SCR-00"(선택 — 상위 화면), "parts": [{ "name", "content", "required": true, "why" }], "functions": [], "copy": [], "states": [], "notes" }], "assumptions": [], "questions": [] }`. 화면 번호(`screens[].id`)는 디자인·인계·개발이 그대로 쓴다 — 겹치면(대소문자 무시) 받지 않는다. 120KB 이하(팀데스크에 내용이 실림). 디자인의 「화면 HTML·1440·390 캡처」 자리를 이 파일이 맡는다.
+    - 장면의 `flow` 항목은 글 한 줄도 되고, 핵심 과업은 `{ "step", "screen", "action", "to", "kind": "normal|branch|error|return", "when", "note" }`로 화면에 잇는다(형식·묻는 것은 `references/ia-flow-check.md` 2절). `screen`·`to`가 화면 목록에 없으면 제출·팀데스크 저장·동기화가 받지 않는다. 구조화한 흐름(진입·경로·분기·오류·복귀·성공)은 디자인 시작 프롬프트에 「사용자 흐름」으로 실린다.
+    - 내기 전에 `references/ia-flow-check.md` 3절 자체 점검을 한다.
+    - **상위 화면 `parent`**(선택, 2026-12-07): 목록에 있는 다른 화면 번호 — IA 문서가 계층을 그대로 읽는다(없으면 최상위). 틀리면 제출·팀데스크 저장이 받지 않는다. **필수 칸 `parts[].required`·`why`**: 이 칸이 빠지면 화면 목적이 깨지는 정보·행동만 `required: true`와 이유 — 디자인 기준 시안 검사가 이 칸이 화면에 있는지 본다.
+    - **카드에서 오는 줄**(기획 보드 2026-12-07 — 설계 `C:/P.AXIS/docs/paxis-plan-dev-cards.md` 2차): 「RFP 주요사항」 → `assumptions`·`questions`와 제안서·착수보고서 개요, 「핵심 이용 흐름」(장면마다 진입·목표·성공·예외·복귀) → `scenes[]`의 `entry`·`goal`·`success`와 흐름 `kind: error`·`return` 항목, 「화면별 정보·행동」 → `screens[]`의 `parent`·`parts[]`(`required`·`why`), 「기능·상태·예외」 → `functions`·`states`·흐름. 카드가 「재검토」·「확인 필요」 상태로 왔으면 그 값을 쓰되 `assumptions`에 적는다.
   - `prompt.yaml` — **필수**(계약 C9). `stage: plan`, `based_on: { from: null }`(이전 기획 버전에서 고쳤으면 `from: { version: stage_plan-vN, sha256: … }` — 기획은 `based_on.plan`·`bundle`·`handoff`를 쓰지 않는다), `intent.concept`(무엇을 노렸나), `keep`(수정할 때 지킬 것 — 화면 번호·핵심 흐름처럼 구체적으로), `text`(정제된 지시문 — 고객 원문 문장을 그대로 옮기지 않는다).
+    - 카드 묶음(2026-12-07 단계 보드): 팀데스크 시작 안내 끝에 「[P.AXIS 카드 묶음 — …]」이 붙어 오면 그 카드(입력 카드 — 예전에 대화로 묻던 것, 직접 더한 메모·요청·참고·결정)를 만들기의 첫 입력으로 읽고 적힌 것을 먼저 따른다. 비어 있는 입력 카드는 자료를 보고 가정으로 진행해 가정으로 표시하고, 카드로 이미 답한 것을 다시 묻지 않는다. 받은 카드는 `prompt.yaml`의 `cards`(`[{ id, col_name, title, type, text, by }]` — 안내의 카드 제목·내용 그대로)로 남긴다 — 팀데스크 버전 창의 「이 버전을 만든 카드」 기록이다.
   - 선택: 보는 문서(`storyboard.md`·`spec.md`·PDF·이미지), `applied.yaml`(이전 버전 의견마다 반영함·살림·이번에 안 함 — 2절 반영 보고와 같은 형식, `{ feedback: <inbox key>, status, note }` 목록).
 <!-- pc-only: 기획 제작 프롬프트 초안·제출 명령(prompt draft --stage plan·submit) | app: 앱에서는 plan.json·prompt.yaml(stage: plan)을 만들어 내 PC의 P.AXIS를 쓰는 팀원에게 넘깁니다(앱 올리기 통로는 디자인만) -->
 ```bash

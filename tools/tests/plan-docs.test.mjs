@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // P.AXIS 자가 시험 영역 「plan-docs」 — 기획 문서 도구(2026-12-04 설계안 2차 4장: 제안서·IA·와이어프레임·착수보고서).
 // 실행: node tools/test.mjs plan-docs (단독: node tools/tests/plan-docs.test.mjs [--keep <폴더>])
-// 시험359 만들기·검사 · 시험360 동기화 접수(번호·템플릿) · 시험361 대기열 종료 조건 · 시험365 내 Claude가 쓴 문서(doc-made). 가상 프로젝트만 씀(고객 자료 없음).
+// 시험359 만들기·검사 · 시험360 동기화 접수(번호·템플릿) · 시험361 대기열 종료 조건 · 시험365 내 Claude가 쓴 문서(doc-made) · 시험366~368 기획 보강(사용자 흐름 검사·검토 기준 세 곳·와이어 이동처). 가상 프로젝트만 씀(고객 자료 없음).
 import fs from 'node:fs';
 import os from 'node:os';
 import crypto from 'node:crypto';
@@ -224,6 +224,111 @@ let syncD = null;
     && res('w6b', 'd3').status === 'held' && /지문/.test(res('w6b', 'd3').note || '')
     && as.status === 0 && s3.status === 0 && res('w6c', 'd1').status === 'recorded' && /착수보고서 1차로 남겼습니다/.test(res('w6c', 'd1').note || '') && !(w3.doc_uploads || []).length && !fs.existsSync(path.join(d, 'work', 'docs', 'kickoff-v2')),
     [s1, s2, as, s3].map(o).join('\n---\n') + JSON.stringify([w1.made_to_fetch, res('w6b', 'd1'), res('w6b', 'd2'), res('w6b', 'd3'), res('w6c', 'd1'), w2.doc_uploads]).slice(0, 2500) + JSON.stringify({ st: [s1.status, s2.status, as.status, s3.status], mf: [mf.id, mf.origin], up3: w3.doc_uploads, r1: res('w6a', 'd1'), n1: (w1.made_to_fetch || []).length, html: fs.existsSync(path.join(d, 'work', 'docs', 'kickoff-v1', 'kickoff.html')), ia: fs.existsSync(path.join(d, 'work', 'docs', 'ia-v1')), k2: fs.existsSync(path.join(d, 'work', 'docs', 'kickoff-v2')) }));
+}
+// ── 기획 보강(2026-12-07 검토안 2차 — docs/paxis-plan-flow-and-diagram-review.md, Codex REV-plan-flow-diagram F1·F3·F4·F5)
+// 시험366 사용자 흐름 검사: 옛 글 흐름 통과 · 구조화 흐름의 화면·이동처·kind 대조 · 도구(planContentCheck)와 팀데스크(planContentProblems)가 같은 판정 · 내 PC 제출 검사(planBundleCheck)
+//  · 팀데스크에서 만든 기획(made-version)도 동기화가 같은 규칙으로 보류 · 디자인 시작 자료 흐름 줄(scenePathLines)
+{
+  const S0 = await import(pathToFileURL(path.join(TOOLS, 'lib', 'shared.mjs')).href);
+  const good = { scenes: [{ no: 1, title: '문의', entry: ['메인 배너'], flow: ['옛 글 단계', { step: '보내기', screen: 'SCR-01', action: '누름', to: 'SCR-02' }, { step: '빈 칸', screen: 'SCR-02', kind: 'error', when: '비었을 때', to: 'SCR-02', note: '입력값 유지' }, { step: '그만둠', screen: 'SCR-02', kind: 'return', to: 'SCR-01' }], success: 'SCR-02 완료' }], screens: [{ id: 'SCR-01', name: '메인' }, { id: 'SCR-02', name: '문의' }] };
+  const old = { scenes: [{ no: 1, title: '메인', flow: ['검색으로 들어옴', '상품 봄'], screen: 'SCR-09' }], screens: [{ id: 'SCR-01', name: '메인' }] }; // 옛 형식(장면 screen이 목록에 없어도 지금처럼 통과)
+  const bad = JSON.parse(JSON.stringify(good)); bad.scenes[0].flow[1].to = 'SCR-09'; bad.scenes[0].flow[2].kind = 'oops'; bad.scenes[0].entry = 3;
+  const td = fs.readFileSync(path.join(TOOLS, '..', 'templates', 'teamdesk', 'teamdesk.html'), 'utf8'); const grab = (a, b) => { const i = td.indexOf(a); return i < 0 ? '' : td.slice(i, td.indexOf(b, i)); };
+  let T = null; try { T = new Function(`${grab('  const FLOW_KINDS = [', '  async function sha256Hex')}\nreturn { planContentProblems, sceneRefs };`)(); } catch { T = null; }
+  const bd = path.join(tW, 'pb366'); fs.mkdirSync(bd, { recursive: true }); fs.writeFileSync(path.join(bd, 'plan.json'), JSON.stringify(bad)); const bc = S0.planBundleCheck(bd);
+  const lines = S0.scenePathLines(good.scenes[0]);
+  // 동기화: 팀데스크에서 만든 기획 두 건(맞는 것·없는 화면을 가리키는 것)
+  const d = mk('p366'); const cr = await import('node:crypto'); const sh = (t) => cr.createHash('sha256').update(t).digest('hex');
+  const cGood = JSON.stringify(good); const cBad = JSON.stringify(bad);
+  fs.writeFileSync(path.join(tW, 'sync366.yaml'), Y.stringify({ artifact: 'https://claude.ai/artifact/test', projects_dir: 'projects', share: ['projects/p366'], prune: false }));
+  const pulled = path.join(tW, 'pulled366'); for (const c of ['posts', 'results', 'members', 'desk', 'projects']) fs.mkdirSync(path.join(pulled, c), { recursive: true });
+  fs.writeFileSync(path.join(pulled, 'posts', 'u_a.json'), JSON.stringify({ items: { g1: { uuid: 'g1', kind: 'made-version', project: 'p366', stage: 'stage_plan', asset: 'abcdef3661', sha256: sh(cGood), line: '1차', run: { prompt: { change: ['1차'] } }, createdAt: '2026-12-07T01:00:00Z' }, b1: { uuid: 'b1', kind: 'made-version', project: 'p366', stage: 'stage_plan', asset: 'abcdef3662', sha256: sh(cBad), line: '2차', run: { prompt: { change: ['2차'] } }, createdAt: '2026-12-07T01:01:00Z' } } }));
+  fs.mkdirSync(path.join(tW, 'made'), { recursive: true }); fs.writeFileSync(path.join(tW, 'made', 'abcdef3661.json'), cGood); fs.writeFileSync(path.join(tW, 'made', 'abcdef3662.json'), cBad);
+  const sy = Q(tW, 'desk', 'sync', '--config', path.join(tW, 'sync366.yaml'), '--pulled', pulled, '--work', path.join(tW, 'w366'));
+  const resOf = (k) => { try { return JSON.parse(fs.readFileSync(path.join(tW, 'w366', 'push', 'results', `u_a~${k}.json`), 'utf8')); } catch { return {}; } };
+  const vs = fs.existsSync(path.join(d, 'versions')) ? fs.readdirSync(path.join(d, 'versions')).filter((x) => x.startsWith('stage_plan-v')) : [];
+  okT('시험366 사용자 흐름 검사: 옛 형식 통과 · 구조화 흐름 대조(이동처·kind·진입점) · 도구와 팀데스크 같은 판정 · 제출 검사 · 팀데스크에서 만든 기획도 동기화가 보류 · 시작 자료 흐름 줄',
+    S0.planContentCheck(good).length === 0 && S0.planContentCheck(old).length === 0 && S0.planContentCheck(bad).length === 3
+    && T && T.planContentProblems(good).length === 0 && T.planContentProblems(old).length === 0 && T.planContentProblems(bad).filter((x) => !/entry|진입/.test(x)).length === 2
+    && JSON.stringify(T.sceneRefs(good.scenes[0])) === JSON.stringify(S0.sceneScreenRefs(good.scenes[0]))
+    && bc.some((x) => /이동처 SCR-09/.test(x)) && bc.some((x) => /kind\(oops\)/.test(x))
+    && sy.status === 0 && resOf('g1').status === 'recorded' && resOf('b1').status === 'held' && /기획 내용이 맞지 않아/.test(resOf('b1').note || '') && vs.length === 1
+    && lines.includes('진입: 메인 배너') && lines.includes('경로: SCR-01 → SCR-02') && lines.some((l) => /^오류: 빈 칸 \(비었을 때\) SCR-02→SCR-02/.test(l)) && lines.some((l) => /^복귀: /.test(l)) && lines.includes('성공: SCR-02 완료')
+    && S0.scenePathLines(old.scenes[0]).length === 0,
+    JSON.stringify({ g: S0.planContentCheck(good), o: S0.planContentCheck(old), b: S0.planContentCheck(bad), tb: T && T.planContentProblems(bad), bc, g1: resOf('g1'), b1: resOf('b1'), vs, lines }) + o(sy));
+}
+// 시험367 검토 기준이 세 곳에: 내 PC 기획 스킬(입구 표·파일 없으면 멈춤 → 참고 문서) · 앱판 manifest docs · 팀데스크 생성 규칙 SB_RULES(흐름 형식·검토 기준) · 와이어 지침의 이동처
+{
+  const R = path.join(TOOLS, '..'); const rd = (p) => { try { return fs.readFileSync(path.join(R, p), 'utf8'); } catch { return ''; } };
+  const sk = rd('skills/plan/SKILL.md'); const ref = rd('skills/plan/references/ia-flow-check.md'); const mf = Y.parse(rd('app-skill/manifest.yaml') || '{}'); const td = rd('templates/teamdesk/teamdesk.html');
+  const sb = (td.match(/const SB_RULES = `([\s\S]*?)`;/) || [])[1] || '';
+  okT('시험367 IA·흐름 검토 기준: 기획 스킬 입구 표·멈춤 · 참고 문서(흐름 다섯 가지·자체 점검) · 앱판 manifest · 팀데스크 SB_RULES(흐름 형식·검토 기준 다섯) · 와이어 지침 이동처',
+    /references\/ia-flow-check\.md/.test(sk) && /없으면 \*\*멈추고\*\*/.test(sk) && /진입/.test(ref) && /성공[\s\S]*kind: "branch"[\s\S]*"error"[\s\S]*자체 점검/.test(ref)
+    && (mf.docs || []).some((x) => x.src === 'skills/plan/references/ia-flow-check.md')
+    && /검토 기준/.test(sb) && /"kind":"error"/.test(sb) && /"entry"/.test(sb) && /"success"/.test(sb) && /①[\s\S]*②[\s\S]*③[\s\S]*④[\s\S]*⑤/.test(sb)
+    && /영역이 다른 화면으로 보내면 `to`/.test(rd('skills/teamdesk/references/queue.md')),
+    `sk:${/ia-flow-check/.test(sk)} ref:${ref.length} mf:${(mf.docs || []).length} sb:${sb.slice(0, 200)}`);
+}
+// 시험368 와이어프레임 영역 이동처(to): 같은 화면 목록이면 만들고 HTML에 「→ SCR-02」 · 목록에 없는 화면이면 거부(폴더 남기지 않음)
+{
+  const d = withPlan('pd368');
+  const rg = [{ no: 1, name: '머리', kind: 'header' }, { no: 2, name: '예약 버튼', kind: 'cta', to: ['SCR-02'] }, { no: 3, name: '바닥', kind: 'footer' }];
+  const okW = Q(d, 'doc', 'plan', 'make', '--kind', 'wire', '--content', put(path.join(tW, 'w368a.json'), wireC('plan', rg)), '--by', '김기획');
+  const html = (() => { try { return fs.readFileSync(path.join(d, 'work', 'docs', 'wire-v1', 'wire.html'), 'utf8'); } catch { return ''; } })();
+  const rg2 = JSON.parse(JSON.stringify(rg)); rg2[1].to = ['SCR-77'];
+  const badW = Q(d, 'doc', 'plan', 'make', '--kind', 'wire', '--content', put(path.join(tW, 'w368b.json'), wireC('plan', rg2)), '--by', '김기획');
+  okT('시험368 와이어 영역 이동처: 같은 목록이면 만들고 「→ SCR-02」 표시 · 목록에 없는 이동처는 거부·문서 폴더 없음',
+    okW.status === 0 && /<small class="wire-to"[^>]*>→ SCR-02<\/small>/.test(html) && badW.status !== 0 && /영역 2 이동처의 SCR-77/.test(o(badW)) && /이동처는 목록에 있는 화면 번호만/.test(o(badW)) && !fs.existsSync(path.join(d, 'work', 'docs', 'wire-v2')),
+    [okW, badW].map(o).join('\n---\n'));
+}
+
+// 시험376 화면설계서·스토리보드(2026-12-07 검토안 P1): 기획 버전 기준으로 만듦(배치 그림 + 규칙 표 · 장면별 단계 표) · 목록에 없는 상위 화면·단계 화면·이동처 거부 · 단계 번호 겹침 거부
+{
+  const d = withPlan('pd376');
+  const spec = (extra = {}) => ({ schema_version: 1, kind: 'spec', title: '화면설계서', basis: { plan_version: 'stage_plan-v1', screens_from: 'plan' }, screens: [{ id: 'SCR-01', name: '메인', purpose: '첫 화면', regions: [{ no: 1, name: '머리', kind: 'header', to: ['SCR-02'] }, { no: 2, name: '예약', kind: 'cta', rules: ['예약 주소가 없으면 숨깁니다.'], required: true }], states: [{ name: '빈 목록', desc: '안내 문장을 보입니다.' }] }, { id: 'SCR-02', name: '소개', parent: 'SCR-01', regions: [{ no: 1, name: '본문', kind: 'text' }] }], ...extra });
+  const story = (steps) => ({ schema_version: 1, kind: 'story', title: '스토리보드', basis: { plan_version: 'stage_plan-v1', screens_from: 'plan' }, scenes: [{ no: 1, title: '예약', user: '방문객', steps, success: '예약 화면 도착' }] });
+  const okS = Q(d, 'doc', 'plan', 'make', '--kind', 'spec', '--content', put(path.join(tW, 's1.json'), spec()));
+  const badS = Q(d, 'doc', 'plan', 'make', '--kind', 'spec', '--content', put(path.join(tW, 's2.json'), spec({ screens: [{ id: 'SCR-01', name: '메인', parent: 'SCR-77', regions: [{ no: 1, name: '머리', kind: 'header' }] }] })));
+  const okT2 = Q(d, 'doc', 'plan', 'make', '--kind', 'story', '--content', put(path.join(tW, 's3.json'), story([{ no: 1, screen: 'SCR-01', action: '예약을 누릅니다.', to: 'SCR-02' }, { no: 2, kind: 'error', screen: 'SCR-01', action: '주소가 없으면', result: '안내로 보냅니다.' }])));
+  const badT = Q(d, 'doc', 'plan', 'make', '--kind', 'story', '--content', put(path.join(tW, 's4.json'), story([{ no: 1, screen: 'SCR-88', action: 'a' }, { no: 1, action: 'b' }])));
+  const rd = (k) => { const f = path.join(d, 'work', 'docs', `${k}-v1`, `${k}.html`); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : ''; };
+  const hS = rd('spec'); const hT = rd('story');
+  okT('시험376 화면설계서·스토리보드: 기획 기준으로 만듦(배치 그림·규칙 표·상태 · 장면 단계 표·오류 표시) · 없는 상위 화면·단계 화면 거부 · 단계 번호 겹침 거부',
+    okS.status === 0 && /wire-frame/.test(hS) && /예약 주소가 없으면 숨깁니다/.test(hS) && /기획 필수/.test(hS) && /빈 목록/.test(hS) && /상위 화면: SCR-01/.test(hS)
+    && badS.status !== 0 && /SCR-77/.test(o(badS)) && !fs.existsSync(path.join(d, 'work', 'docs', 'spec-v2'))
+    && okT2.status === 0 && /장면 1\. 예약/.test(hT) && /2 \(오류\)/.test(hT) && /SCR-01 화면 SCR-01/.test(hT) && /끝\(성공\): 예약 화면 도착/.test(hT)
+    && badT.status !== 0 && /SCR-88/.test(o(badT)) && /단계 번호가 겹칩니다/.test(o(badT)),
+    [okS, badS, okT2, badT].map(o).join('\n---\n'));
+}
+
+// 시험377 보고서 정리(2026-12-07 보고서 정리 설계안 2차): 보고서 요청의 카드가 정리본 출처(card:)로 찍힘 · 출처에 없는 숫자·내부 번호는 막음 · 문체는 알림만
+//  · 과정 문서가 정리본으로 그려짐(한눈에 보기·남은 일, 내부용만 부록) · 정리본이 검사에 걸리면 문서를 만들지 않음
+{
+  const d = withPlan('pd377'); fs.mkdirSync(path.join(d, 'queue'), { recursive: true });
+  fs.writeFileSync(path.join(d, 'queue', 'rq377.yaml'), Y.stringify({ id: 'rq377', job: 'process_doc', status: 'running', at: '2026-12-07T10:00:00Z', report: { audience: 'internal', forms: ['doc', 'deck'] },
+    cards: [{ id: 'pl-goal', stage: 'stage_plan', col: 0, col_name: 'Brief', title: '목표', type: 'note', text: '예약을 쉽게. 기간 12주.' }, { id: 'ds-x', stage: 'stage_design', col: 0, col_name: 'In', title: '디자인 카드', type: 'note', text: '다른 단계' }] }));
+  const init = Q(d, 'pt', 'digest', 'init', '--queue', 'rq377');
+  const f = path.join(d, 'process', 'digest-stage_plan.yaml'); const g = fs.existsSync(f) ? Y.parse(fs.readFileSync(f, 'utf8')) : {};
+  const V = 'stage_plan-v1';
+  Object.assign(g, { summary: { text: '예약을 먼저 찾게 화면을 정했습니다.', from: [V] }, result: { title: '화면 세 개와 흐름', body: '메인에서 예약으로 갑니다.', shot: null, from: [V] },
+    decided: { title: '예약을 먼저 두었습니다', candidates: [], why: [{ text: '기간은 12주입니다.', from: ['card:pl-goal'] }], feedback: null },
+    made: { title: '흐름부터 정했습니다', steps: [{ label: '읽기', text: '자료를 읽었습니다.', from: [V] }, { label: '나누기', text: '화면을 나눴습니다.', from: [V] }] },
+    rules: { title: '지킨 것', keep: [{ text: '예약 버튼을 늘 보입니다.', from: [V] }], avoid: [{ text: '메뉴를 깊게 두지 않습니다.', from: [V] }] },
+    next: [{ text: '디자인 시안을 만듭니다.', from: [V] }], prompt: { title: '이어 고칠 때', purpose: '예약이 쉬운 누리집', keep: ['예약 버튼'], from: [V] } });
+  fs.writeFileSync(f, Y.stringify(g));
+  const chk = Q(d, 'pt', 'digest', 'check'); const doc = Q(d, 'process'); const docC = Q(d, 'process', '--audience', 'client');
+  const hi = fs.existsSync(path.join(d, 'process', 'process-internal.html')) ? fs.readFileSync(path.join(d, 'process', 'process-internal.html'), 'utf8') : '';
+  const hc = fs.existsSync(path.join(d, 'process', 'process-client.html')) ? fs.readFileSync(path.join(d, 'process', 'process-client.html'), 'utf8') : '';
+  const bad = JSON.parse(JSON.stringify(g)); bad.decided.why[0].text = '기간은 24주로 고도화하였습니다.'; bad.next[0].text = 'INS-0003을 반영합니다.'; fs.writeFileSync(f, Y.stringify(bad));
+  fs.rmSync(path.join(d, 'process', 'process-internal.html'), { force: true });
+  const chkBad = Q(d, 'pt', 'digest', 'check'); const docBad = Q(d, 'process');
+  okT('시험377 보고서 정리: 카드 출처(card:, 그 단계 카드만) · 정리본 통과 → 쉬운 과정 문서(한눈에 보기·남은 일, 부록은 내부용만) · 출처에 없는 숫자·내부 번호 막음 · 어려운 말은 알림만 · 검사 걸리면 문서 안 만듦',
+    init.status === 0 && (g.sources?.cards || []).map((c) => c.id).join(',') === 'pl-goal' && /^[0-9a-f]{16}$/.test(g.sources.cards[0].sha256)
+    && chk.status === 0 && doc.status === 0 && /한눈에 보기/.test(hi) && /디자인 시안을 만듭니다/.test(hi) && /부록 — 버전 흐름/.test(hi) && /지킨 것과 피한 것/.test(hi)
+    && docC.status === 0 && /한눈에 보기/.test(hc) && !/부록 — 버전 흐름/.test(hc) && !/지킨 것과 피한 것/.test(hc)
+    && chkBad.status !== 0 && /숫자 「24」/.test(o(chkBad)) && /내부 기록 번호/.test(o(chkBad)) && /「고도화」/.test(o(chkBad))
+    && docBad.status !== 0 && !fs.existsSync(path.join(d, 'process', 'process-internal.html')),
+    [init, chk, doc, docC, chkBad, docBad].map(o).join('\n---\n'));
 }
 
 console.log(`\n결과: 통과 ${pass} · 실패 ${failN}  (영역 plan-docs, 폴더: ${tW})`);

@@ -7,7 +7,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import YAML from 'yaml';
-import { planDocsForDesk, docTemplateCatalog, reportsForDesk, docKit } from './plandocs.mjs'; // 기획 문서 도구(2026-12-04 설계안 2차 4장) — 팀데스크 work.docs·work.doc_templates
+import { planDocsForDesk, docTemplateCatalog, reportsForDesk, docKit, readBrief } from './plandocs.mjs'; // 기획 문서 도구(2026-12-04 설계안 2차 4장) — 팀데스크 work.docs·work.doc_templates
 import { commitSignerCheck, CLIENT_LATER, CONFIRMERS_DEFAULT, EVIDENCE_RULES, EXIT, LIB, SECRET_RULES, STAGES, STAGE_KINDS, STAGE_ORDER, STALE_HOURS_DEFAULT, STATUS_KO, VERSION_ID_RE, VERSION_ID_SRC, VERSION_KINDS, actorGithub, actorRole, actorTrailer, confirmerOfTeam, currentConfirmed, ensureLatest, fail, fileHash, git, gitInitProject, gx, handoffsDir, info, insideDir, isStageKind, latestBundle, latestHandoff, readHandoff, list, listBundles, listHandoffs, listVersions, load, normName, now, objHash, projectMode, promptCheck, readBundle, readConfirmations, readTeam, readVersion, readYaml, redactDeep, redactSecrets, refItem, refKind, refSrc, sameHash, seqOf, sha256, sourceKindLabel, sourceKindOf, stageState, tagged, teamOperatorDrift, teamPeople, uiTokensCss, upstreamOf, versionIntact, versionManifestPath, versionsDir, writeYaml, writeYamlList } from './core.mjs';
 
 // ── (cmd/browser-checks.mjs에서 옮김)
@@ -202,6 +202,9 @@ export function deskWork(dir) {
   const contentOf = (m) => { if (!inlineIds.has(m.id)) return null; try { const f = path.join(versionsDir(dir), m.id, 'files', planContentEntry(m).stored); if (fs.statSync(f).size > 120 * 1024) return null; return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
   // 저장소에 아직 못 올린 버전(make-together 2 — 1단계에서 넘어온 「올리는 중」 카드): 원격 갈래(마지막으로 받은·올린 origin/<갈래>)에 manifest가 없는 버전. 원격이 없거나 원격 갈래를 모르면 표시하지 않음(받지 않음 — 비용)
   const unpushed = (() => { if (!gx(dir, ['remote', 'get-url', 'origin']).ok) return null; const br = gx(dir, ['rev-parse', '--abbrev-ref', 'HEAD']).out || 'main'; const t = gx(dir, ['ls-tree', '-r', '--name-only', `origin/${br}`, '--', 'versions']); if (!t.ok) return null; const on = new Set(t.out.split('\n').filter((l) => l.endsWith('/manifest.yaml'))); return (id) => !on.has(`versions/${id}/manifest.yaml`); })();
+  // 바뀐 것만 골라 검사(2026-12-08): 최근 개발 버전 4개에 검사 요약 — 확정 판정이 인계 기록의 서명을 git으로 확인하므로 개수를 묶음
+  const devSumIds = new Set(vs.filter((m) => m.kind === 'stage_dev').sort((a, b) => Number(b.n) - Number(a.n)).slice(0, 4).map((m) => m.id));
+  const devCache = {}; const devSum = (m) => { try { return devChecksSummary(dir, m, devCache); } catch (e) { return { none: true, note: `검사 요약을 만들지 못했습니다 — ${String(e && e.message || e).slice(0, 120)}` }; } };
   const versions = vs.map((m) => { const c = cfs.filter((x) => x.version === m.id).pop(); const iv = versionIntact(dir, m); const s = st[m.kind].versions.find((x) => x.id === m.id); const content = contentOf(m);
     return { id: m.id, kind: m.kind, n: m.n, line: m.line || null, based_on: m.based_on || null, by: m.by || null, created_at: m.created_at, note: m.note || null, sha: String(m.sha256 || '').slice(0, 16), intact: iv.ok,
       files: (m.files || []).map((f) => path.basename(f.path)), sources: m.sources || null, upstream: m.upstream || null, stale: !!s?.stale, origin: m.origin ? { post: m.origin.post, asset: m.origin.asset || null } : null,
@@ -215,7 +218,7 @@ export function deskWork(dir) {
       ...(m.revise_of ? { revise_of: m.revise_of } : {}), ...(m.branch ? { branch: true } : {}), ...(m.merge ? { merge: { main: m.merge.main, branches: [].concat(m.merge.branches || []).map((b0) => ({ version: b0.version })) } } : {}),
       ...(m.kind === 'stage_design' || (m.files || []).some((f) => f.path === 'prompt.yaml' || f.path.endsWith('/prompt.yaml')) ? { prompt: promptSummary(versionPromptOf(dir, m)) } : {}), /* 6단계: 기획·개발도 제작 프롬프트가 있으면 */ ...(unpushed && unpushed(m.id) ? { publishing: true } : {}),
       // 품질 관문(make-together 3): 기준 시안·디자인 확정이 되려면 남은 것(같은 판정 함수 gateRun — 기록하지 않고 계산만)·「검사 남음 n」(lint 미해결)
-      ...(m.kind === 'stage_design' ? { gate: gateSummary(dir, m) } : {}) }; });
+      ...(m.kind === 'stage_design' ? { gate: gateSummary(dir, m) } : {}), ...(devSumIds.has(m.id) ? { checks: devSum(m) } : {}) }; });
   // 아직 버전이 되지 않은 제출 묶음(submissions/<제출 번호>/submission.yaml) — 팀데스크 「내 작업 제출」의 고르기 목록(본인 계정 것만 화면이 보임)
   const subMapped = new Set(vs.filter((m) => m.submission).map((m) => m.submission.id));
   const subRoot = path.join(dir, 'submissions');
@@ -231,6 +234,7 @@ export function deskWork(dir) {
   const queue = fs.existsSync(qd) ? fs.readdirSync(qd).filter((f) => f.endsWith('.yaml')).map((f) => readYaml(path.join(qd, f), null)).filter(Boolean).map((q) => ({
     id: q.id, job: q.job || null, label: q.label || null, stage: q.stage, status: q.status, step: q.step || null, progress: q.progress || null, by: q.by || null, at: q.at || null,
     version: q.version || null, versions: q.result?.versions || null, reason: q.reason || null, base: q.pin?.base || q.base || null, chain_after: q.chain_after || null, branch: !!q.branch,
+    ...(Array.isArray(q.cards) && q.cards.length ? { cards: q.cards.slice(0, 60).map((c) => ({ id: c.id, col_name: c.col_name || '', title: c.title || '', type: c.type || 'note', text: String(c.text || '').slice(0, 600), ...(c.by ? { by: c.by } : {}) })), cards_at: q.cards_at || null } : {}), // 이 요청을 만든 카드 묶음(보드 카드) — 버전 창에 「만든 카드」로 보임. 전문(cards_prompt)은 저장소 대기열 기록에만
     picked: Array.isArray(q.picked) ? q.picked.slice(0, 40) : [], candidates: Array.isArray(q.candidates) ? q.candidates.map((c) => ({ cid: c.cid, version: c.version || null, status: c.status })) : [],
     questions: q.status === 'waiting_answer' && q.questions ? { rev: q.questions.rev, items: (q.questions.items || []).slice(0, 12) } : null,
     answers: q.answers ? { rev: q.answers.rev, by: q.answers.by || null, at: q.answers.at || null, values: q.answers.values || {} } : null,
@@ -270,7 +274,8 @@ export function deskWork(dir) {
   // make-together 7(리허설 R9): 원격 없는 혼자 쓰기 저장소는 버전·대기열·확정 기록을 커밋하지 않는다(설계) — 팀 작업으로 옮기기 전에 커밋할 수를 현황에 실음(있을 때만)
   const unc = uncommittedRecords(dir); const records = unc.git && !unc.remote && unc.n ? { uncommitted: unc.n, note: uncommittedNote(unc.n) } : null;
   const two = (() => { try { return twoConfirmSummary(dir); } catch { return null; } })(); // 디자인 두 번 확정(계약 C13): 확정 칸 단계·대표 서브·제안·고객 컨펌·나머지 화면 허용(nextAllowed)·일괄 진행
-  return { stages: Object.fromEntries(STAGE_ORDER.map((k) => [k, { label: st[k].label, open: st[k].open, upstream_confirmed: st[k].upstream_confirmed, confirmed: st[k].confirmed }])), versions, materials, ...(two ? { two } : {}), source_text: text, inbox, queue, bundles, handoffs, bases, submissions, revise, op_where, branches, plugin, ...(start_kit ? { start_kit } : {}), ...(records ? { records } : {}),
+  return { stages: Object.fromEntries(STAGE_ORDER.map((k) => [k, { label: st[k].label, open: st[k].open, upstream_confirmed: st[k].upstream_confirmed, confirmed: st[k].confirmed }])), versions, materials, ...(two ? { two } : {}), source_text: text, ...((() => { const b = readBrief(dir); return b ? { brief: redactDeep(b) } : {}; })()), // RFP 주요사항(plan/brief.json — 요약만, 비밀 가림)
+    inbox, queue, bundles, handoffs, bases, submissions, revise, op_where, branches, plugin, ...(start_kit ? { start_kit } : {}), ...(records ? { records } : {}),
     docs: planDocsForDesk(dir), doc_templates: docTemplateCatalog(), reports: reportsForDesk(dir), // reports: 과정 문서·발표(2026-12-04) — 팀데스크 산출물·기록에서 A5 팝업으로
     // 기획 문서(단계 버전 아님 — 단계 확정·관문과 섞지 않음)
     confirmations: cfs.filter((x) => isStageKind(x.kind)).map((x) => ({ version: x.version, kind: x.kind, status: x.status, by: x.by, at: x.at, source: x.source || null })) };
@@ -374,20 +379,84 @@ export function devScenesAdded(dir, m) {
   const rows = Array.isArray(d) ? d : d && Array.isArray(d.scenes) ? d.scenes : [];
   return { f, rows: rows.filter((r) => r && r.scene && r.why), bad: rows.some((r) => !r || !r.scene || !r.why) };
 }
-export function devConfirmCheck(dir, m) {
+// 인계(lh.plan)가 가리키는 기획 버전에 구조화한 오류·복귀 흐름(scenes[].flow kind error|return)이 있는지
+export function devPlanHasAltFlows(dir, lh) {
+  const pm = lh && lh.plan && lh.plan.version ? readVersion(dir, lh.plan.version) : null; const pe = pm ? planContentEntry(pm) : null; if (!pe) return false;
+  let c; try { c = JSON.parse(fs.readFileSync(path.join(versionsDir(dir), pm.id, 'files', pe.stored), 'utf8')); } catch { return false; }
+  return [].concat((c && c.scenes) || []).some((s) => s && Array.isArray(s.flow) && s.flow.some((f) => f && typeof f === 'object' && (f.kind === 'error' || f.kind === 'return')));
+}
+// cache(선택): 한 번의 동기화(deskWork)에서 여러 개발 버전을 볼 때 최신 인계·그 서명 확인 결과(실패 포함)를 나눠 씀 — git·GitHub 조회 반복을 막음(REV-dev-changed F5)
+export function devConfirmCheck(dir, m, cache = null) {
   const ce = devChecksEntry(m); if (!ce.f) return { ok: false, note: ce.note }; const f = ce.f;
   { const sa = devScenesAdded(dir, m); if (sa && sa.bad) return { ok: false, note: '더한 장면(dev/scenes-added.yaml)을 읽지 못했거나 scene·why가 빠진 장면이 있습니다.' }; }
   let C; try { C = JSON.parse(fs.readFileSync(path.join(versionsDir(dir), m.id, 'files', f.stored), 'utf8')); } catch { return { ok: false, note: '개발 검사 결과를 읽지 못했습니다.' }; }
-  const lh = latestHandoff(dir); if (!lh) return { ok: false, note: '디자인 인계 manifest가 없습니다 — 디자인을 먼저 확정해 주세요.' };
-  { const hc = handoffChecksOk(dir, lh); if (!hc.ok) return { ok: false, note: hc.note }; } // make-together 3: 인계에 남은 확정 관문 기록이 그대로·통과
+  const lh = cache ? (cache.lh === undefined ? (cache.lh = latestHandoff(dir)) : cache.lh) : latestHandoff(dir); if (!lh) return { ok: false, note: '디자인 인계 manifest가 없습니다 — 디자인을 먼저 확정해 주세요.' };
+  { let hc; if (cache) { cache.hc ||= new Map(); if (!cache.hc.has(lh.id)) cache.hc.set(lh.id, handoffChecksOk(dir, lh)); hc = cache.hc.get(lh.id); } else hc = handoffChecksOk(dir, lh);
+    if (!hc.ok) return { ok: false, note: hc.note }; } // make-together 3: 인계에 남은 확정 관문 기록이 그대로·통과
   if (!C.manifest || C.manifest.id !== lh.id || C.manifest.sha256 !== lh.sha256) return { ok: false, note: `기준 바뀜 — 이 개발본은 ${C.manifest ? C.manifest.id : '인계 없음'} 기준이고 지금 디자인 인계는 ${lh.id}입니다.` };
   const fails = ['fidelity', 'tokens', 'lint', 'a11y'].filter((k) => !C[k] || (C[k].result !== 'pass' && C[k].result !== 'na'));
   const open = [].concat(C.unresolved || []).filter((x) => !x || !x.accepted_by);
   if (fails.length && fails.some((k) => !(C.unresolved || []).some((x) => x && x.item === k && x.accepted_by))) return { ok: false, note: `개발 검사를 통과하지 못한 항목이 있습니다: ${fails.join(', ')}` };
   if (open.length) return { ok: false, note: `받아들이지 않은 미해결 항목이 ${open.length}개 있습니다.` };
+  // 기능·흐름 검증(2026-12-07 기획·개발 카드 2차 — docs/paxis-plan-dev-cards.md): 인계의 기획에 오류·복귀 흐름이 있으면 flows가 통과(또는 사람이 받아들임)해야 확정
+  if (devPlanHasAltFlows(dir, lh) && !(C.unresolved || []).some((x) => x && x.item === 'flows' && x.accepted_by)) {
+    const fl = C.flows; if (!fl || fl.result !== 'pass' || !Array.isArray(fl.items) || !fl.items.length) return { ok: false, note: '기획에 오류·복귀 흐름이 있어 기능·흐름 검증(dev/checks.json의 flows — 장면마다 정상·오류·복귀 경로를 눌러 본 결과)이 통과해야 확정됩니다.' };
+  }
   const motion = C.motion_tech === 'none' ? 'none' : 'required';
   if (motion === 'required') { const r = readYaml(path.join(dir, 'reviews', `${m.id}.yaml`), null); if (!r || r.sha256 !== m.sha256 || r.result !== 'ok') return { ok: false, note: '디자인 리드의 구현 결과 확인(D4)이 이 개발본에 없습니다.' }; }
   return { ok: true };
+}
+
+// ── 바뀐 것만 골라 검사(2026-12-08 — docs/paxis-plan-dev-cards.md 10절)
+// 앞 개발 버전과 파일 지문을 맞대어, 화면 HTML은 바뀜·같음·새로·빠짐으로 나누고 공통 파일(CSS·JS·자산)이 바뀌었으면 모든 화면을 다시 볼 대상으로 둔다.
+// 검사 기록(묶음 뿌리의 dev/ 아래 전부 — checks.json·fidelity.json·녹화 캡처 등)·prompt.yaml·applied.yaml·assets.yaml은 비교에서 뺀다.
+// 버전마다 묶음 뿌리가 다르다(대기열 버전 work/dev/<작업 키>/, 내 PC 제출 버전 submissions/<번호>/).
+// 뿌리는 확인할 수 있는 것부터(REV-dev-changed F4): ① 제출 번호 폴더 ② 검사 기록(dev/checks.json·dev/fidelity.json)이 놓인 곳 ③ 가장 얕은 HTML의 폴더.
+//  어긋나면 경로가 달라져 모든 화면을 다시 보는 쪽(안전한 쪽)으로 떨어진다
+const devRoots = new WeakMap();
+const devRoot = (m) => { if (!m || typeof m !== 'object') return ''; if (devRoots.has(m)) return devRoots.get(m);
+  const ps = ((m.files) || []).map((f) => String(f.path)); let r = '';
+  if (m.submission && m.submission.id) r = `submissions/${m.submission.id}/`;
+  else { const rec = ps.map((p) => /^(.*?)dev\/(checks|fidelity)\.json$/.exec(p)).find(Boolean);
+    if (rec) r = rec[1];
+    else { const h = ps.filter((p) => /\.html?$/i.test(p)).sort((a, b) => a.split('/').length - b.split('/').length || a.localeCompare(b))[0]; r = h && h.includes('/') ? h.slice(0, h.lastIndexOf('/') + 1) : ''; } }
+  devRoots.set(m, r); return r; };
+export const devRel = (m, p) => { const s = devRoot(m); const q = String(p); return s && q.startsWith(s) ? q.slice(s.length) : q; };
+const DEV_RECORD = /^(dev\/|prompt\.yaml$|applied\.yaml$|assets\.yaml$)/i;
+// 화면 = 묶음 맨 위의 HTML(개발 스킬 D3-1·제출 화면 판정과 같음). 하위 폴더 HTML(머리글 조각 등)은 공통 파일로 센다(REV-dev-changed F3)
+const devIsScreen = (rel) => /\.html?$/i.test(rel) && !rel.includes('/');
+const devFileMap = (v) => new Map(((v && v.files) || []).map((f) => [devRel(v, f.path), f.sha256]).filter(([p]) => !DEV_RECORD.test(p)));
+// 공통 파일(화면이 아닌 모든 파일) 지문 — 화면 대조 기록에 남겨, 이어 쓸 때 그 기록이 그 버전 파일로 만든 것인지 맞대는 데 씀(F1)
+export const devSharedPrint = (m) => objHash([...devFileMap(m)].filter(([p]) => !devIsScreen(p)).sort((a, b) => a[0].localeCompare(b[0])));
+export const devFileSha = (m, rel) => devFileMap(m).get(rel) || null;
+export function devPrevVersion(dir, m) {
+  const b = m && typeof m.based_on === 'string' ? readVersion(dir, m.based_on) : null; if (b && b.kind === 'stage_dev') return b;
+  return listVersions(dir).filter((x) => x.kind === 'stage_dev' && x.id !== m.id && Number(x.n) < Number(m.n)).sort((x, y) => Number(y.n) - Number(x.n))[0] || null;
+}
+export function devChanged(m, prev) {
+  const A = devFileMap(prev), B = devFileMap(m); const all = [...new Set([...A.keys(), ...B.keys()])].sort();
+  const shared = all.filter((p) => !devIsScreen(p) && A.get(p) !== B.get(p));
+  const out = { since: prev.id, changed: [], same: [], added: [], removed: [], shared: shared.slice(0, 20), shared_n: shared.length };
+  for (const p of all.filter(devIsScreen)) { const a = A.get(p), b = B.get(p); out[!a ? 'added' : !b ? 'removed' : a === b ? 'same' : 'changed'].push(p); }
+  out.recheck = shared.length ? [...out.changed, ...out.same, ...out.added] : [...out.changed, ...out.added];
+  return out;
+}
+// 팀데스크 개발 버전 칸·「검증」 카드에 싣는 검사 요약 — 검사 결과(dev/checks.json)·확정 가능 여부·앞 버전과 바뀐 화면
+export function devChecksSummary(dir, m, cache = null) {
+  const prev = devPrevVersion(dir, m); const ch = prev ? devChanged(m, prev) : null;
+  const changed = ch ? { since: ch.since, changed: ch.changed, same: ch.same.length, added: ch.added, removed: ch.removed, shared: ch.shared.slice(0, 6), shared_n: ch.shared_n, recheck: ch.recheck.slice(0, 30) } : null;
+  const ce = devChecksEntry(m); if (!ce.f) return { none: true, note: ce.note, ...(changed ? { changed } : {}) };
+  let C = null; try { C = JSON.parse(fs.readFileSync(path.join(versionsDir(dir), m.id, 'files', ce.f.stored), 'utf8')); } catch { return { none: true, note: '개발 검사 결과를 읽지 못했습니다.', ...(changed ? { changed } : {}) }; }
+  const lh = cache ? (cache.lh === undefined ? (cache.lh = latestHandoff(dir)) : cache.lh) : latestHandoff(dir); const res = (x) => (x === 'none' ? 'none' : x && typeof x === 'object' && x.result ? String(x.result).slice(0, 20) : null);
+  const items = Object.fromEntries(['fidelity', 'tokens', 'lint', 'a11y', 'flows', 'motion_tech'].map((k) => [k, res(C[k])]));
+  const un = [].concat(C.unresolved || []).filter((x) => x && typeof x === 'object');
+  // 화면 대조를 앞 버전에서 이어 쓴 화면(dev fidelity --since) — 대조 기록이 버전 안에 있으면
+  let carried = []; const ff = (m.files || []).find((f) => /(^|\/)dev\/fidelity\.json$/.test(devRel(m, f.path)));
+  if (ff) { try { const F = JSON.parse(fs.readFileSync(path.join(versionsDir(dir), m.id, 'files', ff.stored), 'utf8')); carried = [].concat(F.screens || []).filter((s) => s && s.carried_from).map((s) => String(s.screen).slice(0, 60)).slice(0, 30); } catch { carried = []; } }
+  const ready = devConfirmCheck(dir, m, cache);
+  return { manifest: C.manifest && C.manifest.id ? String(C.manifest.id) : null, current: !!(lh && C.manifest && C.manifest.id === lh.id && C.manifest.sha256 === lh.sha256), items,
+    open: un.filter((x) => !x.accepted_by).map((x) => `${String(x.item || '').slice(0, 30)}${x.why ? ` — ${String(x.why).slice(0, 140)}` : ''}`).slice(0, 10), accepted: un.filter((x) => x.accepted_by).length,
+    ready: ready.ok ? { ok: true } : { ok: false, note: String(ready.note || '').slice(0, 240) }, ...(carried.length ? { carried } : {}), ...(changed ? { changed } : {}) };
 }
 
 // ── (cmd/desk.mjs에서 옮김)
@@ -1450,7 +1519,7 @@ export function designSubmitCheck(dir, m) {
 }
 
 export const SUBMIT_CODE_RE = /^PAXIS-SUBMIT:([A-Za-z0-9_\-.~:@+]{1,80}):(SUB-[A-Za-z0-9-]{1,60}):([0-9a-f]{64})(?::([a-z_]+-v\d{1,3}))?(?::([A-Za-z0-9_-]{1,64}~[A-Za-z0-9_-]{1,64}))?$/; // 끝의 선택 칸: 수정 작업 키(make-together 2 — 글의 revise_of)
-export const PROMPT_KEYS = ['prompt', 'stage', 'based_on', 'intent', 'keep', 'text', 'look', 'references'];
+export const PROMPT_KEYS = ['prompt', 'stage', 'based_on', 'intent', 'keep', 'text', 'look', 'references', 'cards']; // cards(2026-12-07): 이 버전을 만들 때 받은 보드 카드 묶음 [{ id, col_name, title, type, text, by }] — 프롬프트와 산출물을 함께 되짚는 기록
 // make-together 5: 도구가 만든 제작 프롬프트 초안의 표시(첫 줄 주석) — 있으면 paxis submit이 받지 않음(만든 사람이 확인하고 지움)
 export const PROMPT_DRAFT_MARK = '# paxis: 초안 — 만든 사람이 내용을 확인·고친 뒤 이 줄을 지우면 제출할 수 있습니다(이 줄이 있으면 paxis submit이 막음)';
 export const PROMPT_DRAFT_RE = /^\s*#\s*paxis:\s*초안/m;
@@ -1570,6 +1639,7 @@ export function promptYamlCheck(dir, py, { atSync = false, draft = false } = {})
   if (!Array.isArray(py.keep) || !py.keep.length || py.keep.length > 20 || py.keep.some((x) => !str(x, 300))) E.push('keep(수정할 때 지킬 것)은 1~20개, 각 300자 이내 글이어야 합니다.');
   if (!str(py.text, 8000)) E.push('text(정제된 지시문, 8000자 이내)가 없습니다.');
   if (py.references != null && !Array.isArray(py.references)) E.push('references는 목록이어야 합니다.');
+  if (py.cards != null && (!Array.isArray(py.cards) || py.cards.length > 60 || py.cards.some((c) => !c || typeof c !== 'object' || !str(c.title, 80) || (c.text != null && typeof c.text !== 'string') || String(c.text || '').length > 4000))) E.push('cards(만들 때 받은 카드 묶음)는 60장 이하 목록이고, 카드마다 title(80자 이내)과 text(4000자 이내)여야 합니다.');
   if (!draft) { const ph = promptPlaceholders(py); if (ph.length) E.push(`자리 문구가 그대로 있습니다(${ph.join(', ')}) — 도구·틀이 비워 둔 자리를 실제 의도·지킬 것·지시문으로 채워 주세요.`); }
   const h = []; redactDeep(py, h); if (h.length) E.push(`비밀처럼 보이는 값이 있습니다(${[...new Set(h)].join('·')}) — 지우고 다시 내 주세요.`);
   const S = (x) => (typeof x === 'string' ? [x] : Array.isArray(x) ? x.map(String) : []);
@@ -1610,6 +1680,60 @@ export function planContentEntry(m) {
   const pj = js.filter((f) => path.posix.basename(f.path) === 'plan.json'); return pj.length === 1 ? pj[0] : null;
 }
 export const PLAN_JSON_MAX = 120 * 1024; // 현황에 싣는 한도(deskWork contentOf)와 같게 — 넘으면 팀데스크가 내용을 못 보임
+// ── 기획 보강 A1(2026-12-07 검토안 2차 — docs/paxis-plan-flow-and-diagram-review.md 2절): 사용자 장면 흐름을 화면 번호·분기·실패·복귀에 잇는다.
+//  scenes[].flow 항목 = 글(옛 형식 — 그대로 통과) 또는 { step, screen, action, to, kind: normal|branch|error|return, when, note }. scenes[].entry(글·목록)·success(글)는 선택.
+//  필수로 만들지 않는다 — 구조화된 항목이 있을 때 그 항목의 screen·to만 화면 목록과 대조. 디자인 장면표(scenes.yaml, 모션 장면)와는 다른 데이터(화면 문구 「사용자 흐름」).
+//  만드는 길 셋이 같은 규칙: 내 PC 제출(planBundleCheck) · 팀데스크에서 만든 버전의 동기화(desk.mjs made-version) · 팀데스크 만들기·고치기·합본 저장 직전(teamdesk.html planContentProblems — 같은 규칙을 화면에 옮김)
+export const FLOW_KINDS = ['normal', 'branch', 'error', 'return'];
+const FLOW_KIND_LABEL = { branch: '분기', error: '오류', return: '복귀' };
+const SCREEN_ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+export function planContentCheck(c, { label = '' } = {}) {
+  if (!c || typeof c !== 'object' || Array.isArray(c)) return [`${label || '기획 작업물'}은 { summary, scenes, screens, … } 맵이어야 합니다`];
+  const miss = []; const ids = new Map();
+  for (const [i, x] of (Array.isArray(c.screens) ? c.screens : []).entries()) {
+    const id = x && typeof x === 'object' ? String(x.id || '') : '';
+    if (!SCREEN_ID_RE.test(id)) { miss.push(`${label}화면 ${i + 1}번의 id(화면 번호 — 예: SCR-01)가 없거나 형식이 맞지 않습니다`); continue; }
+    const k = id.toLowerCase(); if (ids.has(k)) miss.push(`화면 번호가 겹칩니다(${ids.get(k)}·${id})`); else ids.set(k, id);
+  }
+  const has = (v) => ids.has(String(v).trim().toLowerCase());
+  // 2026-12-07 기획 카드(화면별 정보·행동): 상위 화면 parent는 목록에 있는 다른 화면 — IA가 그대로 읽음
+  for (const x of Array.isArray(c.screens) ? c.screens : []) if (x && typeof x === 'object' && x.parent !== undefined && x.parent !== null && x.parent !== '' && (!has(x.parent) || String(x.parent).trim().toLowerCase() === String(x.id || '').toLowerCase())) miss.push(`${label}화면 ${String(x.id || '?').slice(0, 40)}의 parent(상위 화면 ${String(x.parent).slice(0, 40)})가 화면 목록에 있는 다른 화면이 아닙니다`);
+  for (const s of Array.isArray(c.scenes) ? c.scenes : []) {
+    if (!s || typeof s !== 'object') continue;
+    const nm = `장면 ${s.no ?? '?'}${s.title ? `(${String(s.title).slice(0, 30)})` : ''}`;
+    if (s.entry !== undefined && s.entry !== null && typeof s.entry !== 'string' && !(Array.isArray(s.entry) && s.entry.every((e) => typeof e === 'string'))) miss.push(`${nm}의 entry(진입점)는 글이나 글 목록이어야 합니다`);
+    if (s.success !== undefined && s.success !== null && typeof s.success !== 'string') miss.push(`${nm}의 success(성공 상태)는 글이어야 합니다`);
+    if (s.flow === undefined || s.flow === null) continue;
+    if (!Array.isArray(s.flow)) { miss.push(`${nm}의 flow(흐름)는 목록이어야 합니다`); continue; }
+    for (const [j, f] of s.flow.entries()) {
+      if (typeof f === 'string') continue;
+      if (!f || typeof f !== 'object' || Array.isArray(f)) { miss.push(`${nm} 흐름 ${j + 1}번은 글이나 { step, screen, to, kind } 맵이어야 합니다`); continue; }
+      if (f.kind !== undefined && f.kind !== null && !FLOW_KINDS.includes(f.kind)) miss.push(`${nm} 흐름 ${j + 1}번의 kind(${f.kind})는 ${FLOW_KINDS.join('·')} 중 하나여야 합니다`);
+      for (const k of ['screen', 'to']) if (f[k] !== undefined && f[k] !== null && f[k] !== '' && !has(f[k])) miss.push(`${nm} 흐름 ${j + 1}번의 ${k === 'screen' ? '화면' : '이동처'} ${String(f[k]).slice(0, 40)}이(가) 화면 목록에 없습니다`);
+    }
+  }
+  return miss;
+}
+// 장면이 가리키는 화면 번호(장면 screen + 구조화 흐름의 screen·to) — 팀데스크 합본이 빠진 화면을 찾을 때와 같은 규칙
+export function sceneScreenRefs(s) {
+  const out = new Set(); if (!s || typeof s !== 'object') return [];
+  if (s.screen) out.add(String(s.screen).trim());
+  for (const f of Array.isArray(s.flow) ? s.flow : []) if (f && typeof f === 'object') for (const k of ['screen', 'to']) if (f[k]) out.add(String(f[k]).trim());
+  return [...out].filter(Boolean);
+}
+// 디자인 시작 자료용 흐름 요약(F3) — 진입·성공·주 경로·분기/오류/복귀를 줄마다 짧게. 구조화 흐름이 없으면 빈 목록(옛 장면은 지금과 같게 보임)
+export function scenePathLines(s, max = 6) {
+  if (!s || typeof s !== 'object') return [];
+  const cut = (v, n = 100) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n); const L = [];
+  const entry = Array.isArray(s.entry) ? s.entry.filter((e) => typeof e === 'string' && e.trim()) : typeof s.entry === 'string' && s.entry.trim() ? [s.entry] : [];
+  if (entry.length) L.push(cut(`진입: ${entry.join(', ')}`));
+  const fl = (Array.isArray(s.flow) ? s.flow : []).filter((f) => f && typeof f === 'object' && !Array.isArray(f));
+  const main = []; for (const f of fl.filter((x) => !x.kind || x.kind === 'normal')) { for (const k of ['screen', 'to']) if (f[k] && main[main.length - 1] !== String(f[k])) main.push(String(f[k])); }
+  if (main.length > 1) L.push(cut(`경로: ${main.join(' → ')}`));
+  for (const f of fl.filter((x) => FLOW_KIND_LABEL[x.kind])) L.push(cut(`${FLOW_KIND_LABEL[f.kind]}: ${f.step || f.action || ''}${f.when ? ` (${f.when})` : ''}${f.screen || f.to ? ` ${f.screen || ''}→${f.to || ''}` : ''}${f.note ? ` — ${f.note}` : ''}`));
+  if (typeof s.success === 'string' && s.success.trim()) L.push(cut(`성공: ${s.success}`));
+  return L.slice(0, max);
+}
 export function planBundleCheck(root) {
   const f = path.join(root, 'plan.json');
   if (!fs.existsSync(f)) return ['작업물 plan.json이 없습니다(스토리보드 장면 scenes·화면설계서 화면 screens — 팀데스크 기획 「만들기」와 같은 형식)'];
@@ -1619,7 +1743,7 @@ export function planBundleCheck(root) {
   if (!Array.isArray(c.scenes)) miss.push('plan.json의 scenes(스토리보드 장면 목록)가 없습니다');
   const sc = Array.isArray(c.screens) ? c.screens : null;
   if (!sc || !sc.length) miss.push('plan.json의 screens(화면설계서 화면 — 1개 이상)가 없습니다');
-  else { const seen = new Map(); for (const [i, x] of sc.entries()) { const id = x && typeof x === 'object' ? String(x.id || '') : ''; if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) { miss.push(`plan.json 화면 ${i + 1}번의 id(화면 번호 — 예: SCR-01)가 없거나 형식이 맞지 않습니다`); continue; } const k = id.toLowerCase(); if (seen.has(k)) miss.push(`화면 번호가 겹칩니다(${seen.get(k)}·${id})`); else seen.set(k, id); } }
+  miss.push(...planContentCheck(c, { label: 'plan.json ' }));
   if (fs.statSync(f).size > PLAN_JSON_MAX) miss.push('plan.json이 120KB를 넘습니다 — 팀데스크에 내용을 싣지 못합니다(긴 설명은 따로 문서로)');
   return miss;
 }
@@ -2872,8 +2996,9 @@ export function appStartKit(dir) {
   const cur = currentConfirmed(dir, 'stage_plan'); if (!cur || cur.stale) return null; const pm = readVersion(dir, cur.version); if (!pm || pm.kind !== 'stage_plan') return null;
   let c = null; try { const pe = planContentEntry(pm); if (pe) { const f = path.join(versionsDir(dir), pm.id, 'files', pe.stored); if (fs.statSync(f).size <= 200 * 1024) c = JSON.parse(fs.readFileSync(f, 'utf8')); } } catch { c = null; }
   const cut = (s0, n) => String(s0 ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
-  let summary = c && typeof c === 'object' ? { summary: cut(c.summary, 300), screens: [].concat(c.screens || []).filter((s0) => s0 && typeof s0 === 'object').slice(0, 20).map((s0) => ({ id: cut(s0.id, 20), name: cut(s0.name, 60), purpose: cut(s0.purpose, 160) })), scenes: [].concat(c.scenes || []).filter((s0) => s0 && typeof s0 === 'object').slice(0, 12).map((s0) => ({ no: Number(s0.no) || null, title: cut(s0.title, 60), goal: cut(s0.goal, 120), screen: cut(s0.screen, 20) })) } : null;
+  let summary = c && typeof c === 'object' ? { summary: cut(c.summary, 300), screens: [].concat(c.screens || []).filter((s0) => s0 && typeof s0 === 'object').slice(0, 20).map((s0) => ({ id: cut(s0.id, 20), name: cut(s0.name, 60), purpose: cut(s0.purpose, 160) })), scenes: [].concat(c.scenes || []).filter((s0) => s0 && typeof s0 === 'object').slice(0, 12).map((s0) => { const paths = scenePathLines(s0); return { no: Number(s0.no) || null, title: cut(s0.title, 60), goal: cut(s0.goal, 120), screen: cut(s0.screen, 20), ...(paths.length ? { paths } : {}) }; }) } : null;
   if (summary) { summary = redactDeep(summary, []); const flat = JSON.stringify(summary).toLowerCase(); if (CONFIDENTIAL_NAMES.some((n) => flat.includes(String(n).toLowerCase()))) summary = null; }
+  if (summary && JSON.stringify(summary).length > 8000) for (const s0 of summary.scenes) if (s0.paths) s0.paths = s0.paths.slice(0, 3); // 흐름 줄을 먼저 줄임(장면을 지우기 전에)
   while (summary && JSON.stringify(summary).length > 8000 && (summary.screens.length > 3 || summary.scenes.length > 3)) { summary.screens = summary.screens.slice(0, Math.max(3, summary.screens.length - 3)); summary.scenes = summary.scenes.slice(0, Math.max(3, summary.scenes.length - 3)); }
   // make-together 7(리허설 R10): 준비된 기준 묶음이 있으면 시작 프롬프트의 prompt.yaml 틀 based_on.bundle과 「나머지 화면은 기준 묶음의 토큰·컴포넌트로」 한 줄의 재료
   const lb = latestBundle(dir); const bundle = lb && lb.status === 'ready' && lb.sha256 ? { id: lb.id, sha256: lb.sha256 } : null;

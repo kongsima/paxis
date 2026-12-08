@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import YAML from 'yaml';
 import { createRequire } from 'node:module';
 import { EXIT, LIB, REF_ROLE_KO, STAGES, WANT_STATUS_KO, fail, fileHash, info, load, now, readYaml, sha256, uiTokensCss, wantOf } from '../lib/core.mjs';
-import { DIGEST_HEAD, digestFile, digestSkeleton, digestTargets, loadDigests } from '../lib/process-digest.mjs';
+import { DIGEST_HEAD, digestFile, digestSkeleton, digestTargets, loadDigests, digestStyleNotes } from '../lib/process-digest.mjs';
 import { CONFIDENTIAL_NAMES, clientScrubber, internalNamesOf } from '../lib/shared.mjs';
 import { INTERNAL_MARK, makeTrail, allInstructions, history, prompts, publishing, report, reqVerifyState, scrubIds } from '../lib/shared.mjs';
 export { DELIVER_TEXT, ID_RE_SRC, ID_WORD, deliveryLeaks, escRe, personNames, scrubFileText } from '../lib/shared.mjs';
@@ -59,8 +59,8 @@ export async function exampleCmd(a) {
   await ptCmd(out, { ...ex, audience: 'client', focus: 'proposal' });
   info(`✔ 네 가지 자료(발표 자료·완료 보고서·디자인 도출 과정 내부/고객·고객 제안 발표) → ${path.join(out, 'reports')} · ${path.join(out, '04-proposal')}`);
 }
-// 기획 문서 도구(2026-12-04 설계안 2차 4장): doc plan make|asset|templates|screens|list — 제안서·IA·와이어프레임·착수보고서
-const PLAN_USAGE = '사용법: doc plan make --kind proposal|ia|wire|kickoff --content content.json [--template basic] [--queue <대기열 id>] [--plan stage_plan-vN] [--screens-draft 화면목록.json] [--by 이름]\n  | doc plan asset <doc_종류-vN> --asset <자산 id> | doc plan templates | doc plan screens [--plan stage_plan-vN] | doc plan list';
+// 기획 문서 도구(2026-12-04 설계안 2차 4장): doc plan make|asset|templates|screens|list — 제안서·IA·와이어프레임·화면설계서·스토리보드·착수보고서
+const PLAN_USAGE = '사용법: doc plan make --kind proposal|ia|wire|spec|story|kickoff --content content.json [--template basic] [--queue <대기열 id>] [--plan stage_plan-vN] [--screens-draft 화면목록.json] [--by 이름]\n  | doc plan asset <doc_종류-vN> --asset <자산 id> | doc plan templates | doc plan screens [--plan stage_plan-vN] | doc plan list';
 async function planDocCmd(dir, op, id, a) {
   const pd = await import(pathToFileURL(path.join(LIB, 'tools', 'lib', 'plandocs.mjs')).href);
   const opt = (k) => (a[k] && a[k] !== true ? String(a[k]) : null);
@@ -132,11 +132,17 @@ function ptDigest(dir, a) {
   const op = a._[2]; const ts = digestTargets(dir);
   if (!ts.length) fail('단계 버전(기획·디자인·개발)이 없습니다 — 정리할 과정이 없습니다.');
   if (op === 'init') {
+    // 보고서 요청에 실려 온 보드 카드(2026-12-07 보고서 정리 설계안 2차 — Codex F2): --queue <id>, 없으면 가장 최근 보고서 요청의 카드
+    const qd = path.join(dir, 'queue'); const qs = fs.existsSync(qd) ? fs.readdirSync(qd).filter((x) => x.endsWith('.yaml')).map((x) => readYaml(path.join(qd, x), null)).filter((q) => q && q.id) : [];
+    const want = a.queue && a.queue !== true ? qs.find((q) => q.id === String(a.queue)) : qs.filter((q) => ['process_doc', 'process_deck'].includes(q.job) && Array.isArray(q.cards) && q.cards.length).sort((x, y) => String(y.at || '').localeCompare(String(x.at || '')))[0];
+    if (a.queue && a.queue !== true && !want) fail(`대기열 요청 ${a.queue}을(를) 찾지 못했습니다.`);
+    const cards = (want && Array.isArray(want.cards)) ? want.cards : [];
+    if (cards.length) info(`ℹ 보드 카드 ${cards.length}개를 출처로 씁니다(${want.id}, ${String(want.cards_at || want.at || '').slice(0, 16)}) — 글에서는 card:<id>로 가리킵니다.`);
     for (const t of ts) { const f = digestFile(dir, t.stage);
       if (fs.existsSync(f) && !a.force) { info(`  - ${t.label}: 이미 있음(process/digest-${t.stage}.yaml) — 덮으려면 --force`); continue; }
-      fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, `${DIGEST_HEAD}\n${YAML.stringify(digestSkeleton(dir, t), { lineWidth: 0 })}`, 'utf8');
+      fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, `${DIGEST_HEAD}\n${YAML.stringify(digestSkeleton(dir, t, cards), { lineWidth: 0 })}`, 'utf8');
       info(`✔ ${t.label} 정리본 뼈대 → process/digest-${t.stage}.yaml (기준 ${t.version.id}${t.confirm ? ' · 확정' : ' · 확정 전 마지막'})`); }
-    info('  다음: sources를 읽고 다섯 칸(결과·결정·제작·규칙·프롬프트)을 정제해 채움 → node PAXIS pt digest check'); return;
+    info('  다음: sources를 읽고 칸(결과·결정·제작·규칙·남은 일·프롬프트)을 쉬운 표준어로 정제해 채움(templates/doc/writing-style.md) → node PAXIS pt digest check'); return;
   }
   if (op !== 'check') fail('사용법: pt digest init [--force] | pt digest check', EXIT.usage);
   const scrub = clientScrubber(internalNamesOf(dir), CONFIDENTIAL_NAMES); let bad = 0;
@@ -144,6 +150,7 @@ function ptDigest(dir, a) {
     if (who === '고객용' && !r.d) continue;
     if (r.errors.length) { bad += r.errors.length; console.error(`✖ ${r.t.label}(${who}) — ${r.errors.length}건`); for (const e of r.errors) console.error(`   · ${e}`); }
     else info(`✔ ${r.t.label}(${who}) 정리본 통과 — 기준 ${r.t.version.id}`);
+    if (who === '내부용' && r.d) { const notes = digestStyleNotes(r.d); if (notes.length) { info(`  ℹ 문체 알림 ${notes.length}건(막지 않음 — 고치면 더 읽기 쉬움):`); for (const n of notes.slice(0, 12)) info(`    · ${n}`); } }
   }
   if (bad) process.exitCode = 1;
 }

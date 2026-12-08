@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 import { EXIT, currentConfirmed, fail, info, latestBundle, latestHandoff, now, promptCheck, readVersion, readYaml, redactDeep, versionsDir, writeYaml } from '../lib/core.mjs';
-import { CONFIDENTIAL_NAMES, PROMPT_DRAFT_MARK, isPromptPlaceholder, promptYamlCheck, queueAll } from '../lib/shared.mjs';
+import { CONFIDENTIAL_NAMES, PROMPT_DRAFT_MARK, isPromptPlaceholder, promptYamlCheck, queueAll, scenePathLines } from '../lib/shared.mjs';
 
 const USAGE = '사용법: prompt draft <작업 폴더> [--stage plan|design|dev] [--queue <대기열 키>] [--force] [--project 프로젝트 폴더]\n  --stage plan: 작업물 plan.json(요약·화면·장면)에서 기획 초안 · --stage dev: 지금 디자인 인계(based_on.handoff)·맨 위 HTML·dev/run.json에서 개발 초안(make-together 6)\n  작업 기록(s1-answers.yaml·interpretation.md·design-criteria.md·order.md·brand-core.md·refs.yaml·start.md)에서 제작 프롬프트(prompt.yaml) 초안을 씁니다.';
 const LOCAL_RE = /(?:(?<![A-Za-z0-9])[A-Za-z]:[\\/]|\\\\[A-Za-z0-9_.$-]+\\|file:\/\/|(?<![\w.])~[\\/])/;
@@ -77,8 +77,8 @@ export function stageDraftBuild(dir, src, stage) {
     if (!c || typeof c !== 'object') return { error: '작업물 plan.json(요약·장면·화면 — 팀데스크 기획 「만들기」와 같은 형식)을 먼저 만들어 주세요.' };
     const screens = [].concat(c.screens || []).filter((x) => x && x.id); const scenes = [].concat(c.scenes || []).filter((x) => x && typeof x === 'object');
     const concept = clean(cut(c.summary, 300));
-    const keep = [...(screens.length ? [`화면 번호 ${screens.map((x) => x.id).join('·')}는 디자인·개발이 그대로 쓴다(바꾸면 다음 단계가 다시 만듦)`] : []), ...[].concat(c.assumptions || []).slice(0, 4).map((x) => clean(cut(`가정 유지: ${x}`, 300)))].filter(Boolean).slice(0, 12);
-    const lines = ['자료를 바탕으로 이 사이트의 스토리보드(장면)와 화면설계서(화면)를 만든다.', concept ? `한 줄 요약: ${concept}` : '', ...(scenes.length ? ['', '장면:', ...scenes.slice(0, 12).map((s) => `- ${s.no ?? ''} ${clean(cut(s.title, 80))}${s.screen ? ` (${s.screen})` : ''}${s.goal ? ` — ${clean(cut(s.goal, 120))}` : ''}`)] : []), ...(screens.length ? ['', '화면:', ...screens.slice(0, 20).map((s) => `- ${s.id} ${clean(cut(s.name, 60))}${s.purpose ? `: ${clean(cut(s.purpose, 160))}` : ''}`)] : []), '', '공통: 자료에 없는 사실·수치·고객사 이름은 지어내지 않고 가정으로 표시한다.'].filter((l, i, arr) => l !== '' || (i > 0 && arr[i - 1] !== ''));
+    const keep = [...(screens.length ? [`화면 번호 ${screens.map((x) => x.id).join('·')}는 디자인·개발이 그대로 쓴다(바꾸면 다음 단계가 다시 만듦)`] : []), ...(scenes.some((s) => scenePathLines(s).length) ? ['사용자 흐름의 진입·성공·오류·복귀 경로는 그대로 둔다(바꾸면 디자인이 화면을 다시 만듦)'] : []), ...[].concat(c.assumptions || []).slice(0, 4).map((x) => clean(cut(`가정 유지: ${x}`, 300)))].filter(Boolean).slice(0, 12);
+    const lines = ['자료를 바탕으로 이 사이트의 스토리보드(장면)와 화면설계서(화면)를 만든다.', concept ? `한 줄 요약: ${concept}` : '', ...(scenes.length ? ['', '장면:', ...scenes.slice(0, 12).flatMap((s) => [`- ${s.no ?? ''} ${clean(cut(s.title, 80))}${s.screen ? ` (${s.screen})` : ''}${s.goal ? ` — ${clean(cut(s.goal, 120))}` : ''}`, ...scenePathLines(s, 4).map((l) => `   · ${clean(l)}`)])] : []), ...(screens.length ? ['', '화면:', ...screens.slice(0, 20).map((s) => `- ${s.id} ${clean(cut(s.name, 60))}${s.purpose ? `: ${clean(cut(s.purpose, 160))}` : ''}`)] : []), '', '공통: 자료에 없는 사실·수치·고객사 이름은 지어내지 않고 가정으로 표시한다.'].filter((l, i, arr) => l !== '' || (i > 0 && arr[i - 1] !== ''));
     const py = { prompt: 1, stage: 'plan', based_on: { from: null }, intent: { concept: concept || '(무엇을 노렸나 — 한 문장으로 적어 주세요)' }, keep: keep.length ? keep : ['(수정할 때 지킬 것 — 화면 번호·핵심 흐름처럼 구체적으로 적어 주세요)'], text: lines.join('\n').slice(0, 8000) };
     return { py, used, ask: [...(!concept ? ['intent.concept(무엇을 노렸나)를 찾지 못했습니다 — plan.json summary를 쓰거나 직접 적어 주세요'] : [])], check: promptYamlCheck(dir, py, { draft: true }) };
   }
@@ -104,6 +104,8 @@ export function promptDraftBuild(dir, src, { queue = null } = {}) {
   clean = cleaner(dir); // REV-build-5 F3: 이 프로젝트의 고객 원문(sources/source.txt)까지 보는 정리
   const find = finder(src);
   let plan = null; let bundle = null; let q = null;
+  // 보드 카드 묶음(2026-12-07) — 대기열 항목의 cards를 같은 정리 규칙으로 걸러 prompt.yaml cards에 남김(정리에 걸린 글은 비우고 제목만)
+  const qCards = () => (q && Array.isArray(q.cards) && q.cards.length ? { cards: q.cards.slice(0, 60).map((c) => ({ id: String(c.id), col_name: clean(String(c.col_name || '')), title: clean(cut(c.title, 80)) || '카드', type: String(c.type || 'note'), text: clean(String(c.text || '').slice(0, 4000)), ...(c.by ? { by: cut(c.by, 40) } : {}) })) } : {});
   if (queue) {
     q = queueAll(dir).find((x) => x && x.id === queue) || null;
     if (!q) return { error: `대기열에 없습니다: ${queue}` };
@@ -150,7 +152,7 @@ export function promptDraftBuild(dir, src, { queue = null } = {}) {
       intent: { concept: keepT(bit.concept) ? String(bit.concept) : concept || '(무엇을 노렸나 — 한 문장으로 적어 주세요)', ...(keepT(bit.audience) ? { audience: String(bit.audience) } : audience ? { audience: cut(audience, 200) } : {}), ...((() => { const av = [...new Set([...[].concat(bit.avoid || []).filter(keepT), ...avoid])].slice(0, 10); return av.length ? { avoid: av } : {}; })()) },
       keep: keepB.length ? keepB : ['(수정할 때 지킬 것 — 강조색·글꼴·사진 비율처럼 구체적인 값·규칙으로 적어 주세요)'],
       text: [text0, '', `이번 작업(③ 대기열 ${q.id}${q.label ? ` — ${clean(cut(q.label, 60))}` : ''}, 기반 ${baseP.m.id}):`, ...work.map((c) => `- ${c}`)].filter((l, i) => i > 0 || l).join('\n').slice(0, 8000),
-      ...(Array.isArray(bp.references) && bp.references.length ? { references: bp.references.slice(0, 6) } : references.length ? { references } : {}) };
+      ...(Array.isArray(bp.references) && bp.references.length ? { references: bp.references.slice(0, 6) } : references.length ? { references } : {}), ...qCards() };
     const chkB = promptYamlCheck(dir, pyB, { atSync: true });
     if (LOCAL_RE.test(JSON.stringify(Object.fromEntries(Object.entries(pyB).filter(([k]) => k !== 'based_on'))))) chkB.errors.push('내 PC 경로처럼 보이는 값이 있습니다');
     return { py: pyB, used: [...used, `${baseP.m.id}/prompt.yaml(기반 버전)`], ask: [], check: chkB, q };
@@ -165,7 +167,7 @@ export function promptDraftBuild(dir, src, { queue = null } = {}) {
   ].filter((l, i, arr) => l !== '' || (i > 0 && arr[i - 1] !== ''));
   const py = { prompt: 1, stage: 'design', based_on: { plan, bundle, from: null },
     intent: { concept: concept || '(무엇을 노렸나 — 한 문장으로 적어 주세요)', ...(audience ? { audience: cut(audience, 200) } : {}), ...(avoid.length ? { avoid } : {}) },
-    keep: keep.length ? keep : ['(수정할 때 지킬 것 — 강조색·글꼴·사진 비율처럼 구체적인 값·규칙으로 적어 주세요)'], text: lines.join('\n').slice(0, 8000), ...(references.length ? { references } : {}) };
+    keep: keep.length ? keep : ['(수정할 때 지킬 것 — 강조색·글꼴·사진 비율처럼 구체적인 값·규칙으로 적어 주세요)'], text: lines.join('\n').slice(0, 8000), ...(references.length ? { references } : {}), ...qCards() };
   // F3: 마지막 정리 — 만든 문자열 칸 전체(의도·대상·피할 것·지킬 것·지시문 줄마다)를 다시 한 번 같은 규칙으로(줄을 이어 만든 지시문이 새로 걸리는 경우까지)
   { const it = py.intent; it.concept = clean(it.concept) || '(무엇을 노렸나 — 한 문장으로 적어 주세요)'; if (it.audience != null && !clean(it.audience)) delete it.audience; if (it.avoid) { it.avoid = it.avoid.filter((x) => clean(x)); if (!it.avoid.length) delete it.avoid; }
     py.keep = py.keep.filter((x) => clean(x)); if (!py.keep.length) py.keep = ['(수정할 때 지킬 것 — 강조색·글꼴·사진 비율처럼 구체적인 값·규칙으로 적어 주세요)'];

@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import { EXIT, VERSION_ID_RE, VERSION_KINDS, bundlesDir, currentConfirmed, fail, fileHash, info, insideDir, latestHandoff, list, listVersions, normName, now, projectMode, readBundle, readConfirmations, readHandoff, readVersion, readYaml, uiTokensCss, versionIntact, versionManifestPath, versionsDir, writeYaml } from '../lib/core.mjs';
 import { outlineTextRisks, OUTLINE_RULE } from '../lib/outline-guard.mjs';
 import { queueReady } from '../lib/shared.mjs'; // 디자인 두 번 확정(계약 C13) — desk pending의 작업 글·집을 수 있는 대기열 판정
+import { devChanged, devFileSha, devPrevVersion, devRel, devSharedPrint } from '../lib/shared.mjs'; // 바뀐 것만 골라 검사(2026-12-08)
 import { DISTINCT_ORIGINS, screenHtmlFor, gateLintFile, handoffChecksOk, isScreenHtml, autoVersions, desk, loadRun, queueAll, queueBundleReady, queueChainResolve, readInbox, runCheck, syncRequestLatest, syncRequestsWaiting, versionBoard, versionCollect, versionConfirm, versionCut } from '../lib/shared.mjs';
 export { SYNC_REQ_KIND, projectConfirmAccounts } from '../lib/shared.mjs';
 export { DISTINCT_ORIGINS, syncRequestLatest };
@@ -266,10 +267,11 @@ export async function devFidelity(dir, a) {
   const B0 = await import('../browser.mjs');
   const tol = { px: Number(a['tol-px'] || 8), ratio: Number(a['tol-ratio'] || 0.04) };
   const widths = a.widths && a.widths !== true ? String(a.widths).split(',').map(Number).filter((x) => x > 200) : [1440, 390];
-  let pairs = []; let manifest = null; let signWarn = null;
+  let pairs = []; let manifest = null; let signWarn = null; let carry = null; let since = null; let mv = null;
+  if (a.since && (a.design || a.dev)) fail('--since는 --version과 함께 씁니다(파일 두 개 대조에는 앞 버전이 없음).', EXIT.usage);
   if (a.design && a.dev) pairs = [{ screen: path.basename(String(a.design)).replace(/\.html?$/i, ''), design: path.resolve(dir, String(a.design)), dev: path.resolve(dir, String(a.dev)) }];
   else {
-    const v = String(a.version || ''); const m = readVersion(dir, v); if (!m || m.kind !== 'stage_dev') fail(`개발 버전이 없습니다: ${v || '(--version)'}`, EXIT.usage);
+    const v = String(a.version || ''); const m = readVersion(dir, v); mv = m; if (!m || m.kind !== 'stage_dev') fail(`개발 버전이 없습니다: ${v || '(--version)'}`, EXIT.usage);
     manifest = a.manifest && a.manifest !== true ? readHandoff(dir, String(a.manifest)) : latestHandoff(dir); if (!manifest) fail('디자인 인계 manifest가 없습니다 — 디자인을 먼저 확정하세요.');
     { const hc = handoffChecksOk(dir, manifest); if (!hc.ok) fail(hc.note); if (hc.warn) { info(`△ 디자인 인계 ${manifest.id} 서명 — ${hc.warn}`); signWarn = hc.warn; } } // REV-build-7b F4: 서명 검증 생략 경고를 출력·결과로 // make-together 3: 확정 관문 기록이 그대로·통과인 인계만 대조 기준
     const dm = readVersion(dir, manifest.design_version); if (!dm) fail(`인계의 디자인 버전이 없습니다: ${manifest.design_version}`);
@@ -278,21 +280,61 @@ export async function devFidelity(dir, a) {
     const fileIn = (mm, tr, rel) => { const f = (mm.files || []).find((x) => x.path === rel); return f ? tr.fileOf(f.path) : null; };
     // REV-build-7r F7: 개발 화면도 screenHtmlFor(시안 폴더·비교 자료 HTML 제외, 얕은 경로 먼저 — 관문·인계와 같은 판정)로 고름
     for (const sc of manifest.screens || []) { const des = sc.source ? fileIn(dm, tD, sc.source.path) : null; const devF = screenHtmlFor(m.files, sc.screen);
-      pairs.push({ screen: sc.screen, design: des, dev: devF ? tV.fileOf(devF.path) : null }); }
+      pairs.push({ screen: sc.screen, design: des, dev: devF ? tV.fileOf(devF.path) : null, rel: devF ? devRel(m, devF.path) : null, sha: devF ? devFileSha(m, devRel(m, devF.path)) : null }); }
+    // 바뀐 것만 골라 검사(--since [앞 개발 버전]): 같은 인계·같은 폭·같은 허용 오차로 대조한 앞 버전 기록(dev/fidelity.json)이 있고 공통 파일(CSS·JS·자산)이 그대로면,
+    //  HTML 지문이 같은 화면은 앞 결과를 이어 쓴다(carried_from). 하나라도 맞지 않으면 모든 화면을 대조하고 이유를 알린다
+    if (a.since) {
+      const pv = a.since === true ? devPrevVersion(dir, m) : readVersion(dir, String(a.since));
+      if (!pv || pv.kind !== 'stage_dev' || pv.id === m.id) fail(`앞 개발 버전을 찾지 못했습니다: ${a.since === true ? '(이 버전의 앞 버전 없음)' : a.since}`, EXIT.usage);
+      const ch = devChanged(m, pv); const pf = (pv.files || []).find((f) => /(^|\/)dev\/fidelity\.json$/.test(devRel(pv, f.path)));
+      let P = null; try { P = pf ? JSON.parse(fs.readFileSync(path.join(versionsDir(dir), pv.id, 'files', pf.stored), 'utf8')) : null; } catch { P = null; }
+      const why = !P ? `${pv.id}에 화면 대조 기록(dev/fidelity.json)이 없습니다` : P.spec !== FID_SPEC ? `${pv.id}의 대조 방식(${P.spec})이 지금(${FID_SPEC})과 다릅니다`
+        : !P.manifest || P.manifest.id !== manifest.id || P.manifest.sha256 !== manifest.sha256 ? `${pv.id}은(는) 다른 디자인 인계(${(P.manifest && P.manifest.id) || '없음'}) 기준으로 대조했습니다`
+        : String(P.widths) !== String(widths) || !P.tolerance || P.tolerance.px !== tol.px || P.tolerance.ratio !== tol.ratio ? `${pv.id}의 대조 폭·허용 오차가 이번과 다릅니다`
+        : !P.shared_sha256 || [].concat(P.screens || []).some((s) => s && !s.carried_from && s.result !== 'fail' && !s.dev_sha256) ? `${pv.id}의 대조 기록이 예전 형식이라(대조한 파일 지문 없음) 이어 쓸 수 없습니다`
+        : P.shared_sha256 !== devSharedPrint(pv) ? `${pv.id}의 대조 기록이 그 버전의 공통 파일로 만든 것이 아닙니다(대조 뒤 파일이 바뀜)`
+        : ch.shared_n ? `공통 파일 ${ch.shared_n}개(${ch.shared.slice(0, 3).join(', ')}${ch.shared_n > 3 ? ' …' : ''})가 바뀌어 모든 화면에 영향이 있습니다` : null;
+      if (why) info(`△ 모든 화면을 대조합니다 — ${why}`);
+      else { const same = new Set(ch.same); const prevBy = new Map([].concat(P.screens || []).filter((s) => s && s.screen).map((s) => [s.screen, s]));
+        // REV-dev-changed F1·F2: 앞 기록이 실제로 대조한 파일(dev_file·dev_sha256)이 지금 고른 파일과 경로·지문 모두 같을 때만
+        carry = { from: pv.id, take: (p) => { const r = prevBy.get(p.screen); if (p.rel && p.sha && same.has(p.rel) && r && r.dev_file === p.rel && r.dev_sha256 === p.sha) return r;
+          if (p.rel && same.has(p.rel)) info(`△ ${p.screen} — 파일은 ${pv.id}과 같지만 앞 대조 기록이 이 파일로 대조한 것이 아니어서(${!r ? '기록 없음' : r.dev_file !== p.rel ? `기록은 ${r.dev_file || '경로 없음'}` : '대조 뒤 파일이 바뀜'}) 다시 대조합니다`); return null; } };
+        info(`바뀐 것만 대조 — 앞 버전 ${pv.id}과 비교: 바뀐 화면 ${ch.changed.length} · 새 화면 ${ch.added.length} · 그대로 ${ch.same.length}`); }
+      since = { version: pv.id, changed: ch.changed, added: ch.added, removed: ch.removed, shared_n: ch.shared_n, all: !!why, ...(why ? { why } : {}) };
+    }
   }
-  let Bw; try { Bw = await B0.openBrowser(); } catch (e) { console.error(`✖ 확인 못함 — 브라우저를 열지 못했습니다: ${e.message}`); return EXIT.unverified; }
-  const screens = [];
-  try { const pg = await Bw.newPage();
-    for (const p of pairs) { if (!p.design || !p.dev) { screens.push({ screen: p.screen, result: 'fail', issues: [{ kind: 'missing-screen', detail: !p.dev ? '개발본에 이 화면 파일이 없음' : '확정 시안 원본이 없음' }] }); continue; }
+  const screens = []; const todo = [];
+  for (const p of pairs) { const prev = carry && p.design && p.dev ? carry.take(p) : null; if (prev) screens.push({ ...prev, carried_from: prev.carried_from || carry.from }); else todo.push(p); }
+  let Bw = null; if (todo.length) { try { Bw = await B0.openBrowser(); } catch (e) { console.error(`✖ 확인 못함 — 브라우저를 열지 못했습니다: ${e.message}`); return EXIT.unverified; } }
+  if (Bw) try { const pg = await Bw.newPage();
+    for (const p of todo) { if (!p.design || !p.dev) { screens.push({ screen: p.screen, ...(p.rel ? { dev_file: p.rel, dev_sha256: p.sha } : {}), result: 'fail', issues: [{ kind: 'missing-screen', detail: !p.dev ? '개발본에 이 화면 파일이 없음' : '확정 시안 원본이 없음' }] }); continue; }
       const per = []; for (const W of widths) per.push(await fidelityPair(pg, p.design, p.dev, W, tol));
       const issues = per.flatMap((x) => x.issues.map((i) => ({ ...i, width: x.width })));
-      screens.push({ screen: p.screen, result: issues.some((i) => i.kind !== 'duplicate-design') ? 'fail' : issues.length ? 'unverified' : 'pass', issues, pixel_diff: per.map((x) => ({ width: x.width, value: x.pixel_diff })) }); }
+      screens.push({ screen: p.screen, ...(p.rel ? { dev_file: p.rel, dev_sha256: p.sha } : {}), result: issues.some((i) => i.kind !== 'duplicate-design') ? 'fail' : issues.length ? 'unverified' : 'pass', issues, pixel_diff: per.map((x) => ({ width: x.width, value: x.pixel_diff })) }); }
   } finally { await Bw.close(); }
-  const out = { spec: FID_SPEC, manifest: manifest ? { id: manifest.id, sha256: manifest.sha256 } : null, widths, tolerance: tol, result: screens.some((s) => s.result === 'fail') ? 'fail' : screens.some((s) => s.result === 'unverified') ? 'unverified' : 'pass', screens, ...(signWarn ? { sign_warn: signWarn } : {}), at: now(), note: '픽셀 차이는 사람 판정을 돕는 신호(결과를 정하지 않음)' };
+  { const pos = new Map(pairs.map((p, i) => [p.screen, i])); screens.sort((x, y) => (pos.get(x.screen) ?? 0) - (pos.get(y.screen) ?? 0)); }
+  if (since) since.carried = screens.filter((s) => s.carried_from).map((s) => s.screen);
+  const out = { spec: FID_SPEC, manifest: manifest ? { id: manifest.id, sha256: manifest.sha256 } : null, widths, tolerance: tol, ...(mv ? { shared_sha256: devSharedPrint(mv) } : {}), ...(since ? { since } : {}), result: screens.some((s) => s.result === 'fail') ? 'fail' : screens.some((s) => s.result === 'unverified') ? 'unverified' : 'pass', screens, ...(signWarn ? { sign_warn: signWarn } : {}), at: now(), note: '픽셀 차이는 사람 판정을 돕는 신호(결과를 정하지 않음)' };
   if (a.out && a.out !== true) { const o = path.resolve(dir, String(a.out)); fs.mkdirSync(path.dirname(o), { recursive: true }); fs.writeFileSync(o, JSON.stringify(out, null, 2) + '\n', 'utf8'); }
   if (a.json) console.log(JSON.stringify(out, null, 2));
-  else { info(`dev fidelity(${FID_SPEC}) — ${out.result}  화면 ${screens.length}개`); for (const s of screens) { info(`  ${s.result === 'pass' ? '✔' : s.result === 'fail' ? '✖' : '?'} ${s.screen}  ${s.issues.length ? s.issues.slice(0, 4).map((i) => `${i.kind}${i.part ? ` ${i.part}` : ''}${i.width ? `@${i.width}` : ''}`).join(', ') : ''}`); } }
+  else { info(`dev fidelity(${FID_SPEC}) — ${out.result}  화면 ${screens.length}개`); for (const s of screens) { info(`  ${s.result === 'pass' ? '✔' : s.result === 'fail' ? '✖' : '?'} ${s.screen}${s.carried_from ? ` (그대로 — ${s.carried_from} 결과)` : ''}  ${s.issues.length ? s.issues.slice(0, 4).map((i) => `${i.kind}${i.part ? ` ${i.part}` : ''}${i.width ? `@${i.width}` : ''}`).join(', ') : ''}`); } }
   return out.result === 'fail' ? 1 : 0;
+}
+// dev changed — 앞 개발 버전과 비교해 다시 볼 화면·파일을 고른다(바뀐 것만 골라 검사, 2026-12-08). 읽기만 함
+//  tokens check·design lint에 넘길 파일 목록(--files)과 dev fidelity --since 명령을 함께 보여 준다
+export function devChangedCmd(dir, a) {
+  const m = readVersion(dir, String(a.version || '')); if (!m || m.kind !== 'stage_dev') fail(`개발 버전이 없습니다: ${a.version || '(--version)'}`, EXIT.usage);
+  const pv = a.since && a.since !== true ? readVersion(dir, String(a.since)) : devPrevVersion(dir, m);
+  if (!pv || pv.kind !== 'stage_dev' || pv.id === m.id) { info(`${m.id}은(는) 앞 개발 버전이 없어 모든 화면을 검사합니다.`); if (a.json) console.log(JSON.stringify({ version: m.id, since: null, all: true }, null, 2)); return 0; }
+  const ch = devChanged(m, pv);
+  if (a.json) { console.log(JSON.stringify({ version: m.id, ...ch, all: ch.shared_n > 0 }, null, 2)); return 0; }
+  info(`${m.id} ← 앞 버전 ${pv.id}`);
+  info(`  바뀐 화면 ${ch.changed.length}: ${ch.changed.join(', ') || '-'}`); info(`  새 화면 ${ch.added.length}: ${ch.added.join(', ') || '-'}`); info(`  빠진 화면 ${ch.removed.length}: ${ch.removed.join(', ') || '-'}`); info(`  그대로 ${ch.same.length}`);
+  if (ch.shared_n) info(`  △ 공통 파일 ${ch.shared_n}개가 바뀌어 모든 화면을 다시 봅니다: ${ch.shared.slice(0, 6).join(', ')}${ch.shared_n > 6 ? ' …' : ''}`);
+  const css = ch.shared.filter((p) => /\.css$/i.test(p) && (m.files || []).some((f) => devRel(m, f.path) === p));
+  info(ch.recheck.length ? `다시 볼 화면(design lint --files): ${ch.recheck.join(',')}\n토큰 검사(tokens check --files): ${[...ch.recheck, ...css].join(',')}\n  (파일 경로는 묶음 뿌리 기준 — 작업 폴더에서 그대로 씀)` : '다시 볼 화면이 없습니다 — 화면 파일과 공통 파일이 앞 버전과 같습니다. 지난 검사 결과를 그대로 씁니다.');
+  info(`화면 대조: node PAXIS dev fidelity --version ${m.id} --since ${pv.id} --out dev/fidelity.json`);
+  return 0;
 }
 // 판 모델(plan-vN) → 단계 버전(stage_plan) 전환(디자인 체계 3판 6절 F5): 확정된 계획 판의 파일을 그대로 기획 단계 버전으로 만들고,
 //  예전 확정 근거(확정 기록 번호·확정한 사람·시각)를 이어 붙인다. 원본 판·확정 기록은 그대로 둔다(지우지 않음)
@@ -325,7 +367,7 @@ export function deskPending(a) {
     if (bad.length) { console.log(JSON.stringify({ ok: false, incomplete: bad })); info(`✖ 내려받기가 온전하지 않아 판단하지 않습니다: ${bad.join(' · ')}`); process.exitCode = 3; return { ok: false, incomplete: bad }; }
   }
   const results = Object.fromEntries(readDocs('results').map((d) => [d.id, d.data]));
-  const ACT = ['make-request', 'doc-made', 'design-answer', 'design-base', 'gate-accept', 'dev-check', 'confirm-request', 'new-project', 'work-request', 'publish-ok', 'accept', 'made-version', 'approval-request', 'project-archive', 'project-archive-ok', 'project-restore', 'revise-stop', 'submit', 'proposal-confirm', 'proposal-subs', 'client-ok', 'client-more', 'client-fix', 'batch-next', 'batch-pause', 'batch-resume']; // 끝 8개 = 디자인 두 번 확정(lib/shared TWO_CONFIRM_KINDS와 같음 — 팀데스크 WORK_KINDS와도 같아야 함, 시험)
+  const ACT = ['make-request', 'doc-made', 'design-answer', 'design-base', 'scenes-skip', 'gate-accept', 'dev-check', 'confirm-request', 'new-project', 'work-request', 'publish-ok', 'accept', 'made-version', 'approval-request', 'project-archive', 'project-archive-ok', 'project-restore', 'revise-stop', 'job-cancel', 'submit', 'proposal-confirm', 'proposal-subs', 'client-ok', 'client-more', 'client-fix', 'batch-next', 'batch-pause', 'batch-resume', 'round-start']; // proposal-confirm부터 끝까지 9개 = 디자인 두 번 확정(lib/shared TWO_CONFIRM_KINDS와 같음 — 팀데스크 WORK_KINDS와도 같아야 함, 시험)
   const posts = readDocs('posts').flatMap((d) => Object.values(d.data?.items || {}).filter((x) => x && typeof x === 'object' && x.uuid).map((x) => ({ ...x, key: `${d.id}~${x.uuid}` })));
   const fresh = posts.filter((x) => ACT.includes(x.kind) && !results[x.key] && !results[x.uuid]);
   // 내 PC 제출(make-together 1A)의 「올라오길 기다리는 중」은 묶음이 저장소에 오면 바로 이어야 하므로 하루 동안은 처리할 일로 봄(그 뒤는 1시간 안전망)
@@ -339,8 +381,10 @@ export function deskPending(a) {
   const metaF = a.meta && a.meta !== true ? path.resolve(String(a.meta)) : path.join(pulled, 'desk', '_meta.json');
   let meta = {}; try { meta = fs.existsSync(metaF) ? JSON.parse(fs.readFileSync(metaF, 'utf8')) || {} : {}; } catch { meta = {}; }
   const waitingReqs = syncRequestsWaiting(posts, meta?.sync); const req = waitingReqs[waitingReqs.length - 1] || null;
-  const syncRequested = !!req;
-  const out = { need_sync: fresh.length > 0 || opinions.length > 0, need_queue: takeable > 0, sync_requested: syncRequested, ...(syncRequested ? { requested_by: String(req.authorLabel || '팀데스크 참여자').slice(0, 40), requested_at: req.createdAt, request_count: waitingReqs.length } : {}), fresh: fresh.length, opinions: opinions.length, takeable, running, kinds: [...new Set(fresh.map((x) => x.kind))] };
+  // 새 프로젝트 만들기(2026-12-08 담당자 「요청하기가 아니라 만들기」): 승인 없이 바로 만드는 일이라 10분 모으기를 기다리지 않고 즉시 처리로 본다
+  const newProj = fresh.filter((x) => x.kind === 'new-project').sort((x, y) => String(x.createdAt || '').localeCompare(String(y.createdAt || ''))).pop() || null;
+  const syncRequested = !!req || !!newProj; const reqBy = req || newProj;
+  const out = { need_sync: fresh.length > 0 || opinions.length > 0, need_queue: takeable > 0, sync_requested: syncRequested, ...(syncRequested ? { requested_by: String(reqBy.authorLabel || '팀데스크 참여자').slice(0, 40) + (req ? '' : ' · 새 프로젝트'), requested_at: reqBy.createdAt, request_count: waitingReqs.length + (newProj ? 1 : 0) } : {}), fresh: fresh.length, opinions: opinions.length, takeable, running, kinds: [...new Set(fresh.map((x) => x.kind))] };
   if (a.json) console.log(JSON.stringify(out)); else info(`처리할 작업 글 ${out.fresh}개 · 새 의견 ${out.opinions}개 · 집을 수 있는 대기열 ${out.takeable}개(만드는 중 ${out.running})${syncRequested ? ` · 반영 요청 있음(${out.requested_by})` : ''}${out.need_sync || out.need_queue || syncRequested ? '' : ' — 처리할 것 없음'}`);
   return out;
 }

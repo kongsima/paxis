@@ -29,10 +29,12 @@
           "proposal",
           "ia",
           "wire",
+          "spec",
+          "story",
           "kickoff"
         ]
       },
-      "maxItems": 4,
+      "maxItems": 6,
       "minItems": 1
     },
     "needs": {
@@ -67,6 +69,24 @@
           "maxItems": 20
         },
         "kickoff": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "maxItems": 20
+        },
+        "spec": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "maxItems": 20
+        },
+        "story": {
           "type": "array",
           "items": {
             "type": "string",

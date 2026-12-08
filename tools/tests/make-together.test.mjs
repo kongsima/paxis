@@ -46,7 +46,7 @@ const fillDigests = (cwd) => { const r = X('kim', cwd, 'pt', 'digest', 'init', '
   for (const n of (fs.existsSync(pd) ? fs.readdirSync(pd) : []).filter((x) => /^digest-stage_[a-z]+\.yaml$/.test(x))) { const fp = path.join(pd, n); const d = YAML.parse(fs.readFileSync(fp, 'utf8')); const v = [d.version]; const T = (text) => ({ text, from: v });
     Object.assign(d, { summary: T('시험 단계 요약'), result: { title: '시험 단계 결과', body: '시험 결과 설명', shot: null, from: v },
       decided: { title: '시험 결정', candidates: [], why: [T('시험 결정 이유')], feedback: null }, made: { title: '시험 제작 순서', steps: [{ label: '처음', text: '시험 첫 단계', from: v }, { label: '다음', text: '시험 둘째 단계', from: v }] },
-      rules: { title: '시험 규칙', keep: [T('시험 지킨 것')], avoid: [T('시험 피한 것')] }, prompt: { title: '시험 프롬프트', purpose: '시험 목적', audience: '시험 대상', impression: '시험 인상', start: d.version, keep: ['시험 지킬 것'], avoid: [], check: [], from: v } });
+      rules: { title: '시험 규칙', keep: [T('시험 지킨 것')], avoid: [T('시험 피한 것')] }, prompt: { title: '시험 프롬프트', purpose: '시험 목적', audience: '시험 대상', impression: '시험 인상', start: '시험 시작 화면', keep: ['시험 지킬 것'], avoid: [], check: [], from: v } });
     fs.writeFileSync(fp, YAML.stringify(d)); }
   return r; };
 const okT = (name, cond, detail = '') => { cond ? pass++ : failN++; console.log(`${cond ? '✔' : '✖'} ${name}${cond ? '' : `\n${String(detail).slice(-2500)}`}`); };
@@ -1611,7 +1611,7 @@ if (a.op === 'trail') console.log('@@' + JSON.stringify(S.makeTrail ? S.makeTrai
   let pc6 = null; try { const f = new Function('T', 'wOf', `${blkS}; return { parseSubmitCode };`)({ posts: [] }, (p) => p.work); pc6 = { plan: f.parseSubmitCode(`PAXIS-SUBMIT:p6:${SP1.id}:${SP1.sha256}`), dev: f.parseSubmitCode(`PAXIS-SUBMIT:p6:${SD1.id}:${SD1.sha256}:stage_design-v1`), design: f.parseSubmitCode(`PAXIS-SUBMIT:p1:SUB-20261201T000000-lee-aaaa:${'a'.repeat(64)}:stage_plan-v1`) }; } catch (e) { pc6 = String(e); }
   const appHeld = (() => { try { return /기획|개발|내 PC/.test(SH6.APP_STAGE_NOTE || ''); } catch { return false; } })();
   okT('시험288 팀데스크: 기획·개발 단계 화면에 「내 작업 제출」(submitBox(p, kind)) · 내 제출 목록·글이 단계별(stage) · 제출 코드 — 기획(칸 없음)·개발(디자인 버전 칸)·디자인 그대로 · 제출 상태 화면 제목이 단계 이름 · 앱 통로 기획·개발 안내',
-    pc6 && typeof pc6 === 'object' && pc6.plan?.id === SP1.id && !(pc6.plan && pc6.plan.plan) && pc6.dev?.id === SD1.id && pc6.design?.plan === 'stage_plan-v1' && /submitBox\(p, 'stage_plan', true\)/.test(td6) && /submitBox\(p, 'stage_dev', true\)/.test(td6) && /data-stage=/.test(td6) && /stage: c\.stage/.test(td6) && appHeld,
+    pc6 && typeof pc6 === 'object' && pc6.plan?.id === SP1.id && !(pc6.plan && pc6.plan.plan) && pc6.dev?.id === SD1.id && pc6.design?.plan === 'stage_plan-v1' && /function submitBox\(p, kind = 'stage_design'/.test(td6) && /submitBox\(p, kind, false\)/.test(td6) /* 0.46.0부터 모든 단계가 같은 제출 상자(단계 kind로) */ && /data-stage=/.test(td6) && /stage: c\.stage/.test(td6) && appHeld,
     JSON.stringify(pc6));
 
   // 시험289 제작 프롬프트 초안(prompt draft --stage plan|dev): 기획은 작업물(plan.json)에서 의도·화면, 개발은 지금 인계(based_on.handoff)·화면 — 초안 표시
@@ -2331,7 +2331,7 @@ if (RUN9) {
     const now = Date.now(); const iso = (minAgo) => new Date(now - minAgo * 60000).toISOString();
     const mk = (queue, posts = [], live = []) => new Function('QUEUE', 'POSTS', 'LIVE', `const esc = (s) => String(s ?? ''); const wbadge = (t) => '[' + t + ']'; const msOf = (s) => Date.parse(s || '') || 0;
       const agoNow = (s) => Math.round((Date.now() - msOf(s)) / 60000) + '분 전'; const elapsedText = (s) => '시작한 지 ' + Math.round((Date.now() - msOf(s)) / 60000) + '분';
-      const T = { posts: POSTS }; const pcState = () => 'on'; const pcText = () => '담당자 PC 켜짐'; const wOf = () => ({ queue: QUEUE }); const liveJobsOf = () => LIVE; const resOf = () => null; const keyOfPost = (x) => x.id;
+      const T = { posts: POSTS }; const canWriteNow = () => false; const btn = (l) => '<button>' + l + '</button>'; const pcState = () => 'on'; const pcText = () => '담당자 PC 켜짐'; const wOf = () => ({ queue: QUEUE }); const liveJobsOf = () => LIVE; const resOf = () => null; const keyOfPost = (x) => x.id;
       const versionsOf = () => [{ id: 'stage_design-v2', line: 'C 사용자 장면' }]; const vNo = (id) => 'v' + String(id).split('-v')[1];
       const JOB_LABEL = { stage_design: '디자인 시안', stage_design_revise: '디자인 다시 만들기' }; const STEP_LABEL = { interpreting: '해석·질문', researching: '참고 조사', drafting: '시안 만들기', linting: '결함 검사', critiquing: '비평·수정', submitting: '올리기' }; const STEP_EST = { drafting: '30~45분' };
       ${blk}; return { html: stageStatusHtml({ key: 'p' }, 'stage_design'), st: stageStatus({ key: 'p' }, 'stage_design') };`)(queue, posts, live);
@@ -2349,7 +2349,7 @@ if (RUN9) {
     okT('시험341 클베 B4 단계 상태 한 줄: 작업 중 — 「만드는 중 — 시안 만들기 (3/6 단계)」·단계 막대(지난 2개 is-done·지금 is-now is-live)·움직이는 점·시작한 지·보통 30~45분·마지막 소식+메모·잠금 안내 · 15분 넘게 소식 없음 → 「응답 없음」·움직임 없음 · 답을 기다림 · 요청 보냄(대기열 전) · 방금 끝남 → 「C 사용자 장면 v2를 올렸습니다」·v2 열기·잠금 표시 없음 · 24시간 지난 끝남은 표시 안 함 · 감시 실시간(live)이 대기열보다 앞섬(비평·수정 5/6) · 잠금 대상(맡기기·정하기·새 방향·만들기) · 시안 미리보기 정해진 높이 칸·크게 보기 · 비교 화면 「고친 버전·첫 버전」',
       !R.err && /만드는 중입니다 — 시안 만들기 \(3\/6 단계\)/.test(h('run')) && (h('run').match(/is-done/g) || []).length === 2 && /is-now is-live/.test(h('run')) && /wk-live-dot/.test(h('run')) && /시작한 지 12분/.test(h('run')) && /보통 30~45분/.test(h('run')) && /시안 C 첫 화면 만드는 중/.test(h('run')) && /data-stagebusy/.test(h('run'))
       && /응답 없음/.test(h('stale')) && !/is-live/.test(h('stale')) && !/wk-live-dot/.test(h('stale'))
-      && /답해 주세요/.test(h('ask')) && /data-stagebusy/.test(h('ask'))
+      && /답해 주십시오/.test(h('ask')) && /data-stagebusy/.test(h('ask'))
       && /요청을 보냈습니다/.test(h('sent')) && /data-stagebusy/.test(h('sent'))
       && /C 사용자 장면 v2을\(를\) 올렸습니다/.test(h('done')) && /v2 열기/.test(h('done')) && !/data-stagebusy/.test(h('done')) && h('old') === ''
       && /비평·수정 \(5\/6 단계\)/.test(h('liveOver'))

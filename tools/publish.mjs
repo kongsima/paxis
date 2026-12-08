@@ -482,6 +482,9 @@ function buildMakeProcess(ctx, MT, client) {
     const panel = (title, icon, xs) => ({ icon, title, rows: xs.map((x) => ({ label: '', text: x })) });
     add({ id: 'carry', part: '다음 디벨롭의 입력', type: 'compare', dense: true, title: '다음 작업이 이어 받을 것', sub: '각 단계의 프롬프트 카드가 다음 수정의 출발점입니다.', panels: [panel('지킬 것', 'check', keepAll), panel('확인할 것', 'flag', checkAll)].filter((x) => x.rows.length), refs: [] }, ['process/']);
   }
+  // 남은 일(2026-12-07 보고서 정리 설계안 2차 — Codex F6): 문서 「한눈에 보기」와 같은 칸(next), 단계마다 3개까지 — 내부·고객 모두
+  { const nx = DG.flatMap((r) => arr(r.d.next).slice(0, 3).map((x) => ({ label: r.t.label, text: T(x) }))).filter((x) => x.text);
+    if (nx.length) add({ id: 'next', part: '남은 일', type: 'lead', title: client ? '다음에 할 일' : '남은 일', body: '', points: nx.slice(0, 6), refs: [] }, ['process/']); }
   const built = finish(ctx, client ? 'process-client' : 'process', d, { client, images: im.images, appendix, question: cfg.question, reader: cfg.reader, action: cfg.action, basis: ['process/', 'versions/'], factText: JSON.stringify({ MT, digests: DG.map((r) => r.d) }) });
   return { ...built, lineage: { generated_at: ctx.now, mode: 'basic', make: MT, digests: DG.map((r) => ({ stage: r.t.stage, version: r.t.version.id, sha256: r.t.version.sha256, summary: T(r.d.summary), ...(client ? {} : { prompt: copyOf.find((x) => x.stage === r.t.label)?.copy || '' }) })) } };
 }

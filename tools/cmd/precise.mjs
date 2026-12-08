@@ -13,6 +13,8 @@ import { BRANCH_STATE_KO, CR_STATUS_KO, DELIVER_TEXT, INTERNAL_MARK, RESULT_KO, 
 export { TEXT_EXT, brain, deskShare, extractSources, newProject, runCheck, runPath } from '../lib/shared.mjs';
 export { CR_STATUS_KO, RESULT_KO, ROUGH, allInstructions, loadRun, report, reqVerifyState, roleOfPerson, saveRun, walk };
 import { activeProposal, proposalHash, readProposal, restoreVersionFiles, screenHtmlFor } from '../lib/shared.mjs'; // 디자인 두 번 확정(계약 C13) — review pack --proposal
+import { plainProcessReport } from '../lib/process-report.mjs'; // 과정 문서를 정리본으로(2026-12-07 보고서 정리 설계안 2차)
+import { clientScrubber, internalNamesOf, CONFIDENTIAL_NAMES } from '../lib/shared.mjs';
 import { readVersion, versionIntact } from '../lib/core.mjs';
 
 
@@ -1107,6 +1109,13 @@ export function processCmd(dir, a) {
       + (k === 'stage_design' && (W.branches || []).length > 1 ? `<h3>갈래 정리</h3><ul>${W.branches.map((b) => `<li><b>${e(lineOf({ line: b.line }) || b.head)}</b> — ${e(BRANCH_STATE_KO[b.state] || b.state)} · ${b.from ? `${e(b.from)}에서 갈라짐` : '처음 버전'} · ${b.chain.map(e).join(' → ')}</li>`).join('')}</ul>` : '')
       + `</section>`;
   }).join('');
+  // 정리본이 있으면 정리본으로 그린 쉬운 보고서(2026-12-07 보고서 정리 설계안 2차) — 버전 나열(위 sec)은 내부용 부록으로만
+  const plainOut = path.resolve(dir, String(a.out && a.out !== true ? a.out : `process/process-${client ? 'client' : 'internal'}.html`));
+  if (!a.raw) { const R = plainProcessReport(dir, { client, scrub: client ? clientScrubber(internalNamesOf(dir), CONFIDENTIAL_NAMES) : null, project: P, appendix: sec });
+    if (R && R.errors) { for (const x of R.errors.slice(0, 20)) console.error(`✖ ${x}`); fail(`정리본 검사에 걸려 과정 문서를 만들지 않았습니다(${R.errors.length}건) — process/digest-<단계>.yaml을 고친 뒤 node PAXIS pt digest check → 다시 실행.`); }
+    if (R && R.html) { if (!insideDir(dir, plainOut)) fail('과정 문서는 프로젝트 안에 만듭니다.'); fs.mkdirSync(path.dirname(plainOut), { recursive: true }); fs.writeFileSync(plainOut, R.html, 'utf8');
+      info(`✔ 과정 문서(${client ? '고객용' : '내부용'}, 정리본으로) → ${path.relative(dir, plainOut).replace(/\\/g, '/')} — 단계 ${R.stages}개`); console.log(plainOut); return plainOut; }
+    info('ℹ 정리본(process/digest-<단계>.yaml)이 없어 기록을 그대로 나열합니다 — 쉬운 보고서로 만들려면 node PAXIS pt digest init → 정제해 채움 → pt digest check → 다시 실행.'); }
   const title = `${P.name || P.id} — 이렇게 만들어졌어요`;
   const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(title)}</title><style>${uiTokensCss()}
 body{margin:0;background:var(--color-background);color:var(--color-text-primary);font:15px/1.7 var(--font-family-base);word-break:keep-all}main{max-width:900px;margin:0 auto;padding:32px 16px 80px}h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:40px 0 10px;padding-top:10px;border-top:2px solid var(--color-border)}h3{font-size:16px;margin:0}small{font-weight:400;color:var(--color-text-secondary)}.sub{color:var(--color-text-secondary);font-size:13px;margin:2px 0}.ok{color:var(--color-success);font-weight:700}.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--color-border)}.tl>li{position:relative;padding:0 0 18px 18px}.tl>li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--color-primary)}.said,.pr{border-radius:10px;padding:8px 12px;margin:8px 0}.said{background:var(--color-surface-subtle)}.pr{background:var(--color-ai-subtle);border-left:3px solid var(--color-ai)}.said p,.pr p{margin:2px 0}ul{margin:2px 0;padding-left:20px}</style></head><body><main><h1>${e(title)}</h1><p class="sub">${e(P.client || '')} · ${client ? '고객용(역할로 표기, 원문 제외)' : '내부용(원문 포함)'} · ${e(now().slice(0, 10))} 기록 기준</p>${sec || '<p>아직 단계 버전이 없습니다.</p>'}</main></body></html>`;

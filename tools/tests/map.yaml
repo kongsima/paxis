@@ -48,6 +48,7 @@ rules:
   - { path: tools/tests/runner.test.mjs, areas: [runner] }
   - { path: tools/tests/four-docs.test.mjs, areas: [four-docs] }
   - { path: tools/tests/plan-docs.test.mjs, areas: [plan-docs] }
+  - { path: tools/tests/board-cards.test.mjs, areas: [board-cards], note: 단계 보드 카드·카드 묶음(2026-12-07 시험370~372) }
   - { path: tools/docpage.mjs, areas: [four-docs, rehearsal-fixes, plan-docs], note: 읽는 보고서 렌더러 — 기획 문서도 씀 }
   - { path: tools/tests/desk-sync.test.mjs, areas: [desk-sync] }
   - { path: tools/tests/desk-sync-team.test.mjs, areas: [desk-sync-team] }
@@ -60,7 +61,7 @@ rules:
   - { path: tools/tests/app-skill.test.mjs, areas: [app-skill] }
 
   # ---------- 화면 틀 — 그 틀을 읽거나 만드는 명령(desk·pt·report·doc·styleguide·motion)을 쓰는 영역 ----------
-  - { path: templates/teamdesk/**, areas: [basic-mode, basic-mode-2, basic-mode-3, design-board, design-interp, desk-sync, desk-sync-team, gap-fill, make-together, precise-flow, ui-tokens] }
+  - { path: templates/teamdesk/**, areas: [basic-mode, basic-mode-2, basic-mode-3, design-board, design-interp, desk-sync, desk-sync-team, gap-fill, make-together, precise-flow, ui-tokens, plan-docs, board-cards] }
   - { path: templates/pt/**, areas: [precise-flow, four-docs, rehearsal-fixes, ui-tokens] }
   - { path: templates/report/**, areas: [precise-flow, precise-stages, design-directing, fail-paths, ui-tokens] }
   - { path: templates/doc/plan/**, areas: [plan-docs, app-skill], note: 기획 문서 템플릿(2026-12-04 설계안 2차 4장) · guide.md는 팀데스크 키트·앱 스킬 원본(2026-12-07) }
@@ -81,9 +82,9 @@ rules:
   - { path: skills/design/references/example.tokens.json, areas: [precise-flow, basic-mode-3], note: 정밀 흐름이 시험 프로젝트 토큰으로 복사(Codex 1단계 검토 F3) }
   - { path: skills/design/references/example-components.yaml, areas: [precise-flow, basic-mode-3], note: 정밀 흐름이 시험 프로젝트 컴포넌트로 복사 }
   - { path: skills/design/references/mine.md, areas: [basic-mode-3, app-skill, make-together], note: /design 「내 작업」 모드(make-together 5 — 절차 연결 시험274·앱 스킬 제외 목록) }
-  - { path: skills/**, areas: [basic-mode-3, app-skill], note: 스킬 본문·참고 문서(문구 확인 시험107 + 실행 시험 + 앱 스킬 추출 — PC 전용 표식) }
+  - { path: skills/**, areas: [basic-mode-3, app-skill, plan-docs], note: 스킬 본문·참고 문서(문구 확인 시험107 + 실행 시험 + 앱 스킬 추출 — PC 전용 표식) }
   - { path: agents/**, areas: [basic-mode-3, app-skill], note: 디자인파트장 정의(시험107 + 실행 시험 + 앱 스킬 추출) }
-  - { path: app-skill/**, areas: [app-skill], note: 앱 스킬 포함 목록·입구 틀(make-together 4a) }
+  - { path: app-skill/**, areas: [app-skill, plan-docs], note: 앱 스킬 포함 목록·입구 틀(make-together 4a) }
 
   # ---------- 시험 자료 ----------
   - { path: evals/rfp-analysis/sample-hanbit/**, areas: [precise-flow, rehearsal-fixes], note: 샘플 제안요청서 }
@@ -99,3 +100,7 @@ rules:
   - { path: skill-evals/**, areas: none, note: 스킬 실행 시험(claude plugin eval로 따로 — skill-evals/README.md) }
   - { path: README.md, areas: none }
   - { path: CLAUDE.md, areas: none, note: 저장소 작업 규칙 }
+  - { path: CONTRIBUTING.md, areas: none, note: 시스템 원본 팀원 수정 규칙(2026-12-07) }
+  - { path: INSTALL.md, areas: none, note: 시스템 원본 팀원 설치 안내(2026-12-07) }
+  - { path: .github/**, areas: none, note: GitHub 자동 검사 설정 — 실행 결과는 GitHub에서 }
+  - { path: .githooks/**, areas: [desk-sync-team], note: 올리기 전 검사(시험369) — doctor --fix가 연결 }

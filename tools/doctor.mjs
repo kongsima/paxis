@@ -126,6 +126,25 @@ try {
   }
 }
 
+// 12) 시스템 원본 올리기 전 검사(2026-12-07 — 팀원도 시스템을 고침): .githooks(main 바로 올리기 막기·도구 구문 검사) 연결을 본다.
+//  doctor가 플러그인 설치본(git 저장소 아님)에서 돌아도, 받아 둔 원본(기본 C:/P.AXIS/agency-library, 다른 곳이면 PAXIS_LIB_CLONE)을 함께 본다
+//  — yooha14 첫 설치(12-07)에서 플러그인 위치의 doctor만 돌아 이 점검이 빠진 채 「이상 없음」이 나왔음
+{
+  const isRepo = (d) => fs.existsSync(path.join(d, '.githooks', 'pre-push')) && run('git', ['-C', d, 'rev-parse', '--git-dir'], { shell: false }).ok;
+  const CLONE = process.env.PAXIS_LIB_CLONE || (isWin ? 'C:/P.AXIS/agency-library' : '');
+  const common = (d) => path.resolve(d, run('git', ['-C', d, 'rev-parse', '--git-common-dir'], { shell: false }).out.trim()); // 같은 저장소의 작업 폴더 둘(워크트리)은 한 번만
+  const seen = new Set(); const targets = [...new Set([LIB, CLONE].filter(Boolean).map((d) => path.resolve(d)))].filter(isRepo).filter((d) => { const k = common(d).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+  if (!targets.length && !run('git', ['-C', LIB, 'rev-parse', '--git-dir'], { shell: false }).ok) mid('올리기 전 검사', `받아 둔 시스템 원본이 없음 — 시스템을 고치는 팀원만 필요(INSTALL.md). 지금 도구 위치 ${LIB}는 플러그인 설치본`);
+  for (const d of targets) {
+    const g = (args) => run('git', ['-C', d, ...args], { shell: false });
+    const where = d === path.resolve(LIB) ? '' : ` · 원본 ${d}`;
+    const hp = g(['config', '--get', 'core.hooksPath']).out.trim();
+    if (hp === '.githooks') ok('올리기 전 검사', `연결됨${g(['config', '--get', 'paxis.mainpush']).out.trim() === 'allow' ? ' · 이 PC는 합친 main 올리기 허용(담당자)' : ' · main 바로 올리기는 막힘(브랜치 → 수정 제안)'}${where}`);
+    else if (FIX) { const r = g(['config', 'core.hooksPath', '.githooks']); r.ok ? ok('올리기 전 검사', `연결함(core.hooksPath = .githooks)${where}`) : no('올리기 전 검사', `연결 실패${where} — ${r.out.slice(-160)}`, `git -C "${d}" config core.hooksPath .githooks`); }
+    else no('올리기 전 검사', `연결 안 됨${where} — main에 바로 올리거나 구문이 깨진 도구를 올릴 수 있음`, `node "${path.join(d, 'tools', 'doctor.mjs')}" --fix`);
+  }
+}
+
 console.log(`P.AXIS 상태 점검 —${new Date().toLocaleString('sv-SE').slice(0, 16)} · 도구 위치 ${LIB}`);
 for (const r of rows) console.log(r);
 console.log(bad ? `\n✖ 고칠 것 ${bad}개${FIX ? '' : ' — 고칠 수 있는 것은 node tools/doctor.mjs --fix'}` : `\n✔ 이상 없음${warn ? `(참고 ${warn}개)` : ''}`);

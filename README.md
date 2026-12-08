@@ -34,6 +34,8 @@ P.AXIS 팀이 함께 쓰는 공용 명령(스킬), 검사·기록 도구, 프로
 
 ## 처음 설치
 
+> 시스템을 함께 고치는 팀원은 **[INSTALL.md](INSTALL.md)**(설치)와 [CONTRIBUTING.md](CONTRIBUTING.md)(고치는 순서)를 따릅니다. 아래는 담당자 PC의 예전 안내입니다.
+
 ```bash
 cd agency-library/tools
 npm install

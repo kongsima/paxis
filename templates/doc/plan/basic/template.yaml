@@ -6,9 +6,11 @@ id: basic
 name: 기본 문서형
 version: 1.0.0
 summary: 표지·목차·절 구성의 A4 문서. 와이어프레임은 흑백 상자 그림(로우파이).
-kinds: [proposal, ia, wire, kickoff]
+kinds: [proposal, ia, wire, spec, story, kickoff]
 needs:
   proposal: [understanding, goals, direction, schedule]
   ia: [tree, screens]
   wire: [screens]
+  spec: [screens]
+  story: [scenes]
   kickoff: [overview, goals, scope, team, schedule, deliverables, comms, risks]

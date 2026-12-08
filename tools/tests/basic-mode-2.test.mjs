@@ -61,6 +61,8 @@ const RUN = ['--skill', 'rfp-analysis@0.5.1'];
   const PNG1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
   const planJson = (screens) => JSON.stringify({ scenes: [{ no: 1, title: '메인', screen: screens[0] }], screens: screens.map((id) => ({ id, name: `화면 ${id}` })) });
   // 제출 조건을 채운 디자인 작업물 폴더 — 화면마다 html·두 폭 캡처, 레퍼런스 세 갈래, lint·비평·실행 조건
+  // 0.41.4부터 팀데스크 디자인 묶음이 공용 msOf(작업 진행 표시)를 씀 — 잘라 실행하는 시험은 정의 줄을 틀에서 찾아 앞에 붙임
+  const MSOF = (src) => `${(src.match(/^  const msOf = .*$/m) || [''])[0]}\n`;
   const designKit = (d, rel, screens, extra = {}) => { const w = path.join(d, rel); fs.mkdirSync(path.join(w, 'design', 'shots'), { recursive: true }); const files = [];
     for (const s of screens) { fs.writeFileSync(path.join(w, `${s}.html`), `<!doctype html><html><body><h1 data-part="t">${s}</h1></body></html>`); files.push(`${rel}/${s}.html`); for (const W of [1440, 390]) { fs.writeFileSync(path.join(w, 'design', 'shots', `${s}-${W}.png`), PNG1); files.push(`${rel}/design/shots/${s}-${W}.png`); } }
     fs.writeFileSync(path.join(w, 'design', 'shots.yaml'), Y.stringify(screens.flatMap((s) => [1440, 390].map((W) => ({ screen: s, shot: `${s}-${W}`, viewport: { w: W, h: 900, dpr: 1 }, full: true, size: { w: W, h: 1800 }, file: `design/shots/${s}-${W}.png` })))));
@@ -114,14 +116,17 @@ const RUN = ['--skill', 'rfp-analysis@0.5.1'];
     fs.writeFileSync(path.join(src, 'components.yaml'), Y.stringify({ components: [{ id: 'CMP-001', name: '버튼', usage: ['주 행동'], why: '한 화면의 주 행동', not_for: ['보조 링크'], stress: '긴 문구는 두 줄까지' }] }));
     const bOk = Q(d, 'design', 'bundle', 'make', '--base', 'stage_design-v1', '--from', 'work/bsrc'); const bDup = Q(d, 'design', 'bundle', 'make', '--base', 'stage_design-v1', '--from', 'work/bsrc');
     const B = Y.parse(fs.readFileSync(path.join(d, 'bundles', 'B-001', 'bundle.yaml'), 'utf8')); const baseRec = Y.parse(fs.readFileSync(path.join(d, 'work', 'design-base.yaml'), 'utf8'));
-    Q(d, 'version', 'cut', '--kind', 'stage_design', '--files', designKit(d, 'work/d2', ['SCR-01'], { mode: 'post' }), '--upstream', up, '--bundle', 'B-001', '--base', 'stage_design-v1');
+    // 2026-12-02 설계(docs/paxis-flow-first-delivery.md 2차): 디자인 확정은 기획 전체가 아니라 「이번 회차 범위」(1차 = 메인 + 고른 서브) 화면이 있으면 되고, 기준 시안 자체도 확정 가능(Codex F2)
+    //  → 서브로 SCR-02를 고른 1차 범위를 만들어 「범위 화면이 덜 나오면 거부」를 본다. v2는 관문 준비물을 갖춰 거부 이유가 남은 화면(SCR-02)만 되게 함
+    fs.mkdirSync(path.join(d, 'proposals'), { recursive: true }); fs.writeFileSync(path.join(d, 'proposals', 'next.yaml'), Y.stringify({ main: 'SCR-01', subs: ['SCR-02'], log: [] }));
+    Q(d, 'version', 'cut', '--kind', 'stage_design', '--files', designKit(d, 'work/d2', ['SCR-01'], { mode: 'post', gate: true }), '--upstream', up, '--bundle', 'B-001', '--base', 'stage_design-v1');
     const cLeft = Q(d, 'version', 'confirm', 'stage_design-v2', '--by', '이디자');
     Q(d, 'version', 'cut', '--kind', 'stage_design', '--files', designKit(d, 'work/d3', ['SCR-01', 'SCR-02'], { mode: 'post', gate: true }), '--upstream', up, '--bundle', 'B-001', '--base', 'stage_design-v2', '--candidate', 'u_a~t97c:A'); fs.writeFileSync(path.join(d, 'queue', 'u_a~t97c.yaml'), Y.stringify({ id: 'u_a~t97c', job: 'stage_design_next', stage: 'stage_design', status: 'done', candidates: [{ cid: 'A', version: 'stage_design-v3', status: 'done' }], result: { versions: ['stage_design-v3'] }, version: 'stage_design-v3' }));
     const cNoB = Q(d, 'version', 'confirm', 'stage_design-v1', '--by', '이디자'); const cOk = Q(d, 'version', 'confirm', 'stage_design-v3', '--by', '이디자');
     const H = fs.existsSync(path.join(d, 'handoffs', 'H-001', 'manifest.yaml')) ? Y.parse(fs.readFileSync(path.join(d, 'handoffs', 'H-001', 'manifest.yaml'), 'utf8')) : {};
     okT('시험97 기준 묶음·인계: 도면 없거나 사용 지침(why·stress) 없으면 묶음 안 만듦, 같은 기준은 한 번만, 기준 시안 기록에 묶음 연결 · 디자인 확정은 남은 화면이 있거나(SCR-02) 묶음 기준이 아니면 거부, 다 나오면 확정과 함께 인계 manifest(H-001: 화면 2·묶음·지문)',
       bNoDraw.status !== 0 && /도면/.test(o(bNoDraw)) && bWeak.status !== 0 && /why·stress/.test(o(bWeak)) && bOk.status === 0 && B.status === 'ready' && /B-001/.test(o(bDup)) && !fs.existsSync(path.join(d, 'bundles', 'B-002')) && baseRec.bases[0].bundle === 'B-001'
-      && cLeft.status !== 0 && /SCR-02/.test(o(cLeft)) && cNoB.status !== 0 && cOk.status === 0 && H.design_version === 'stage_design-v3' && (H.screens || []).length === 2 && H.bundle?.id === 'B-001' && /^[0-9a-f]{64}$/.test(H.sha256 || ''),
+      && cLeft.status !== 0 && /SCR-02/.test(o(cLeft)) && cNoB.status !== 0 && /SCR-02/.test(o(cNoB)) && cOk.status === 0 && H.design_version === 'stage_design-v3' && (H.screens || []).length === 2 && H.bundle?.id === 'B-001' && /^[0-9a-f]{64}$/.test(H.sha256 || ''),
       [bNoDraw, bWeak, bOk, bDup, cLeft, cNoB, cOk].map(o).join('\n---\n'));
     // 개발 확정: checks.json 없으면 거부 · 지금 manifest·필수 통과·모션 없음이면 확정 · 모션이 있으면 D4(같은 지문) 필요
     fs.mkdirSync(path.join(d, 'work', 'dev', 'dev'), { recursive: true }); fs.writeFileSync(path.join(d, 'work', 'dev', 'SCR-01.html'), '<p>1</p>');
@@ -160,6 +165,25 @@ const RUN = ['--skill', 'rfp-analysis@0.5.1'];
       s1.status === 0 && qm1.status === 'queued' && qm1.pin?.plan?.version === 'stage_plan-v1' && qm1.pin?.base === 'stage_design-v1' && qm1.said?.[0]?.pin?.shot === 'SCR-01-1440' && resOf(1, 'm2').status === 'held' && /이미 다시 만드는 중/.test(resOf(1, 'm2').note || '')
       && qm3.chain_after === 'u_a~m1' && w1a.status === 'waiting_answer' && /Q1/.test(resOf(1, 'a1').note || '') && s2.status === 0 && w1b.status === 'queued' && w1b.answers?.values?.Q1 === '30대 직장인' && acc.votes?.u_a?.first === 'not_yet' && !/c1|k1/.test(inbox) && resOf(1, 'k1').status === 'held',
       [s1, s2].map(o).join('\n---\n') + JSON.stringify([qm1.pin, resOf(1, 'm2'), qm3.chain_after, w1a.status, resOf(1, 'a1'), w1b.status, acc, inbox, resOf(1, 'k1')]));
+  }
+  // 시험112 요청 그만두기(2026-12-07 담당자 「이대로 진행」 — 예전 흐름에 남은 답 대기 요청을 팀원이 스스로 정리): 요청한 본인은 대기·답 대기·보류를 그만둘 수 있고, 남의 요청·만드는 중·없는 요청은 보류, 이미 그만둔 것은 다시 바꾸지 않음
+  {
+    const d = mk('p112'); const key = path.basename(d);
+    writeQ(d, { id: 'u_a~j1', job: 'stage_design', status: 'waiting_answer', account: 'u_a', at: '2026-12-07T01:00:00Z' });
+    writeQ(d, { id: 'u_b~j2', job: 'stage_design', status: 'queued', account: 'u_b', at: '2026-12-07T01:00:00Z' });
+    writeQ(d, { id: 'u_a~j3', job: 'stage_design', status: 'running', account: 'u_a', at: '2026-12-07T01:00:00Z' });
+    fs.writeFileSync(path.join(tW, 'sync112.yaml'), Y.stringify({ artifact: 'https://claude.ai/artifact/test', projects_dir: 'projects', share: [`projects/${key}`], prune: false }));
+    const pulled = path.join(tW, 'pulled112'); for (const c of ['posts', 'results', 'members', 'desk', 'projects']) fs.mkdirSync(path.join(pulled, c), { recursive: true });
+    const items = { x1: { uuid: 'x1', kind: 'job-cancel', project: key, request: 'u_a~j1', createdAt: '2026-12-07T02:00:00Z' }, x2: { uuid: 'x2', kind: 'job-cancel', project: key, request: 'u_b~j2', createdAt: '2026-12-07T02:00:00Z' },
+      x3: { uuid: 'x3', kind: 'job-cancel', project: key, request: 'u_a~j3', createdAt: '2026-12-07T02:00:00Z' }, x4: { uuid: 'x4', kind: 'job-cancel', project: key, request: 'u_a~none', createdAt: '2026-12-07T02:00:00Z' } };
+    fs.writeFileSync(path.join(pulled, 'posts', 'u_a.json'), JSON.stringify({ items }));
+    const r = Q(tW, 'desk', 'sync', '--config', path.join(tW, 'sync112.yaml'), '--pulled', pulled, '--work', path.join(tW, 'w112'));
+    const res = (k) => { try { return JSON.parse(fs.readFileSync(path.join(tW, 'w112', 'push', 'results', `u_a~${k}.json`), 'utf8')); } catch { return {}; } };
+    const j1 = readQ(d, 'u_a~j1'), j2 = readQ(d, 'u_b~j2'), j3 = readQ(d, 'u_a~j3');
+    okT('시험112 요청 그만두기: 본인 답 대기 요청은 cancelled(사유·시각), 남의 요청·만드는 중·없는 요청은 그대로 두고 보류로 알림',
+      r.status === 0 && j1.status === 'cancelled' && !!j1.cancelled_at && /그만뒀습니다/.test(j1.reason || '') && res('x1').status === 'recorded'
+      && j2.status === 'queued' && res('x2').status === 'held' && j3.status === 'running' && /만드는 중/.test(res('x3').note || '') && res('x4').status === 'held',
+      o(r) + JSON.stringify([j1, j2.status, j3.status, res('x1'), res('x2'), res('x3'), res('x4')]));
   }
   // 시험99 팀데스크 화면(디자인 체계 3판): 디자인 확정 준비(남은 화면·묶음 기준), 의견 상태는 계보 기준·안 한 의견 이월, 진행 표시(접수됨·답 대기 질문 카드·답 보냄), 레퍼런스 링크는 http(s)만, 즉석 디자인 생성 함수 없음
   {
@@ -240,7 +264,7 @@ const RUN = ['--skill', 'rfp-analysis@0.5.1'];
     const src = fs.readFileSync(path.join(LIB, 'templates', 'teamdesk', 'teamdesk.html'), 'utf8');
     const a = src.indexOf('  // ---------- 디자인 체계 3판(docs/paxis-design-system-v3.md)'); const b = src.indexOf('  const PR_RULES = `');
     const T9 = { posts: [], results: {}, members: {}, myId: 'u_lead' }; const W = {}; const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    let fx = null; try { fx = new Function('T', 'WK', 'resOf', 'keyOfPost', 'nmOf', 'wOf', 'esc', 'btn', 'wbadge', 'canWriteNow', 'vNo', 'ago', 'commentsOf', 'stageInfo', 'contentOfV', 'getSample', 'st', 'route', 'writePost', 'post', 'pByKey', 'versionsOf', src.slice(a, b) + '\nreturn { designRound, designBoard, designNow };')(
+    let fx = null; try { fx = new Function('T', 'WK', 'resOf', 'keyOfPost', 'nmOf', 'wOf', 'esc', 'btn', 'wbadge', 'canWriteNow', 'vNo', 'ago', 'commentsOf', 'stageInfo', 'contentOfV', 'getSample', 'st', 'route', 'writePost', 'post', 'pByKey', 'versionsOf', MSOF(src) + src.slice(a, b) + '\nreturn { designRound, designBoard, designNow };')(
       T9, W, (x) => T9.results[`${x.authorId}~${x.uuid}`], (x) => `${x.authorId}~${x.uuid}`, () => '김', (p) => p.work, esc, (l, at) => `<button ${at}>${esc(l)}</button>`, (l) => `<b>${l}</b>`, () => true, (x) => String(x).replace(/^.*-v/, 'v'), () => '방금',
       (p, vid) => T9.posts.filter((x) => x.project === p.key && x.kind === 'opinion' && x.version === vid), () => ({}), () => null, async () => null, () => {}, () => {}, async () => {}, () => ({}), () => null,
       (p, k) => p.work.versions.filter((v) => v.kind === k).sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)))); } catch (e) { fx = e; }
@@ -280,7 +304,7 @@ const RUN = ['--skill', 'rfp-analysis@0.5.1'];
     const src = fs.readFileSync(path.join(LIB, 'templates', 'teamdesk', 'teamdesk.html'), 'utf8');
     const a = src.indexOf('  // ---------- 디자인 체계 3판(docs/paxis-design-system-v3.md)'); const b = src.indexOf('  const PR_RULES = `');
     const T9 = { posts: [], results: {}, members: {}, myId: 'u_x' }; const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    let fx = null; let conf = null; try { fx = new Function('T', 'WK', 'resOf', 'keyOfPost', 'nmOf', 'wOf', 'esc', 'btn', 'wbadge', 'canWriteNow', 'vNo', 'ago', 'commentsOf', 'stageInfo', 'contentOfV', 'getSample', 'st', 'route', 'writePost', 'post', 'pByKey', 'versionsOf', src.slice(a, b) + '\nreturn { designBase, designNow, designBoard };')(
+    let fx = null; let conf = null; try { fx = new Function('T', 'WK', 'resOf', 'keyOfPost', 'nmOf', 'wOf', 'esc', 'btn', 'wbadge', 'canWriteNow', 'vNo', 'ago', 'commentsOf', 'stageInfo', 'contentOfV', 'getSample', 'st', 'route', 'writePost', 'post', 'pByKey', 'versionsOf', MSOF(src) + src.slice(a, b) + '\nreturn { designBase, designNow, designBoard };')(
       T9, {}, () => null, (x) => `${x.authorId}~${x.uuid}`, () => '김', (p) => p.work, esc, (l, at) => `<button ${at}>${esc(l)}</button>`, (l) => `<b>${l}</b>`, () => true, (x) => String(x).replace(/^.*-v/, 'v'), () => '방금',
       () => [], (p, k) => (k === 'stage_design' && conf ? { confirmed: conf } : {}), () => null, async () => null, () => {}, () => {}, async () => {}, () => ({}), () => null,
       (p, k) => p.work.versions.filter((v) => v.kind === k).sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)))); } catch (e) { fx = e; }

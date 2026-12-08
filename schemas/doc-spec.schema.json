@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paxis.local/schemas/doc-spec.schema.json",
+  "title": "기획 문서 내용 — spec 화면설계서 (2026-12-07 기획·개발 카드 검토안 P1)",
+  "description": "화면설계서: 화면마다 메뉴 위치·온 이유·먼저 알 정보·핵심 행동·영역별 기능 설명·상태와 예외. 기획 버전의 화면 구성(parts·required·why)과 흐름을 읽어 씀. 화면 번호는 같은 화면 목록에 있어야 함 — doc plan make가 대조.",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "screen": {
+          "type": "string",
+          "pattern": "^SCR-[0-9]{2,3}$"
+        },
+        "estimated": {
+          "type": "boolean"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          },
+          "maxItems": 30
+        }
+      },
+      "required": [
+        "name"
+      ]
+    }
+  },
+  "properties": {
+    "kind": {
+      "const": "spec"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 600
+    },
+    "basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "plan_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 40
+        },
+        "screens_from": {
+          "enum": [
+            "plan",
+            "draft",
+            "none"
+          ]
+        },
+        "materials": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "screens_from"
+      ]
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "maxItems": 20
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "maxItems": 10
+    },
+    "screens": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "regions"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^SCR-[0-9]{2,3}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "parent": {
+            "type": "string",
+            "pattern": "^SCR-[0-9]{2,3}$"
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "info": {
+            "description": "먼저 알아야 할 정보",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 8
+          },
+          "actions": {
+            "description": "핵심 행동",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 8
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "no": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 40
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "kind": {
+                  "enum": [
+                    "header",
+                    "nav",
+                    "hero",
+                    "text",
+                    "list",
+                    "cards",
+                    "table",
+                    "form",
+                    "media",
+                    "cta",
+                    "footer",
+                    "note"
+                  ]
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "to": {
+                  "description": "이 영역에서 이동하는 화면 번호(기획 보강 A3, 2026-12-07) — 같은 화면 목록에 있어야 함. 선택 칸, Claude가 영역마다 직접 적음(흐름에서 자동으로 채우지 않음).",
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^SCR-[0-9]{2,3}$"
+                  },
+                  "maxItems": 6,
+                  "uniqueItems": true
+                },
+                "rules": {
+                  "description": "이 영역의 기능·규칙(입력 조건·정렬·노출 조건 등) — 한 줄에 하나",
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "maxItems": 8
+                },
+                "required": {
+                  "description": "기획 필수 구간(기획 카드의 필수 표시)",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "no",
+                "name",
+                "kind"
+              ]
+            },
+            "maxItems": 40,
+            "minItems": 1
+          },
+          "states": {
+            "description": "상태·예외(빈 결과·오류·권한 없음·불러오는 중 등)",
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "desc"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "desc": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              }
+            }
+          },
+          "admin": {
+            "description": "관리 주체·관리 방법",
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "title",
+    "basis",
+    "screens"
+  ]
+}

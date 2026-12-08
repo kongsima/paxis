@@ -6,7 +6,7 @@
 ## 팀데스크 저장소 권한(게시할 때 선언)
 
 ```json
-{ "sample": {}, "downloads": true, "assets": { "upload": "interact" }, "user": { "scopes": ["profile"] },
+{ "sample": {}, "downloads": true, "desktop": {}, "assets": { "upload": "interact" }, "user": { "scopes": ["profile"] },
   "db": { "rules": [
     { "path": "", "read": "view", "write": "admin" },
     { "path": "posts", "read": "view", "write": "admin" }, { "path": "posts/{self}", "read": "view", "write": "interact" },
@@ -17,4 +17,5 @@
 
 - `sample`: 화면 안 「Claude로 만들기·정리」(누른 사람의 사용량 — 2026-11-25 결정). 예전 목록에 빠져 있었지만 게시 때는 늘 선언해 왔음.
 - `downloads`(2026-12-04 설계안 2차 4-4): 「HTML 받기」·「원래 파일 받기」. 아티팩트는 `<a download>`가 동작하지 않아 이 권한으로 저장한다(보는 사람이 저장 확인 창에서 확인). 목록은 **통째로** 선언하는 것이라, 하나라도 빼고 게시하면 그 권한이 꺼진다 — 권한을 바꾸지 않는 다시 게시는 `capabilities`를 아예 넘기지 않는다.
+- `desktop`(2026-12-08 담당자 지정): 팀데스크를 바탕화면 앱으로 설치했을 때 앱 아이콘을 P.AXIS 로고로 지정한다(`desktop.app.dock.setIcon`). 권한 목록(manifest)은 쓰지 않는다 — 파일·명령 같은 묻는 권한을 쓰지 않음. 아이콘 원본은 `templates/teamdesk/app-icon.png`, 자산 주소는 화면 틀의 `APP_ICON`.
 
