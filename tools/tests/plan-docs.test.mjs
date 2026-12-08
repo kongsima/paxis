@@ -225,6 +225,38 @@ let syncD = null;
     && as.status === 0 && s3.status === 0 && res('w6c', 'd1').status === 'recorded' && /착수보고서 1차로 남겼습니다/.test(res('w6c', 'd1').note || '') && !(w3.doc_uploads || []).length && !fs.existsSync(path.join(d, 'work', 'docs', 'kickoff-v2')),
     [s1, s2, as, s3].map(o).join('\n---\n') + JSON.stringify([w1.made_to_fetch, res('w6b', 'd1'), res('w6b', 'd2'), res('w6b', 'd3'), res('w6c', 'd1'), w2.doc_uploads]).slice(0, 2500) + JSON.stringify({ st: [s1.status, s2.status, as.status, s3.status], mf: [mf.id, mf.origin], up3: w3.doc_uploads, r1: res('w6a', 'd1'), n1: (w1.made_to_fetch || []).length, html: fs.existsSync(path.join(d, 'work', 'docs', 'kickoff-v1', 'kickoff.html')), ia: fs.existsSync(path.join(d, 'work', 'docs', 'ia-v1')), k2: fs.existsSync(path.join(d, 'work', 'docs', 'kickoff-v2')) }));
 }
+// 시험365b 팀원 탭이 바로 그려 올린 문서(2026-12-08 「팀원이 각자 직접 만들면 바로 게시」): 글의 번호(no)를 그대로 씀
+//  · 같은 번호가 먼저 있으면 다음 번호로 그리고 결과에 알림 · 기록은 PC가 그린 것을 올림(Codex REV-20261208-164250 F1·F4)
+// 시험365c 그리기 묶음(docDrawBundle): 브라우저와 같은 빈 환경(vm)에서 PC(renderPlanDoc)와 같은 HTML · 틀린 내용은 검사에서 잡음
+{
+  const d = withPlan('pd65b'); const key = path.basename(d); const cfg = path.join(tW, 'sync6b.yaml');
+  fs.writeFileSync(cfg, Y.stringify({ artifact: 'https://claude.ai/artifact/test', projects_dir: 'projects', share: [`projects/${key}`], prune: false }));
+  const pulled = path.join(tW, 'pulled6b'); for (const c of ['posts', 'results', 'members', 'desk', 'projects']) fs.mkdirSync(path.join(pulled, c), { recursive: true });
+  const ko = { schema_version: 1, kind: 'kickoff', title: '착수보고서', basis: { plan_version: 'stage_plan-v1', screens_from: 'plan' }, overview: { text: '사업 개요', items: [{ name: '기간', value: '협의' }] }, goals: ['목표 하나'], scope: { in: ['메인 개편'], out: [] },
+    team: [{ role: 'PM', duty: '일정' }], schedule: [{ phase: '기획', period: '협의', output: '기획 문서' }], deliverables: [{ name: '화면', stage: '개발', form: 'HTML' }], comms: [{ what: '주간 보고', how: '메일', when: '매주' }], risks: [{ risk: '자료 늦음', plan: '가정으로 진행' }] };
+  const t0 = JSON.stringify(ko); const sh = crypto.createHash('sha256').update(Buffer.from(t0)).digest('hex'); const H1 = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', H2 = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+  const base = { kind: 'doc-made', project: key, doc: 'kickoff', template: 'basic', template_version: '1.0.0', plan: 'stage_plan-v1', sha256: sh };
+  const items = { e1: { ...base, uuid: 'e1', asset: 'assetKO1001', no: 3, html: H1, createdAt: '2026-12-08T01:00:00Z' }, e2: { ...base, uuid: 'e2', asset: 'assetKO1002', no: 3, html: H2, createdAt: '2026-12-08T01:00:30Z' } };
+  fs.writeFileSync(path.join(pulled, 'posts', 'u_c.json'), JSON.stringify({ items }));
+  const run = (w) => Q(tW, 'desk', 'sync', '--config', cfg, '--pulled', pulled, '--work', path.join(tW, w));
+  const res = (w, k) => { try { return JSON.parse(fs.readFileSync(path.join(tW, w, 'push', 'results', `u_c~${k}.json`), 'utf8')); } catch { return {}; } };
+  const wr = (w) => { try { return JSON.parse(fs.readFileSync(path.join(tW, w, '_writes.json'), 'utf8')); } catch { return {}; } };
+  const s1 = run('w6d'); const w1 = wr('w6d'); for (const m of w1.made_to_fetch || []) fs.mkdirSync(path.dirname(m.save_to), { recursive: true }), fs.writeFileSync(m.save_to, t0);
+  const s2 = run('w6e'); const w2 = wr('w6e'); const mfOf = (n) => { try { return JSON.parse(fs.readFileSync(path.join(d, 'work', 'docs', `kickoff-v${n}`, 'manifest.json'), 'utf8')); } catch { return {}; } };
+  const m3 = mfOf(3), m4 = mfOf(4); const ups = w2.doc_uploads || [];
+  okT('시험365b 탭이 그려 올린 문서: 글 번호 그대로(3차) · 같은 번호가 먼저 있으면 4차로 그리고 알림 · 기록은 둘 다 PC가 그린 것을 올림(탭 HTML을 확정하지 않음)',
+    s1.status === 0 && s2.status === 0 && m3.origin === 'u_c~e1' && !m3.asset && res('w6e', 'e1').status === 'received' && m4.origin === 'u_c~e2' && !m4.asset
+    && ups.map((u) => u.upload_as).sort().join() === 'kickoff-v3.html.txt,kickoff-v4.html.txt' && /3차\)가 먼저 있어 4차로/.test(res('w6e', 'e2').note || '') && !fs.existsSync(path.join(d, 'work', 'docs', 'kickoff-v1')),
+    [s1, s2].map(o).join('\n---\n') + JSON.stringify({ m3: [m3.id, m3.origin, m3.asset], m4: [m4.id, m4.origin, m4.asset], ups, r1: res('w6e', 'e1'), r2: res('w6e', 'e2') }));
+  const vm = await import('node:vm'); const PD = await import(pathToFileURL(path.join(TOOLS, 'lib', 'plandocs.mjs')).href);
+  const win = {}; vm.runInNewContext(PD.docDrawBundle({ fontUrl: '/_blob/x' }), { window: win }); const D = win.PAXIS_DOCDRAW;
+  const tpl = D.templates.find((t) => t.id === 'basic'); const shared = { from: 'plan', plan: { version: 'stage_plan-v1' }, screens: [] }; const meta = { brand: D.brand, client: '가상', no: 3, scrub: D.scrubIds };
+  const font = 'data:font/woff2;base64,' + fs.readFileSync(path.join(TOOLS, '..', 'templates', 'pt', 'assets', 'pretendard.woff2')).toString('base64');
+  const tab = D.renderPlanDocHtml('kickoff', ko, tpl, shared, meta, { tokens: D.tokens, font }).html;
+  const pcT = PD.listDocTemplates().find((t) => t.id === 'basic'); const pc = PD.renderPlanDoc('kickoff', ko, pcT, shared, { brand: D.brand, client: '가상', no: 3, scrub: D.scrubIds }).html;
+  const errsOk = D.checkDocContentCore('kickoff', ko, tpl, shared, D.schemaErrs('kickoff', ko)).length === 0; const errsBad = D.checkDocContentCore('kickoff', { ...ko, goals: 'x' }, tpl, shared, D.schemaErrs('kickoff', { ...ko, goals: 'x' })).length > 0;
+  okT('시험365c 그리기 묶음: 빈 환경에서 PC와 같은 HTML · 맞는 내용 통과 · 틀린 내용 잡음', tab === pc && errsOk && errsBad, JSON.stringify({ same: tab === pc, len: [tab.length, pc.length], errsOk, errsBad }));
+}
 // ── 기획 보강(2026-12-07 검토안 2차 — docs/paxis-plan-flow-and-diagram-review.md, Codex REV-plan-flow-diagram F1·F3·F4·F5)
 // 시험366 사용자 흐름 검사: 옛 글 흐름 통과 · 구조화 흐름의 화면·이동처·kind 대조 · 도구(planContentCheck)와 팀데스크(planContentProblems)가 같은 판정 · 내 PC 제출 검사(planBundleCheck)
 //  · 팀데스크에서 만든 기획(made-version)도 동기화가 같은 규칙으로 보류 · 디자인 시작 자료 흐름 줄(scenePathLines)

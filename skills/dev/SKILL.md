@@ -1,7 +1,7 @@
 ---
 name: dev
 description: P.AXIS 5단계 공용 명령. 승인된 요구사항·화면·디자인(토큰 CSS)으로 구현 방식을 정하고, 구현·테스트를 기록하며, 모든 요구사항에 유형별 검증 근거(verification.yaml)를 남겨 검증 리포트와 승인 묶음 초안까지 만든다. P.AXIS 프로젝트 폴더에서 "개발", "구현", "검증 리포트", "테스트 근거", "/dev"를 요청받으면 사용한다. 기본 모드(디자인 체계 3판)는 최종 인계 manifest로 구현하고, 운영용 모션·인터랙션·WebGL을 장면표대로 구현하며, dev fidelity·design lint·기술 검수 결과(dev/checks.json)와 디자인 리드의 구현 결과 확인(D4)을 거쳐 확정한다.
-version: 0.6.7
+version: 0.6.8
 ---
 
 # /dev — 개발과 검증 (P.AXIS 5단계)

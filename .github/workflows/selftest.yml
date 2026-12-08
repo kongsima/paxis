@@ -1,21 +1,27 @@
 # P.AXIS 자동 검사 — 수정 제안(PR)과 main 반영 때 바뀐 파일에 맞는 영역 시험을 돌린다(tools/test.mjs --files).
 # 전체 시험(--all --final, 약 50분)은 담당자가 요청할 때만(CLAUDE.md 5번) — 여기서는 돌리지 않는다.
 # 비공개 저장소 무료 사용량(월 2,000분, Windows는 2배로 셈) 안에서 쓰도록 PR·main에만 건다.
+# 2026-12-08: 고른 영역을 영역마다 작업(matrix)으로 나눠 동시에 돌린다 — 한 대에서 차례로 돌리면 40분이 넘었다(PR 13: 42분).
+#   pick(영역 고르기, ubuntu) → area(작업마다 Windows 한 대) → test(결과 묶음 — 필수 검사 이름 「test」 그대로)
+#   혼자서도 오래 걸리는 영역(make-together 43분)은 장 단위 --only 묶음으로 더 나눈다(tools/test.mjs CI_SHARDS → --why --json의 jobs).
 name: P.AXIS 자가 시험(바뀐 영역)
+# 2026-12-08 담당자 결정: GitHub 결제 없이 쓴다 — PR·푸시 때 자동으로 돌지 않게 끔(결제 오류로 시작도 못 하고 「실패」만 남았다).
+#   필요하면 저장소 Actions 화면의 「Run workflow」나 gh workflow run selftest.yml 로 손으로만 돌린다(무료 사용량·결제 상태에 따라 안 돌 수 있음).
+#   평소 확인은 각자 PC의 바뀐 영역 시험(node tools/test.mjs)과 올리기 전 검사(.githooks/pre-push).
 on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: selftest-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  test:
-    runs-on: windows-latest
-    timeout-minutes: 60
+  pick:
+    name: 영역 고르기
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      jobs: ${{ steps.pick.outputs.jobs }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,26 +29,81 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
       - name: 도구 패키지
         working-directory: tools
-        run: npm ci
-      - name: git 작성자(시험이 임시 저장소를 만든다)
-        run: |
-          git config --global user.name "P.AXIS 자동 검사"
-          git config --global user.email "ci@paxis.invalid"
-      - name: 바뀐 파일에 맞는 영역 시험
+        run: npm ci --no-audit --no-fund
+      - name: 바뀐 파일에 맞는 영역 고르기
+        id: pick
         shell: bash
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           files=$(git diff --name-only "$BASE" HEAD | paste -sd, -)
           echo "바뀐 파일: $files"
-          if [ -z "$files" ]; then echo "바뀐 파일 없음 — 건너뜀"; exit 0; fi
-          why=$(node tools/test.mjs --why --files "$files"); echo "$why"
+          if [ -z "$files" ]; then echo "바뀐 파일 없음 — 건너뜀"; echo "jobs=[]" >> "$GITHUB_OUTPUT"; exit 0; fi
+          node tools/test.mjs --why --files "$files"
+          json=$(node tools/test.mjs --why --json --files "$files")
+          all=$(node -e 'console.log(JSON.parse(process.argv[1]).all)' "$json")
           # 영향 지도·공통 코드가 바뀌어 전체가 골라지면 여기서는 돌리지 않는다(전체 시험은 담당자가 요청할 때만 — CLAUDE.md 5번)
-          if echo "$why" | head -1 | grep -q "전체"; then
+          if [ "$all" = "true" ]; then
             echo "::notice::전체 시험이 골라졌습니다 — 전체 시험은 담당자가 요청할 때만 돕니다(CLAUDE.md 5번: node tools/test.mjs --all --final). 여기서는 도구 구문 검사만 합니다."
             for f in tools/*.mjs tools/cmd/*.mjs tools/lib/*.mjs tools/tests/*.mjs; do [ -f "$f" ] && node --check "$f"; done
-            exit 0
+            echo "jobs=[]" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          node tools/test.mjs --files "$files"
+          jobs=$(node -e 'console.log(JSON.stringify(JSON.parse(process.argv[1]).jobs))' "$json")
+          echo "작업(동시에 돎): $(node -e 'console.log(JSON.parse(process.argv[1]).jobs.map((x) => x.name).join(" / "))' "$json")"
+          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
+
+  area:
+    name: 영역 ${{ matrix.name }}
+    needs: pick
+    if: needs.pick.outputs.jobs != '[]' && needs.pick.outputs.jobs != ''
+    runs-on: windows-latest
+    timeout-minutes: 80   # 실행기 영역 한도(map.yaml area_timeout_min — make-together 70분) + 준비
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.pick.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - name: 도구 패키지
+        working-directory: tools
+        run: npm ci --no-audit --no-fund
+      - name: git 작성자(시험이 임시 저장소를 만든다)
+        run: |
+          git config --global user.name "P.AXIS 자동 검사"
+          git config --global user.email "ci@paxis.invalid"
+      - name: 영역 시험
+        shell: bash
+        env:
+          AREA: ${{ matrix.area }}
+          ONLY: ${{ matrix.only }}
+        run: |
+          if [ -n "$ONLY" ]; then node tools/test.mjs "$AREA" --only "$ONLY"; else node tools/test.mjs "$AREA"; fi
+
+  # 필수 검사(브랜치 보호·gh pr checks)는 이 작업 이름 「test」를 본다 — 이름을 바꾸지 않는다.
+  test:
+    needs: [pick, area]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 영역 결과 묶음
+        shell: bash
+        env:
+          PICK: ${{ needs.pick.result }}
+          AREA: ${{ needs.area.result }}
+        run: |
+          echo "영역 고르기: $PICK · 영역 시험: $AREA"
+          if [ "$PICK" != "success" ]; then echo "::error::영역 고르기가 실패했습니다($PICK)"; exit 1; fi
+          if [ "$AREA" != "success" ] && [ "$AREA" != "skipped" ]; then echo "::error::영역 시험 중 실패·취소가 있습니다($AREA) — 위 「영역 …」 작업을 봅니다"; exit 1; fi
+          echo "통과"

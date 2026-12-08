@@ -7,7 +7,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import YAML from 'yaml';
-import { planDocsForDesk, docTemplateCatalog, reportsForDesk, docKit, readBrief } from './plandocs.mjs'; // 기획 문서 도구(2026-12-04 설계안 2차 4장) — 팀데스크 work.docs·work.doc_templates
+import { planDocsForDesk, docTemplateCatalog, reportsForDesk, docKit, docDrawBundle, readBrief } from './plandocs.mjs'; // 기획 문서 도구(2026-12-04 설계안 2차 4장) — 팀데스크 work.docs·work.doc_templates
+import { ID_RE_SRC, scrubIds } from './plandoc-core.mjs';
+export { ID_RE_SRC, scrubIds };
 import { commitSignerCheck, CLIENT_LATER, CONFIRMERS_DEFAULT, EVIDENCE_RULES, EXIT, LIB, SECRET_RULES, STAGES, STAGE_KINDS, STAGE_ORDER, STALE_HOURS_DEFAULT, STATUS_KO, VERSION_ID_RE, VERSION_ID_SRC, VERSION_KINDS, actorGithub, actorRole, actorTrailer, confirmerOfTeam, currentConfirmed, ensureLatest, fail, fileHash, git, gitInitProject, gx, handoffsDir, info, insideDir, isStageKind, latestBundle, latestHandoff, readHandoff, list, listBundles, listHandoffs, listVersions, load, normName, now, objHash, projectMode, promptCheck, readBundle, readConfirmations, readTeam, readVersion, readYaml, redactDeep, redactSecrets, refItem, refKind, refSrc, sameHash, seqOf, sha256, sourceKindLabel, sourceKindOf, stageState, tagged, teamOperatorDrift, teamPeople, uiTokensCss, upstreamOf, versionIntact, versionManifestPath, versionsDir, writeYaml, writeYamlList } from './core.mjs';
 
 // ── (cmd/browser-checks.mjs에서 옮김)
@@ -112,7 +114,8 @@ export function desk(dir, a) {
   }
   // 대시보드 템플릿 선택지(config/teamdesk-templates.yaml) — 설정 화면이 이 목록으로 카드를 만들고, 저장된 값이 목록에 없으면 기본으로
   const tplJson = JSON.stringify(deskTemplates()).replace(/</g, '\\u003c');
-  const tpl = fs.readFileSync(path.join(LIB, 'templates', 'teamdesk', 'teamdesk.html'), 'utf8').replace('/*__TEMPLATES__*/null', () => tplJson).replace('/*__DOCKIT__*/null', () => JSON.stringify(docKit()).replace(/</g, '\\u003c'));
+  const tpl = fs.readFileSync(path.join(LIB, 'templates', 'teamdesk', 'teamdesk.html'), 'utf8').replace('/*__TEMPLATES__*/null', () => tplJson).replace('/*__DOCKIT__*/null', () => JSON.stringify(docKit()).replace(/</g, '\\u003c'))
+    .replace('/*__DOCDRAW__*/', () => docDrawBundle({ fontUrl: /^(\/_blob\/[A-Za-z0-9_-]+|https:\/\/[^\s"<>]+)$/.test(String(a['font-url'] || '')) ? String(a['font-url']) : null })); // 팀원 탭에서 바로 문서로(2026-12-08) — 글꼴 주소가 없으면 화면이 담당자 PC 길로
   // P.AXIS 화면 디자인 시스템(design-system/)의 CSS 변수 — 화면들이 한 원본을 쓴다.
   const uiCss = uiTokensCss({ templates: true });
   if (a.artifact) {
@@ -783,21 +786,11 @@ export function autoVersions(pulled, a = {}) {
 // ---------- 고객용 내부 번호 정리 ----------
 // 고객이 보는 자유 문장에서 내부 기록 번호를 걷어낸다: “(INS-003)”, “(DEC-006, INS-002)”, “CR-001-q7e62r”, “EV-…”, “REF-01”, “APV-…”, “RUN-…”
 // 괄호 안이 번호뿐이면 괄호째, 문장 속이면 번호만 빼고 앞뒤 공백·구두점을 정리. 요구사항(REQ)·질문(Q) 번호는 고객과 함께 쓰는 번호라 남긴다.
-export const ID_RE_SRC = '(?:RUN|INS|APV|DEC|CR|EV|REF)-\\d+(?:-[A-Za-z0-9]+)*';
 
 // ── (cmd/docs.mjs에서 옮김)
 export const INTERNAL_MARK = new RegExp(`\\b(?:paxis|${ID_RE_SRC})\\b`, 'i');
 
 // ── (cmd/docs.mjs에서 옮김)
-export function scrubIds(t) {
-  if (typeof t !== 'string' || !new RegExp(ID_RE_SRC).test(t)) return t;
-  let s = t;
-  s = s.replace(new RegExp(`\\s*[(（\\[]\\s*(?:${ID_RE_SRC})(?:\\s*(?:[,·/、]|및|와|과)\\s*(?:${ID_RE_SRC}))*\\s*[)）\\]]`, 'g'), ''); // 괄호째
-  s = s.replace(new RegExp(`(?:\\s*[,·/、]\\s*)?\\b${ID_RE_SRC}\\b:?`, 'g'), ' '); // 문장 속 번호와 그 앞 구분자
-  s = s.replace(/[(（]\s*[,·/、]?\s*[)）]/g, '').replace(/[(（]\s*[,·/、]\s*/g, '(').replace(/\s*[,·/、]\s*[)）]/g, ')');
-  s = s.replace(/[ \t]{2,}/g, ' ').replace(/[ \t]+([.,!?:;)）\]])/g, '$1').replace(/([(（\[])[ \t]+/g, '$1').replace(/^[ \t]*[,·/、:][ \t]*/gm, '').replace(/[ \t]*[,·/、:][ \t]*$/gm, '');
-  return s.trim() === '' ? '' : s.replace(/^[ \t]+|[ \t]+$/gm, '');
-}
 
 // ── (cmd/docs.mjs에서 옮김)
 // ---------- 납품 사본 정리(deliver pack) ----------

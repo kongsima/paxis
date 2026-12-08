@@ -8,6 +8,7 @@
 //   node tools/test.mjs make-together --only 289   영역 안 시험 번호만(쉼표로 여럿) — 앞 시험에 기대는 장은 그 장까지 처음부터 돎(시험 파일 머리 설명). 합치기·게시 전에는 --all
 //   옵션: -j <n> 동시 실행 수(기본 6, 브라우저 영역은 heavy 상한 따로), --verbose 통과 줄도 출력, --list 영역 목록, --why 고른 이유만,
 //         --files a,b 이 파일들이 바뀌었다고 치고 고름(지도 확인용)
+//         --why --json 고른 결과를 JSON 한 줄로만 {"all":전체 여부,"areas":[영역…],"jobs":[{name,area,only}…],"why":[이유…]} — GitHub CI가 jobs마다 작업을 나눠 동시에 돌림(2026-12-08)
 // 영역 파일은 tools/tests/<영역>.test.mjs — 서로의 상태에 기대지 않고 단독으로도 돈다(각자 임시 폴더를 만들고 끝나면 지움).
 import fs from 'node:fs';
 import os from 'node:os';
@@ -28,6 +29,12 @@ const optv = (f, d) => { const i = argv.indexOf(f); return i > -1 && argv[i + 1]
 const AREAS = fs.readdirSync(TDIR).filter((f) => f.endsWith('.test.mjs')).map((f) => f.replace(/\.test\.mjs$/, '')).sort();
 const MAP = YAML.parse(fs.readFileSync(path.join(TDIR, 'map.yaml'), 'utf8')) || {};
 const HEAVY = new Set(MAP.heavy || []);
+// CI 묶음(2026-12-08): 오래 걸리는 영역을 장(章) 단위 --only 묶음으로 나눠 CI에서 동시에 돌림 — make-together 한 영역이 혼자서도 43분(PR 15 측정).
+//  --only는 장 단위로 돈다(그 장의 대표 번호 하나면 장 전체, 1A~4단계는 앞 장 상태를 이어 쓰므로 한 묶음). 장이 늘면 여기에 더한다(runner 시험이 빠진 장을 찾음).
+const CI_SHARDS = { 'make-together': [
+  { name: '1A~4단계', only: '279' }, { name: '6단계', only: '280' }, { name: '7단계 리허설 수정', only: '300' }, { name: '클베 전 구축', only: '320' }, { name: '클베 수정·두 번 확정', only: '340,350' },
+] };
+const ciJobs = (areas) => areas.flatMap((a) => (CI_SHARDS[a] ? CI_SHARDS[a].map((x) => ({ name: `${a} · ${x.name}`, area: a, only: x.only })) : [{ name: a, area: a, only: '' }]));
 
 if (flag('--list')) { for (const a of AREAS) console.log(`${a}${HEAVY.has(a) ? '  (브라우저·무거움)' : ''}`); process.exit(0); }
 
@@ -87,6 +94,7 @@ if (flag('--all') && !flag('--final')) { console.error('✖ 전체(정합성) �
 if (flag('--final') && !flag('--all')) { console.error('✖ --final은 --all과 함께만 씁니다: node tools/test.mjs --all --final'); process.exit(2); }
 if (flag('--final')) { const d = dirtyOf(LIB); if (d === null) { console.error('✖ git 저장소에서만 --final을 돌립니다(결과를 커밋에 묶어 기록).'); process.exit(2); } if (d.length) { console.error(`✖ 커밋하지 않은 변경 ${d.length}개가 있어 전체 시험을 시작하지 않습니다 — 커밋한 뒤 돌립니다(기록은 커밋에 묶임):\n  ${d.slice(0, 10).join('\n  ')}`); process.exit(2); } }
 const sel = flag('--all') ? { areas: AREAS, why: ['--all'] } : named.length ? { areas: named, why: [ONLY ? `고른 영역 · 고른 시험 ${ONLY}` : '고른 영역'] } : pickChanged();
+if (flag('--why') && flag('--json')) { console.log(JSON.stringify({ all: sel.areas.length === AREAS.length, areas: sel.areas, jobs: ciJobs(sel.areas), why: sel.why })); process.exit(0); }
 console.log(`자가 시험 — ${sel.areas.length === AREAS.length ? '전체' : sel.areas.join(', ') || '없음'} (${sel.areas.length}/${AREAS.length}개 영역)`);
 for (const w of sel.why.slice(0, 30)) console.log(`  · ${w}`);
 if (flag('--why') || !sel.areas.length) process.exit(0);

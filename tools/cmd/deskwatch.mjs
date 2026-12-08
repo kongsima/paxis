@@ -140,8 +140,13 @@ export function watchJob(kind, a) {
   //  대기열 작업(시안·개발)은 예약 실행과 같은 범위 — 디자인 스킬·디자인파트장·참고 조사·브라우저가 필요하다. 하지 않는 것은 지시문 9번이 정함
   const deny = kind === 'sync' ? 'WebFetch,WebSearch,Agent,Task,Skill,PowerShell,NotebookEdit' : 'NotebookEdit';
   const args = ['-p', '--permission-mode', 'bypassPermissions', '--disallowedTools', deny, '--output-format', 'json'];
-  const t0 = Date.now(); logLine(P, `${kind} 작업 시작(${a.why && a.why !== true ? a.why : ''})`);
-  let r; try { r = claudeSync(cfg, args, tpl + scope, (kind === 'sync' ? ws.sync_timeout_min : ws.queue_timeout_min) * 60000, path.dirname(LIB)); } finally {
+  // 2026-12-08 담당자 「모델을 고를 수 있게」: 대기열은 한 번에 한 건 — 집을 수 있는 가장 오래된 건을 여기서 정해 그 건만 집게 하고, 요청에 고른 모델(opus·sonnet·haiku)이 있으면 --model로. 없으면 이 PC Claude Code 기본 모델
+  let pick = null; if (kind === 'queue') { const ql = spawnSync(process.execPath, [PAXIS, 'queue', 'list', '--config', cfgPath, '--json'], { encoding: 'utf8', windowsHide: true, timeout: 60000 }); const xs = readJsonText(ql.stdout);
+    pick = (Array.isArray(xs) ? xs : []).filter((q) => q && q.takeable).sort((x, y) => String(x.at || '').localeCompare(String(y.at || '')))[0] || null;
+    if (pick && ['fable', 'opus', 'sonnet', 'haiku'].includes(String(pick.model))) args.push('--model', String(pick.model)); }
+  const scope2 = pick ? `${scope}\n- 이번에 집을 요청: \`${pick.id}\`(프로젝트 ${pick.project}) — 7번에서 이것만 집는다(다른 요청은 다음 실행).` : scope;
+  const t0 = Date.now(); logLine(P, `${kind} 작업 시작(${a.why && a.why !== true ? a.why : ''}${pick ? ` · ${pick.id}${pick.model ? ` · 모델 ${pick.model}` : ''}` : ''})`);
+  let r; try { r = claudeSync(cfg, args, tpl + scope2, (kind === 'sync' ? ws.sync_timeout_min : ws.queue_timeout_min) * 60000, path.dirname(LIB)); } finally {
     clearInterval(touch);
     spawnSync(process.execPath, [PAXIS, 'desk', 'runlock', 'drop', '--config', cfgPath, '--name', kind, '--token', lk.token], { windowsHide: true });
   }

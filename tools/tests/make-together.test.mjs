@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // P.AXIS 자가 시험 영역 「make-together」 — 「각자 만들고 함께 다듬기」 구축 1A·1B(2026-11-30, 설계 C:/P.AXIS/docs/paxis-make-together.md 12절, 계약 C9·C10).
 // 실행: node tools/test.mjs make-together (단독: node tools/tests/make-together.test.mjs [--keep <폴더>])
+//  CI(GitHub 자동 검사)에서는 장 단위 --only 묶음으로 나뉘어 동시에 돈다(tools/test.mjs CI_SHARDS, 2026-12-08) — 장을 새로 더하면 그 묶음에도 넣는다(runner 시험이 빠진 장을 찾음).
 //  시험201 paxis submit: 제작 프롬프트 검사(필수 칸·출발점 지문·비밀·명령·고객 원문)·지금 제출 조건·제출 번호·묶음 지문·커밋 표시
 //  시험202 정상 제출 1건 → 버전 1개(manifest submission) · 같은 제출 재시도·결과 게시 전 중단 → 같은 버전 · 운영자 PC 두 대(같은 저장소 두 작업 폴더) → 같은 버전 하나
 //  시험203 묶음 미도착 → 「올라오길 기다리는 중」(버전 없음) → 올린 뒤 한 번만 처리 · desk pending이 기다리는 제출을 할 일로 봄

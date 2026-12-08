@@ -382,9 +382,14 @@ export function deskPending(a) {
   let meta = {}; try { meta = fs.existsSync(metaF) ? JSON.parse(fs.readFileSync(metaF, 'utf8')) || {} : {}; } catch { meta = {}; }
   const waitingReqs = syncRequestsWaiting(posts, meta?.sync); const req = waitingReqs[waitingReqs.length - 1] || null;
   // 새 프로젝트 만들기(2026-12-08 담당자 「요청하기가 아니라 만들기」): 승인 없이 바로 만드는 일이라 10분 모으기를 기다리지 않고 즉시 처리로 본다
-  const newProj = fresh.filter((x) => x.kind === 'new-project').sort((x, y) => String(x.createdAt || '').localeCompare(String(y.createdAt || ''))).pop() || null;
+  // 팀데스크에서 바로 만든 결과(doc-made 기획 문서 내용·made-version 각자 만든 버전, 2026-12-08 「로딩창이 나왔었는데 만들어지지가 않았어」): 만들기는 끝났고 기록·그리기만 남아 바로 처리한다
+  const IMMEDIATE = { 'new-project': '새 프로젝트', 'doc-made': '만든 문서', 'made-version': '만든 버전' };
+  const instant = fresh.filter((x) => IMMEDIATE[x.kind]).sort((x, y) => String(x.createdAt || '').localeCompare(String(y.createdAt || '')));
+  const newProj = instant.pop() || null;
   const syncRequested = !!req || !!newProj; const reqBy = req || newProj;
-  const out = { need_sync: fresh.length > 0 || opinions.length > 0, need_queue: takeable > 0, sync_requested: syncRequested, ...(syncRequested ? { requested_by: String(reqBy.authorLabel || '팀데스크 참여자').slice(0, 40) + (req ? '' : ' · 새 프로젝트'), requested_at: reqBy.createdAt, request_count: waitingReqs.length + (newProj ? 1 : 0) } : {}), fresh: fresh.length, opinions: opinions.length, takeable, running, kinds: [...new Set(fresh.map((x) => x.kind))] };
+  // 팀원이 팀데스크 안에서 내 Claude로 만드는 중(글 문서의 busy, 15분 안) — 이때 팀데스크를 다시 게시하면 그 화면이 새로 열려 만들기가 끊긴다(2026-12-08)
+  const making = readDocs('posts').map((d) => ({ id: d.id, b: d.data && d.data.busy })).filter((x) => x.b && x.b.at && Date.now() - Date.parse(x.b.at) < 15 * 60 * 1000).map((x) => ({ who: x.id, what: String(x.b.what || ''), at: x.b.at }));
+  const out = { making, need_sync: fresh.length > 0 || opinions.length > 0, need_queue: takeable > 0, sync_requested: syncRequested, ...(syncRequested ? { requested_by: String(reqBy.authorLabel || '팀데스크 참여자').slice(0, 40) + (req ? '' : ` · ${IMMEDIATE[newProj.kind]}`), requested_at: reqBy.createdAt, request_count: waitingReqs.length + (newProj ? 1 + instant.length : 0) } : {}), fresh: fresh.length, opinions: opinions.length, takeable, running, kinds: [...new Set(fresh.map((x) => x.kind))] };
   if (a.json) console.log(JSON.stringify(out)); else info(`처리할 작업 글 ${out.fresh}개 · 새 의견 ${out.opinions}개 · 집을 수 있는 대기열 ${out.takeable}개(만드는 중 ${out.running})${syncRequested ? ` · 반영 요청 있음(${out.requested_by})` : ''}${out.need_sync || out.need_queue || syncRequested ? '' : ' — 처리할 것 없음'}`);
   return out;
 }

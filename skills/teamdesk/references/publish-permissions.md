@@ -3,6 +3,16 @@
 > /teamdesk 스킬의 참고 문서 — 팀데스크를 다시 게시할 때 읽는다. 절 번호는 원래 그대로(예약 지시문·다른 스킬이 절 번호로 가리킴). 입구 `skills/teamdesk/SKILL.md`의 「상황별 참고 문서」 표에서 온다(효율화 2단계, 2026-11-27에 줄 그대로 옮김).
 > 경로 기준: 이 문서의 스킬·라이브러리 경로(`../../tools/paxis.mjs`·`../../schemas/…`·`references/…` 등)는 이 파일이 아니라 **입구 `skills/teamdesk/SKILL.md`가 있는 스킬 폴더** 기준이다(예: `references/research.md` = `skills/teamdesk/references/research.md`, `../../tools/paxis.mjs` = 라이브러리의 `tools/paxis.mjs`). 프로젝트 산출물 경로(`03-design/…`·`design/…`·`work/…`·`queue/…`)는 프로젝트 폴더 기준이다.
 
+## 게시 전에 — 만드는 중인 팀원이 있는지 확인
+
+팀데스크를 다시 게시하면 열려 있는 화면이 모두 새 버전으로 다시 열리고, 그 화면에서 내 Claude로 만들던 기획·문서·버전이 끊긴다(2026-12-08 「16퍼센트쯤 가다가 창 자체가 사라졌어」). 게시 직전에 감시가 받아 둔 자료로 확인한다.
+
+```powershell
+node PAXIS desk pending --pulled C:/P.AXIS/teamdesk/sync/watch/pulled --config C:/P.AXIS/teamdesk/sync.yaml --json
+```
+
+`making`이 비어 있지 않으면 게시하지 않고 기다린다(누가·무엇·언제 시작했는지 담당자에게 알림). 표시는 15분이 지나면 저절로 빠진다.
+
 ## 팀데스크 저장소 권한(게시할 때 선언)
 
 ```json

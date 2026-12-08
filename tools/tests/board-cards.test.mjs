@@ -37,7 +37,7 @@ const mk = (id) => { const d = path.join(tW, 'projects', id); Q(tW, 'new', d, '-
   const pulled = path.join(tW, 'pulled370'); for (const c of ['posts', 'results', 'members', 'desk', 'projects']) fs.mkdirSync(path.join(pulled, c), { recursive: true });
   const cards = [{ id: 'in-goal', col: 0, col_name: 'Brief', title: '프로젝트 목표', type: 'input', text: '문의 전환을 늘린다', by: '심디' }, { id: 'c-1234567', col: 1, col_name: 'Plan', title: '꼭 넣을 메뉴', type: 'req', text: 'x'.repeat(5000) }, { id: 'bad id!', title: '빠질 카드', text: '형식 틀림' }];
   fs.writeFileSync(path.join(pulled, 'posts', 'u_a.json'), JSON.stringify({ items: {
-    pl1: { uuid: 'pl1', kind: 'make-request', project: key, job: 'stage_plan', base: null, cards, cards_prompt: '[P.AXIS 카드 묶음 — 기획]\n## 01 Brief\n### 프로젝트 목표 (입력 카드)\n문의 전환을 늘린다', createdAt: '2026-12-07T01:00:00Z' },
+    pl1: { uuid: 'pl1', kind: 'make-request', project: key, job: 'stage_plan', base: null, model: 'fable', cards, cards_prompt: '[P.AXIS 카드 묶음 — 기획]\n## 01 Brief\n### 프로젝트 목표 (입력 카드)\n문의 전환을 늘린다', createdAt: '2026-12-07T01:00:00Z' },
     bc1: { uuid: 'bc1', kind: 'board-card', project: key, stage: 'stage_plan', op: 'add', card: { id: 'c-1234567', title: '꼭 넣을 메뉴', text: '회사 소개' }, text: '', createdAt: '2026-12-07T00:59:00Z' },
     sc1: { uuid: 'sc1', kind: 'schedule', project: key, op: 'add', sched: { id: 's-abc', date: '2026-12-20', title: '디자인 리뷰 미팅' }, text: '', createdAt: '2026-12-07T00:58:00Z' } } }));
   const s = Q(tW, 'desk', 'sync', '--config', path.join(tW, 'sync370.yaml'), '--pulled', pulled, '--work', path.join(tW, 'w370'));
@@ -49,8 +49,8 @@ const mk = (id) => { const d = path.join(tW, 'projects', id); Q(tW, 'new', d, '-
   const resDocs = items.filter((x) => x.collection === 'results').map(fileOf).filter(Boolean); const projDocs = items.filter((x) => x.collection === 'desk' && x.doc_id === key).map(fileOf).filter(Boolean); // 프로젝트 현황(대기열 포함)은 desk/<프로젝트> 문서
   const bcResult = JSON.stringify(resDocs).includes('u_a~bc1') || JSON.stringify(resDocs).includes('u_a~sc1'); const pq = JSON.stringify(projDocs);
   const qc = Array.isArray(q.cards) ? q.cards : [];
-  okT('시험370 동기화: 만들기 요청의 카드 묶음이 대기열 기록(cards·cards_prompt·cards_at)에 남고 틀린 카드는 빠지고 글은 4000자로 · 팀데스크 내보내기에 카드 실림 · board-card·schedule(My work 일정) 글은 지시·결과로 처리하지 않음',
-    s.status === 0 && q.status === 'queued' && qc.length === 2 && qc[0].title === '프로젝트 목표' && qc[1].text.length === 4000 && /카드 묶음/.test(q.cards_prompt || '') && q.cards_at === '2026-12-07T01:00:00Z'
+  okT('시험370 동기화: 만들기 요청의 카드 묶음이 대기열 기록(cards·cards_prompt·cards_at)에 남고 틀린 카드는 빠지고 글은 4000자로 · 고른 모델(model) 남음 · 팀데스크 내보내기에 카드 실림 · board-card·schedule(My work 일정) 글은 지시·결과로 처리하지 않음',
+    s.status === 0 && q.status === 'queued' && q.model === 'fable' && qc.length === 2 && qc[0].title === '프로젝트 목표' && qc[1].text.length === 4000 && /카드 묶음/.test(q.cards_prompt || '') && q.cards_at === '2026-12-07T01:00:00Z'
       && !ins.includes('회사 소개') && !ins.includes('디자인 리뷰 미팅') && !bcResult && pq.includes('프로젝트 목표') && pq.includes('"cards"'),
     o(s) + JSON.stringify({ q, items: items.map((x) => `${x.collection}/${x.doc_id}`), bcResult }));
 }

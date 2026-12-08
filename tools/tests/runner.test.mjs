@@ -18,8 +18,8 @@ const AREAS = fs.readdirSync(path.join(TOOLS, 'tests')).filter((f) => f.endsWith
 // 1) 영향 지도 고르기
 {
   const a = why('skills/design/SKILL.md'); const b = why('evals/closed-beta/README.md'); const c = why('tools/paxis.mjs'); const d = why('docs-없는-경로/x.md'); const e = why('skills/design/references/example.tokens.json'); const f = why('tools/ptdeck.mjs');
-  ok(a.areas && a.areas.join() === 'app-skill,basic-mode-3,release' && b.areas && b.areas.join() === 'release' && c.all && d.all && e.areas && e.areas.includes('precise-flow') && f.areas && f.areas.includes('gap-fill'),
-    '영향 지도: 스킬 본문 → basic-mode-3+app-skill(앱 스킬 추출)+release, 진행표 → release만, 도구 입구·지도에 없는 경로 → 전체, 디자인 예시 토큰 → precise-flow 포함, ptdeck → gap-fill 포함', [a, b, c, d, e, f].map((x) => x.out).join('\n---\n'));
+  ok(a.areas && a.areas.join() === 'app-skill,basic-mode-3,plan-docs,release' && b.areas && b.areas.join() === 'release' && c.all && d.all && e.areas && e.areas.includes('precise-flow') && f.areas && f.areas.includes('gap-fill'),
+    '영향 지도: 스킬 본문 → basic-mode-3+app-skill(앱 스킬 추출)+plan-docs(기획 문서)+release, 진행표 → release만, 도구 입구·지도에 없는 경로 → 전체, 디자인 예시 토큰 → precise-flow 포함, ptdeck → gap-fill 포함', [a, b, c, d, e, f].map((x) => x.out).join('\n---\n'));
 }
 // 2) 함수 단위 영향: 한 함수의 줄만 바뀌면 그 명령의 영역만, 선언 줄을 지우면 파일 전체(→ 전체)
 {
@@ -74,11 +74,11 @@ const AREAS = fs.readdirSync(path.join(TOOLS, 'tests')).filter((f) => f.endsWith
   F.writeFinal(R, { head, at: '2026-12-01T00:00:00Z', ok: false, pass: 1, fail: 1 }); const s1 = F.finalStatus(R);
   F.writeFinal(R, { head, at: '2026-12-01T01:00:00Z', ok: true, pass: 2, fail: 0 }); const s2 = F.finalStatus(R);
   fs.writeFileSync(path.join(R, 'a.txt'), '2'); const s3 = F.finalStatus(R); g('commit', '-qam', 'b'); const s4 = F.finalStatus(R);
-  // ② 전체 시험 뒤 그 시험만 고치고 고친 영역만 다시: 조상 커밋 전체 시험(실패 영역 ui-tokens) → 스킬 본문만 고친 새 커밋 → 바뀐 곳 영역(지도: app-skill·basic-mode-3·release)+실패 영역이 지금 커밋에서 다시 통과해야 확인
+  // ② 전체 시험 뒤 그 시험만 고치고 고친 영역만 다시: 조상 커밋 전체 시험(실패 영역 ui-tokens) → 스킬 본문만 고친 새 커밋 → 바뀐 곳 영역(지도: app-skill·basic-mode-3·plan-docs·release)+실패 영역이 지금 커밋에서 다시 통과해야 확인
   const hB = F.headOf(R); F.writeFinal(R, { head: hB, at: '2026-12-01T02:00:00Z', ok: false, pass: 9, fail: 1, failed: ['ui-tokens'] });
   fs.mkdirSync(path.join(R, 'skills', 'design'), { recursive: true }); fs.writeFileSync(path.join(R, 'skills', 'design', 'SKILL.md'), 'x'); g('add', '-A'); g('commit', '-qm', 'c'); const hC = F.headOf(R);
   const need = F.areasFor(LIB, ['skills/design/SKILL.md']);
-  F.writeFinal(R, { kind: 'areas', head: hC, at: '2026-12-01T03:00:00Z', dirty: false, areas: ['app-skill', 'basic-mode-3'].map((area) => ({ area, pass: 1, fail: 0, code: 0 })) }); const s5 = F.finalStatus(R, { lib: LIB });
+  F.writeFinal(R, { kind: 'areas', head: hC, at: '2026-12-01T03:00:00Z', dirty: false, areas: ['app-skill', 'basic-mode-3', 'plan-docs'].map((area) => ({ area, pass: 1, fail: 0, code: 0 })) }); const s5 = F.finalStatus(R, { lib: LIB });
   F.writeFinal(R, { kind: 'areas', head: hC, at: '2026-12-01T03:10:00Z', dirty: false, areas: ['release', 'ui-tokens'].map((area) => ({ area, pass: 1, fail: 0, code: 0 })) }); const s6 = F.finalStatus(R, { lib: LIB });
   const s7 = F.areasFor(LIB, ['tools/paxis.mjs']);
   const recF = F.finalRecordPath(R); const inGit = !!recF && recF.replace(/\\/g, '/').includes('/.git/');
@@ -91,7 +91,7 @@ const AREAS = fs.readdirSync(path.join(TOOLS, 'tests')).filter((f) => f.endsWith
   const rr = node([path.join(TOOLS, 'paxis.mjs'), 'release', 'ready']); const tm = fs.readFileSync(path.join(TOOLS, 'test.mjs'), 'utf8'); const dk = fs.readFileSync(path.join(TOOLS, 'cmd', 'desk.mjs'), 'utf8');
   const cl = fs.readFileSync(path.join(LIB, 'CLAUDE.md'), 'utf8');
   ok(a1.status === 2 && /담당자가 요청할 때만/.test(a1.stderr) && /--all --final/.test(a1.stderr) && a2.status === 2 && /--all과 함께만/.test(a2.stderr) && a3.status === 0
-    && Array.isArray(need) && need.join() === 'app-skill,basic-mode-3,release' && !s5.ok && /release, ui-tokens|ui-tokens/.test(s5.why) && s6.ok && /다시 통과/.test(s6.why) && s7 === null
+    && Array.isArray(need) && need.join() === 'app-skill,basic-mode-3,plan-docs,release' && !s5.ok && /release, ui-tokens|ui-tokens/.test(s5.why) && s6.ok && /다시 통과/.test(s6.why) && s7 === null
     && !s0.ok && /기록이 없습니다/.test(s0.why) && !s1.ok && /실패로/.test(s1.why) && s2.ok && !s3.ok && /커밋하지 않은 변경/.test(s3.why) && !s4.ok && inGit
     && seeLive && !seeDead && a4.status === 0 && /같은 영역을 다른 시험 실행이/.test(a4.stdout)
     && rr.status === 0 && /△ 전체 시험/.test(rr.stdout + rr.stderr) && /알림만/.test(rr.stdout + rr.stderr) && /커밋하지 않은 변경 \$\{d\.length\}개가 있어 전체 시험을 시작하지 않습니다/.test(tm) && /다른 시험 실행이 돌고 있어 전체 시험을 시작하지 않습니다/.test(tm) && /writeFinal\(LIB/.test(tm)
@@ -99,6 +99,26 @@ const AREAS = fs.readdirSync(path.join(TOOLS, 'tests')).filter((f) => f.endsWith
   '전체 시험 체계(2026-12-02 담당자가 요청할 때만): --all만 → 거부(요청할 때만·--all --final 안내) · --final만 → 거부 · selftest 입구는 --all --final · 기록 없음·실패 기록·통과 뒤 바뀐 파일·새 커밋 → 확인 실패, 지금 커밋 통과 기록 → 확인 · 기록은 git 공용 폴더(.git 안 — 커밋 안 됨) · 살아 있는 실행만 보임(죽은 번호 안 보임)·같은 영역이면 알림 · --final은 커밋 안 된 변경·다른 실행이면 시작 안 함·끝나면 기록 · release ready는 기록이 없어도 알림만(종료 0)·export도 막지 않음 · CLAUDE.md 5번',
     JSON.stringify({ need, s5: s5.why, s6: s6.why, s7, a1: a1.stderr.slice(0, 200), a2: a2.stderr.slice(0, 200), a3: a3.status, s0, s1: s1.why, s2: s2.why, s3: s3.why, s4: s4.why, recF, seeLive, seeDead, a4: a4.stdout.slice(0, 300), rr: (rr.stdout + rr.stderr).slice(0, 300) }));
   ok(/--all --final/.test(cl) && /담당자가 요청할 때만/.test(cl) && /시험으로 메우지 않는다/.test(cl) && /실제 데이터로 직접 돌려 확인/.test(cl) && /--only/.test(cl), '저장소 규칙(CLAUDE.md 5번, 2026-12-02): 만들 때 실제 데이터로 확인·평소엔 고친 기능의 짧은 시험(--only), 전체(정합성) 시험(--all --final)은 담당자가 요청할 때만', cl.split('\n').find((l) => /^5\./.test(l)) || '');
+}
+
+// 8) CI 영역 나누기(2026-12-08): --why --json은 JSON 한 줄만 내고, 고른 영역·전체 여부가 글 출력(--why)과 같음 — .github/workflows/selftest.yml이 이 목록으로 영역마다 작업을 나눠 동시에 돌림
+{
+  const j = (files) => { const r = node([path.join(TOOLS, 'test.mjs'), '--why', '--json', '--files', files]); try { return { v: JSON.parse(r.stdout.trim()), lines: r.stdout.trim().split('\n').length, out: r.stdout + r.stderr }; } catch { return { v: null, out: r.stdout + r.stderr }; } };
+  const cases = ['skills/design/SKILL.md', 'tools/paxis.mjs', 'evals/closed-beta/README.md'].map((f) => ({ f, t: why(f), j: j(f) }));
+  ok(cases.every((c) => c.j.v && c.j.lines === 1 && Array.isArray(c.j.v.areas) && Array.isArray(c.j.v.why) && c.j.v.all === !!c.t.all && (c.t.all ? c.j.v.areas.length === AREAS.length : c.j.v.areas.join() === c.t.areas.join())),
+    'CI 영역 목록: --why --json → JSON 한 줄(all·areas·why), 고른 영역·전체 여부가 --why 글 출력과 같음', cases.map((c) => c.j.out).join('\n---\n'));
+}
+
+// 9) CI 묶음(2026-12-08): make-together는 장 단위 --only 묶음으로 나뉘어 jobs에 나오고, 묶음들이 그 영역의 모든 장(1A~4단계 끝까지 + 따로 도는 장 RUNn)을 덮음 — 장이 늘었는데 묶음에 안 넣으면 CI에서 빠짐
+{
+  const r = node([path.join(TOOLS, 'test.mjs'), '--why', '--json', '--files', 'tools/tests/make-together.test.mjs']); let v = null; try { v = JSON.parse(r.stdout.trim()); } catch { /* 아래에서 실패 */ }
+  const src = fs.readFileSync(path.join(TOOLS, 'tests', 'make-together.test.mjs'), 'utf8');
+  const cm = src.match(/const chapterOf = (\(n\) => \(.*?\));\n/); const chapterOf = cm ? new Function(`return ${cm[1]}`)() : null;
+  const need = [4, ...[...src.matchAll(/^const RUN(\d+) = /gm)].map((m) => Number(m[1]))];
+  const mt = v ? v.jobs.filter((x) => x.area === 'make-together') : []; const got = new Set(mt.flatMap((x) => x.only.split(',').map(Number)).map((n) => chapterOf && chapterOf(n)));
+  const rel = v ? v.jobs.find((x) => x.area === 'release') : null;
+  ok(!!v && !!chapterOf && mt.length >= 2 && mt.every((x) => /^\d{3}(,\d{3})*$/.test(x.only)) && need.length > 1 && need.every((c) => got.has(c)) && !!rel && rel.only === '' && v.areas.join() === 'make-together,release',
+    'CI 묶음: make-together → 장 단위 --only 묶음 여럿(1A~4단계·따로 도는 장 모두 덮음), 다른 영역은 한 작업', JSON.stringify({ need, got: [...got], jobs: v && v.jobs, out: r.stdout.slice(0, 300) + r.stderr.slice(0, 300) }));
 }
 
 console.log(`\n결과: 통과 ${pass} · 실패 ${failN}  (영역 runner)`);

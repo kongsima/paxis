@@ -10,7 +10,8 @@ import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { assertOutlineSafe } from './lib/outline-guard.mjs';
 
-export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+import { esc, lockup } from './lib/docrender.mjs';
+export { esc, lockup };
 const br = (s) => esc(s).replace(/\n/g, '<br>');
 const rise = (i) => `data-rise style="--i:${i}"`;
 
@@ -34,12 +35,6 @@ export const STAGE_ICON = { '01-rfp': 'doc', '02-planning': 'plan', '03-design':
 export const icon = (name, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 32 32" aria-hidden="true"><path d="${ICON[name] || ICON.doc}"/></svg>`;
 
 // 회사 표기(팍스지오 사이트와 같은 방식): 워드마크(강조 부분은 브랜드 색) │ by [심볼] — config/publishing.yaml brand
-export function lockup(b = {}) {
-  const w = String(b.wordmark || 'P.AXIS'); const ac = String(b.accent || ''); const i = ac ? w.lastIndexOf(ac) : -1;
-  const mark = i >= 0 ? `${esc(w.slice(0, i))}<i>${esc(ac)}</i>${esc(w.slice(i + ac.length))}` : esc(w);
-  const sym = b.symbol?.path ? `<svg viewBox="${esc(b.symbol.viewBox || '0 0 172 172')}" focusable="false"><path d="${esc(b.symbol.path)}"/></svg>` : esc(b.by || '');
-  return `<span class="brand" role="img" aria-label="${esc(w)}${b.by ? ` by ${esc(b.by)}` : ''}">${mark}${b.by ? `<span class="by" aria-hidden="true">by ${sym}</span>` : ''}</span>`;
-}
 const head = (s, o) => `<header>${o.lockup || `<span class="brand">${esc(o.brand)}</span>`}<small>${br(s.headerSmall || o.headerSmall || '')}</small></header>`;
 const foot = (s, n, total, o) => `<footer class="foot${s.tone === 'light' && s.type === 'cover' ? ' rule' : ''}"><span>${esc(s.foot || o.foot || '')}</span><span>${String(n).padStart(2, '0')} / ${esc(s.label)}</span></footer>`;
 

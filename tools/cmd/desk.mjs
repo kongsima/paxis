@@ -1184,13 +1184,17 @@ export async function deskSyncLocked(dir, a, { cfgPath, cfg, base, abs, work, pu
       if (!fs.existsSync(cache)) { if (!madeToFetch.some((m) => m.asset_id === asset)) madeToFetch.push({ sha256: sha, post: x.key, project: x.project, asset_id: asset, url: `/_blob/${asset}`, save_to: cache }); keep('received', `${label} — 기록 중(담당자 PC가 받아서 문서로 그립니다)`); continue; }
       if (fileHash(cache) !== sha) { keep('held', `받은 ${label} 내용이 만들 때의 지문과 달라 남기지 않았습니다 — 다시 만들어 주세요.`); continue; }
       const P0 = readYaml(path.join(pdir, 'project.yaml'), {}) || {};
-      try { mf = PD.makePlanDoc(pdir, { kind, content: cache, template: t.id, templateVersion: x.template_version ? String(x.template_version) : null, plan: plan !== 'none' ? plan : null, lockPlan: plan, origin: x.key,
+      // 2026-12-08 팀원 탭이 정한 번호(x.no)를 그대로 — 그 번호를 이미 다른 문서가 쓰면 다음 번호로(결과에 알림)
+      const wantNo = Number.isInteger(x.no) && x.no > 0 && x.no <= PD.DOC_NO_MAX && x.no >= PD.nextDocNo(pdir, kind) && !fs.existsSync(path.join(pdir, 'work', 'docs', `${kind}-v${x.no}`)) ? x.no : null;
+      try { mf = PD.makePlanDoc(pdir, { kind, content: cache, template: t.id, ...(wantNo ? { no: wantNo } : {}), templateVersion: x.template_version ? String(x.template_version) : null, plan: plan !== 'none' ? plan : null, lockPlan: plan, origin: x.key,
         by: members[x.authorId]?.name || x.authorLabel || null, brand: pubOf(pdir).brand, client: P0.client && P0.client !== '미정' ? P0.client : '', scrub: scrubIdsFn }); }
       catch (e) { keep('held', `${label} 검사에 걸려 문서로 남기지 않았습니다 — ${(e.errors || [String(e.message || e)]).slice(0, 3).join(' / ').slice(0, 600)}`); continue; }
     }
+    // 2026-12-08 탭이 그려 올린 문서(x.html)는 그 글이 기록되기 전까지만 보임 — 기록은 PC가 그린 것을 올려 바꿈(브랜드·글꼴이 프로젝트 설정 그대로, 팀원이 올린 HTML을 검사 없이 확정하지 않음 — Codex REV-20261208-164250 F1·F4)
+    const renum = Number.isInteger(x.no) && x.no !== mf.n ? ` — 같은 번호(${x.no}차)가 먼저 있어 ${mf.n}차로 바꿨습니다` : '';
     if (!mf.asset) { docUploads.push({ project: x.project, project_dir: pdir, id: mf.id, html: path.join(pdir, 'work', 'docs', `${kind}-v${mf.n}`, `${kind}.html`), upload_as: `${kind}-v${mf.n}.html.txt`, then: `node PAXIS doc plan asset ${mf.id} --asset <받은 자산 id>` });
-      keep('received', `${label} ${mf.n}차로 그렸습니다 — 팀데스크에 올리는 중`, { doc: mf.id }); continue; }
-    keep('recorded', `${label} ${mf.n}차로 남겼습니다`, { doc: mf.id }); docDone.push(`${x.project} ${mf.id}`);
+      keep('received', `${label} ${mf.n}차로 그렸습니다 — 팀데스크에 올리는 중${renum}`, { doc: mf.id }); continue; }
+    keep('recorded', `${label} ${mf.n}차로 남겼습니다${renum}`, { doc: mf.id }); docDone.push(`${x.project} ${mf.id}`);
   }
   if (docDone.length) info(`✔ 내 Claude가 쓴 기획 문서 ${docDone.length}건을 기록: ${docDone.join(', ')}`);
   // ②-4b 내 PC 제출(kind submit — make-together 1A, 계약 C10): 이미 버전이 된 제출인지 먼저 → 묶음 도착·지문·계정 셋(글 작성자·팀 설정 GitHub·묶음 커밋 주체) → 다음 번호로 stage_design-vN(manifest submission).
@@ -1332,7 +1336,7 @@ export async function deskSyncLocked(dir, a, { cfgPath, cfg, base, abs, work, pu
         said: scenes ? scenes.said : Array.isArray(x.said) ? x.said.slice(0, 40).map((s) => ({ key: s.key ? String(s.key) : null, by: s.by ? String(s.by).slice(0, 40) : null, text: String(s.text || '').slice(0, 1500), ...(s.target ? { target: String(s.target).slice(0, 120) } : {}), ...(s.pin && typeof s.pin === 'object' ? { pin: s.pin } : {}) })) : [],
         ...queueCards(x),
         picked, branch: !!x.branch, chain_after: chainAfter ? chainAfter.id : null, conflicts_resolved: Array.isArray(x.conflicts_resolved) ? x.conflicts_resolved.slice(0, 10) : [],
-        by: members[x.authorId]?.name || x.authorLabel || (TM0 ? teamPersonBy(TM0, (pp) => String(pp.teamdesk || '') === String(x.authorId)).person?.name : null) || null, account: x.authorId, ...(x.retry_of ? { retry_of: String(x.retry_of).slice(0, 200) } : {}),
+        by: members[x.authorId]?.name || x.authorLabel || (TM0 ? teamPersonBy(TM0, (pp) => String(pp.teamdesk || '') === String(x.authorId)).person?.name : null) || null, account: x.authorId, ...(x.retry_of ? { retry_of: String(x.retry_of).slice(0, 200) } : {}), ...(['fable', 'opus', 'sonnet', 'haiku'].includes(String(x.model)) ? { model: String(x.model) } : {}), // 2026-12-08 화면에서 고른 모델(담당자 PC 실행에 --model로)
         ...(redo ? { redo, ...(round ? { round } : {}) } : {}),
         ...(docQ ? { doc: docQ, stage: 'doc', label: `${PD.DOC_KINDS[docQ.kind].label} ${docQ.no}차` } : {}),
         // 보고서 요청(2026-12-07 보고서 정리 설계안 2차 — Codex F4·F5): 대상(내부·고객)과 형태(문서·발표)를 요청부터 등록까지 잇는다 — 한 요청에서 정리본을 한 번 검사하고 두 형태를 연달아 만듦
