@@ -140,6 +140,13 @@ export function makePlanDoc(dir, opts) {
   if (lock === 'none' && from === 'plan') throw new Error('이 요청은 기획 버전이 없을 때 접수됐습니다 — 화면 목록 초안(draft)이나 화면 목록 없음(none)으로 만드세요. 기획 기준이 필요하면 새로 요청해 주세요.');
   let shared = null, newDraft = null, draftN = null;
   if (from === 'draft' && opts.screensDraft) { newDraft = readDraft(opts.screensDraft); draftN = (latestDraft(dir)?.n || 0) + 1; shared = { from: 'draft', plan: null, draft: `work/docs/screens-draft-v${draftN}.json`, screens: newDraft }; }
+  // 문서가 화면 목록을 정함(2026-12-09 담당자 「rfp든 제안서든 뭐라도 하나 있거나.. 주제라도 있다면 저런걸 니가 생성해줘야」): 기획 버전이 없을 때
+  //  IA는 언제나 자기 화면 목록(screens)을 새 초안으로(앞 초안과 같으면 그대로) · 와이어프레임·화면설계서는 초안이 아직 없을 때만 자기 화면 목록을 첫 초안으로 — 팀데스크 docBasisOf와 같은 규칙
+  else if (from === 'draft' && (kind === 'ia' || ((kind === 'wire' || kind === 'spec') && !latestDraft(dir)))) {
+    const own = pickScreens(content?.screens); const prev = latestDraft(dir);
+    if (own.length && new Set(own.map((x) => x.id)).size === own.length && !(prev && JSON.stringify(prev.screens) === JSON.stringify(own))) { newDraft = own; draftN = (prev?.n || 0) + 1; shared = { from: 'draft', plan: null, draft: `work/docs/screens-draft-v${draftN}.json`, screens: own }; }
+    else shared = sharedScreens(dir, { from });
+  }
   else shared = sharedScreens(dir, { plan: lock && lock !== 'none' ? lock : opts.plan, from });
   const errs = checkDocContent(kind, content, tpl, shared); if (errs.length) { const e = new Error(`내용 검사에 걸렸습니다(${errs.length}건):\n  - ${errs.slice(0, 20).join('\n  - ')}`); e.errors = errs; throw e; }
   const no = Number(opts.no) || nextDocNo(dir, kind); const id = `doc_${kind}-v${no}`; const out = path.join(docsRoot(dir), `${kind}-v${no}`);

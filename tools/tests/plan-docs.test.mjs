@@ -363,6 +363,26 @@ let syncD = null;
     [init, chk, doc, docC, chkBad, docBad].map(o).join('\n---\n'));
 }
 
+// 시험382 기획 버전 없이 문서 만들기(2026-12-09 담당자 「rfp든 제안서든 뭐라도 하나 있거나.. 주제라도 있다면 저런걸 니가 생성해줘야」):
+//  초안 파일 없이 IA가 자기 화면 목록으로 첫 초안 · 같은 목록의 IA 2차는 초안을 새로 만들지 않음 · 목록이 바뀐 IA는 새 초안 · 와이어프레임은 최신 초안을 쓰고 없는 번호는 거부 · 팀데스크 현황에 초안 · 화면에 막는 문구 없음
+{
+  const e = mk('pd382');
+  const ia1 = Q(e, 'doc', 'plan', 'make', '--kind', 'ia', '--content', put(path.join(tW, 'c382a.json'), iaC('draft')));
+  const ia2 = Q(e, 'doc', 'plan', 'make', '--kind', 'ia', '--content', put(path.join(tW, 'c382b.json'), iaC('draft')));
+  const d2 = fs.existsSync(path.join(e, 'work', 'docs', 'screens-draft-v2.json'));
+  const ia3 = Q(e, 'doc', 'plan', 'make', '--kind', 'ia', '--content', put(path.join(tW, 'c382c.json'), iaC('draft', { tree: [{ name: '메인', screen: 'SCR-01', children: [{ name: '소개', screen: 'SCR-02' }, { name: '문의', screen: 'SCR-03' }] }], screens: [{ id: 'SCR-01', name: '메인' }, { id: 'SCR-02', name: '소개', parent: 'SCR-01' }, { id: 'SCR-03', name: '문의', parent: 'SCR-01' }] })));
+  const wOk = Q(e, 'doc', 'plan', 'make', '--kind', 'wire', '--content', put(path.join(tW, 'c382d.json'), { ...wireC('draft', R3), screens: [{ id: 'SCR-03', name: '문의', regions: R3 }] }));
+  const wBad = Q(e, 'doc', 'plan', 'make', '--kind', 'wire', '--content', put(path.join(tW, 'c382e.json'), { ...wireC('draft', R3), screens: [{ id: 'SCR-09', name: '없는 화면', regions: R3 }] }));
+  const wm = fs.existsSync(path.join(e, 'work', 'docs', 'wire-v1', 'manifest.json')) ? JSON.parse(fs.readFileSync(path.join(e, 'work', 'docs', 'wire-v1', 'manifest.json'), 'utf8')) : {};
+  const { deskWork } = await import(pathToFileURL(path.join(TOOLS, 'lib', 'shared.mjs')).href); const dw = deskWork(e);
+  const td = fs.readFileSync(path.join(TOOLS, '..', 'templates', 'teamdesk', 'teamdesk.html'), 'utf8');
+  okT('시험382 기획 버전 없이 문서 만들기: IA가 화면 목록 초안을 정함(같은 목록이면 그대로·바뀌면 새 초안) · 와이어프레임은 최신 초안(없는 번호 거부) · 현황에 초안 · 팀데스크는 막지 않고 자료가 없어도 만듦',
+    ia1.status === 0 && fs.existsSync(path.join(e, 'work', 'docs', 'screens-draft-v1.json')) && ia2.status === 0 && !d2 && ia3.status === 0 && fs.existsSync(path.join(e, 'work', 'docs', 'screens-draft-v2.json'))
+    && wOk.status === 0 && wm.basis?.draft === 'work/docs/screens-draft-v2.json' && wBad.status !== 0 && /SCR-09/.test(o(wBad)) && dw.screens_draft?.n === 2 && dw.screens_draft.screens.length === 3
+    && !/기획 버전이 있어야|기획 버전 먼저|읽을 수 있는 자료가 없습니다/.test(td) && /function docBasisOf\(p, kind\)/.test(td) && td.includes('[이미 만든 기획 문서]'),
+    [ia1, ia2, ia3, wOk, wBad].map(o).join('\n---\n') + JSON.stringify(dw.screens_draft));
+}
+
 console.log(`\n결과: 통과 ${pass} · 실패 ${failN}  (영역 plan-docs, 폴더: ${tW})`);
 console.log('@@RESULT ' + JSON.stringify({ area: 'plan-docs', pass, fail: failN }));
 if (keepIdx < 0) fs.rmSync(tW, { recursive: true, force: true });

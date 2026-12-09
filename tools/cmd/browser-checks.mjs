@@ -383,8 +383,12 @@ export function deskPending(a) {
   const waitingReqs = syncRequestsWaiting(posts, meta?.sync); const req = waitingReqs[waitingReqs.length - 1] || null;
   // 새 프로젝트 만들기(2026-12-08 담당자 「요청하기가 아니라 만들기」): 승인 없이 바로 만드는 일이라 10분 모으기를 기다리지 않고 즉시 처리로 본다
   // 팀데스크에서 바로 만든 결과(doc-made 기획 문서 내용·made-version 각자 만든 버전, 2026-12-08 「로딩창이 나왔었는데 만들어지지가 않았어」): 만들기는 끝났고 기록·그리기만 남아 바로 처리한다
-  const IMMEDIATE = { 'new-project': '새 프로젝트', 'doc-made': '만든 문서', 'made-version': '만든 버전' };
-  const instant = fresh.filter((x) => IMMEDIATE[x.kind]).sort((x, y) => String(x.createdAt || '').localeCompare(String(y.createdAt || '')));
+  // 새 자료(material — 2026-12-09 담당자 「회의록을 첨부했는데 동기화전이라고만 떠 있어」): 자료 글은 처리 결과를 남기지 않고 현황의 자료 목록으로 「동기화됨」이 되므로
+  //  작업 글·의견 어디에도 세지 않아 60분 안전망까지 기다렸다. 마지막 동기화가 끝난 뒤(_meta.sync.finished_at) 올라온 자료 글이면 바로 동기화 — 끝나면 그 시각이 넘어가 반복되지 않음
+  const IMMEDIATE = { 'new-project': '새 프로젝트', 'doc-made': '만든 문서', 'made-version': '만든 버전', material: '새 자료' };
+  const lastSyncAt = String((meta && meta.sync && meta.sync.finished_at) || '');
+  const matNew = posts.filter((x) => x.kind === 'material' && typeof x.createdAt === 'string' && (!lastSyncAt || x.createdAt > lastSyncAt));
+  const instant = [...fresh.filter((x) => IMMEDIATE[x.kind]), ...matNew].sort((x, y) => String(x.createdAt || '').localeCompare(String(y.createdAt || '')));
   const newProj = instant.pop() || null;
   const syncRequested = !!req || !!newProj; const reqBy = req || newProj;
   // 팀원이 팀데스크 안에서 내 Claude로 만드는 중(글 문서의 busy, 15분 안) — 이때 팀데스크를 다시 게시하면 그 화면이 새로 열려 만들기가 끊긴다(2026-12-08)

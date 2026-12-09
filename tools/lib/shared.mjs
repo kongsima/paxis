@@ -7,7 +7,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import YAML from 'yaml';
-import { planDocsForDesk, docTemplateCatalog, reportsForDesk, docKit, docDrawBundle, readBrief } from './plandocs.mjs'; // 기획 문서 도구(2026-12-04 설계안 2차 4장) — 팀데스크 work.docs·work.doc_templates
+import { planDocsForDesk, latestDraft as docLatestDraft, docTemplateCatalog, reportsForDesk, docKit, docDrawBundle, readBrief } from './plandocs.mjs'; // 기획 문서 도구(2026-12-04 설계안 2차 4장) — 팀데스크 work.docs·work.doc_templates
 import { ID_RE_SRC, scrubIds } from './plandoc-core.mjs';
 export { ID_RE_SRC, scrubIds };
 import { commitSignerCheck, CLIENT_LATER, CONFIRMERS_DEFAULT, EVIDENCE_RULES, EXIT, LIB, SECRET_RULES, STAGES, STAGE_KINDS, STAGE_ORDER, STALE_HOURS_DEFAULT, STATUS_KO, VERSION_ID_RE, VERSION_ID_SRC, VERSION_KINDS, actorGithub, actorRole, actorTrailer, confirmerOfTeam, currentConfirmed, ensureLatest, fail, fileHash, git, gitInitProject, gx, handoffsDir, info, insideDir, isStageKind, latestBundle, latestHandoff, readHandoff, list, listBundles, listHandoffs, listVersions, load, normName, now, objHash, projectMode, promptCheck, readBundle, readConfirmations, readTeam, readVersion, readYaml, redactDeep, redactSecrets, refItem, refKind, refSrc, sameHash, seqOf, sha256, sourceKindLabel, sourceKindOf, stageState, tagged, teamOperatorDrift, teamPeople, uiTokensCss, upstreamOf, versionIntact, versionManifestPath, versionsDir, writeYaml, writeYamlList } from './core.mjs';
@@ -279,7 +279,8 @@ export function deskWork(dir) {
   const two = (() => { try { return twoConfirmSummary(dir); } catch { return null; } })(); // 디자인 두 번 확정(계약 C13): 확정 칸 단계·대표 서브·제안·고객 컨펌·나머지 화면 허용(nextAllowed)·일괄 진행
   return { stages: Object.fromEntries(STAGE_ORDER.map((k) => [k, { label: st[k].label, open: st[k].open, upstream_confirmed: st[k].upstream_confirmed, confirmed: st[k].confirmed }])), versions, materials, ...(two ? { two } : {}), source_text: text, ...((() => { const b = readBrief(dir); return b ? { brief: redactDeep(b) } : {}; })()), // RFP 주요사항(plan/brief.json — 요약만, 비밀 가림)
     inbox, queue, bundles, handoffs, bases, submissions, revise, op_where, branches, plugin, ...(start_kit ? { start_kit } : {}), ...(records ? { records } : {}),
-    docs: planDocsForDesk(dir), doc_templates: docTemplateCatalog(), reports: reportsForDesk(dir), // reports: 과정 문서·발표(2026-12-04) — 팀데스크 산출물·기록에서 A5 팝업으로
+    docs: planDocsForDesk(dir), screens_draft: ((d) => (d ? { n: d.n, screens: d.screens } : null))(docLatestDraft(dir)), // 기획 버전이 없을 때 문서들이 같이 쓰는 화면 목록 초안(2026-12-09)
+    doc_templates: docTemplateCatalog(), reports: reportsForDesk(dir), // reports: 과정 문서·발표(2026-12-04) — 팀데스크 산출물·기록에서 A5 팝업으로
     // 기획 문서(단계 버전 아님 — 단계 확정·관문과 섞지 않음)
     confirmations: cfs.filter((x) => isStageKind(x.kind)).map((x) => ({ version: x.version, kind: x.kind, status: x.status, by: x.by, at: x.at, source: x.source || null })) };
 }

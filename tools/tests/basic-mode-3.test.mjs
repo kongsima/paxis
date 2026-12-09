@@ -280,6 +280,16 @@ const RUN = ['--skill', 'rfp-analysis@0.5.1'];
     const pN2 = J(Q(tW, 'desk', 'pending', '--pulled', pulledNp, '--json'));
     okT('시험105b 새 프로젝트 만들기는 즉시 처리 — 처리 전 new-project 글이면 sync_requested(만든 사람 · 새 프로젝트), 처리 결과가 있으면 아님',
       pN1.sync_requested === true && /이팀원 · 새 프로젝트/.test(pN1.requested_by || '') && pN1.fresh === 1 && pN2.sync_requested === false, JSON.stringify({ pN1, pN2 }));
+    // 새 자료(2026-12-09 「회의록을 첨부했는데 동기화전이라고만 떠 있어」): 마지막 동기화가 끝난 뒤(_meta.sync.finished_at) 올라온 자료 글이면 즉시 처리, 그 전에 올라온 것은 아님(반복 동기화 없음)
+    const pulledMt = path.join(tW, 'pulled105mt'); for (const c of ['posts', 'results', 'desk']) fs.mkdirSync(path.join(pulledMt, c), { recursive: true });
+    fs.writeFileSync(path.join(pulledMt, 'posts', 'u_m.json'), JSON.stringify({ items: { 'mt-1': { uuid: 'mt-1', kind: 'material', project: 'p1', text: '자료: 파일 1개', createdAt: T1, authorLabel: '박기획', attachments: [{ kind: 'file', id: 'abcdefgh12', name: '회의록.pdf' }] } } }));
+    const mtMeta = path.join(pulledMt, 'desk', '_meta.json');
+    fs.writeFileSync(mtMeta, JSON.stringify({ sync: { state: 'idle', finished_at: '2026-11-26T02:00:00.000Z' } }));
+    const pM1 = J(Q(tW, 'desk', 'pending', '--pulled', pulledMt, '--json'));
+    fs.writeFileSync(mtMeta, JSON.stringify({ sync: { state: 'idle', finished_at: '2026-11-26T03:05:00.000Z' } }));
+    const pM2 = J(Q(tW, 'desk', 'pending', '--pulled', pulledMt, '--json'));
+    okT('시험105c 새 자료는 즉시 처리 — 마지막 동기화 뒤의 자료 글이면 sync_requested(올린 사람 · 새 자료), 동기화가 끝난 뒤에는 아님',
+      pM1.sync_requested === true && /박기획 · 새 자료/.test(pM1.requested_by || '') && pM2.sync_requested === false, JSON.stringify({ pM1, pM2 }));
     // 요청한 사람마다 처리 표시(2026-11-30 Codex F6): u_a는 처리됨, 시계가 느린 u_b의 요청(T1보다 이른 시각)은 처리 표시가 없으니 요청됨 · --strict는 받은 문서 수가 다르면 판단 안 함(종료 3)
     fs.writeFileSync(path.join(pulled, 'posts', 'u_b.json'), JSON.stringify({ items: { 'sync-request': { uuid: 'sync-request', kind: 'sync-request', project: '_sync', text: '즉시 처리 요청', createdAt: '2026-11-26T02:30:00.000Z', authorLabel: '김느림' } } }));
     fs.writeFileSync(metaF, JSON.stringify({ generated_at: 'g', count: 1, sync: { state: 'idle', handled: { u_a: T1 }, handled_until: T1 } }));
