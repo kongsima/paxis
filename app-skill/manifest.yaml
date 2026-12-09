@@ -41,6 +41,7 @@ docs:
   - { src: skills/plan/references/ia-flow-check.md, out: references/plan/ia-flow-check.md, title: IA·사용자 흐름 검토 기준 — 구조 여섯 겹·흐름 다섯 가지(진입·성공·경로·분기·오류와 복귀)·흐름 형식·자체 점검, when: 기획의 화면 목록·장면·화면설계서를 만들거나 고칠 때(guide.md 다음) }
   - { src: skills/dev/SKILL.md, out: references/dev/guide.md, title: 개발 — 확정 디자인 재현·모션 구현 원칙, when: 개발(뒤따라 여는 통로) }
   - { src: skills/dev/references/motion.md, out: references/dev/motion.md, title: 모션·인터랙션 구현 — 만드는 길·출력 사양·대체 표현, when: 개발 모션 }
+  - { src: skills/dev/references/seo-geo.md, out: references/dev/seo-geo.md, title: SEO·AEO·GEO를 지켜 코딩하기 — 질문 카드·최초 HTML·구조화 데이터·직접 답·팍스지오 진단, when: "전체 사이트 구축 회차의 개발(인계 geo: true)" }
 
 # 넣지 않는 원본과 이유(앱 스킬 합격 시험 A4·A5가 확인)
 exclude:

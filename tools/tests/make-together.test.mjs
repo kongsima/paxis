@@ -137,8 +137,8 @@ const filesOf = (root, rel, skip = []) => /* make-together 5: ③ 대기열 버�
 //  1A~4단계 장(201~279)은 같은 프로젝트 p1 상태를 이어 쓰므로 고른 번호가 든 장까지 처음부터 돌고 멈춘다(앞 장 결과도 함께 나옴).
 //  6단계 장(280~299)은 자기 프로젝트 p6을 따로 만들어 공통 준비만 있으면 혼자 돈다 — 6단계 번호만 고르면 1A~4단계를 건너뛴다. 7 장(320~339 — 클베 전 구축)도 같은 방식(p7).
 const ONLY = String(process.env.PAXIS_ONLY || '').split(/[,\s]+/).map((x) => parseInt(x, 10)).filter(Number.isFinite);
-const chapterOf = (n) => (n === 207 || (n >= 213 && n <= 230) ? 2 : n >= 201 && n <= 212 ? 1 : n >= 231 && n <= 250 ? 3 : n >= 251 && n <= 279 ? 4 : n >= 280 && n <= 299 ? 6 : n >= 300 && n <= 319 ? 7 : n >= 320 && n <= 339 ? 8 : n >= 340 && n <= 349 ? 9 : n >= 350 && n <= 369 ? 10 : 0);
-{ const bad = ONLY.filter((n) => !chapterOf(n)); if (bad.length) { console.log(`✖ 이 영역에 없는 시험 번호: ${bad.join(', ')} (201~369)`); console.log('@@RESULT ' + JSON.stringify({ area: 'make-together', pass: 0, fail: 1, skip: 0 })); process.exit(1); } }
+const chapterOf = (n) => (n === 207 || (n >= 213 && n <= 230) ? 2 : n >= 201 && n <= 212 ? 1 : n >= 231 && n <= 250 ? 3 : n >= 251 && n <= 279 ? 4 : n >= 280 && n <= 299 ? 6 : n >= 300 && n <= 319 ? 7 : n >= 320 && n <= 339 ? 8 : n >= 340 && n <= 349 ? 9 : (n >= 350 && n <= 369) || n === 381 ? 10 : 0); // 381 = GEO 기본 적용(2026-12-09, 장 10 번호가 다 차서 뒤 번호)
+{ const bad = ONLY.filter((n) => !chapterOf(n)); if (bad.length) { console.log(`✖ 이 영역에 없는 시험 번호: ${bad.join(', ')} (201~369·381)`); console.log('@@RESULT ' + JSON.stringify({ area: 'make-together', pass: 0, fail: 1, skip: 0 })); process.exit(1); } }
 const SEQ_LAST = ONLY.length ? Math.max(0, ...ONLY.map(chapterOf).filter((c) => c <= 4)) : 4; // 1A~4단계 장 중 어디까지 돌까(0 = 돌지 않음)
 const RUN6 = !ONLY.length || ONLY.some((n) => chapterOf(n) === 6);
 const RUN7 = !ONLY.length || ONLY.some((n) => chapterOf(n) === 7); // 7단계 리허설 수정 장(300~319) — 자기 프로젝트 p7(·혼자 쓰기 s7)
@@ -2393,6 +2393,8 @@ if (a.op === 'conf') console.log('@@' + JSON.stringify({ design: C.currentConfir
 if (a.op === 'sum') console.log('@@' + JSON.stringify(S.twoConfirmSummary(a.dir)));
 if (a.op === 'rs') console.log('@@' + JSON.stringify(S.roundState(a.dir)));
 if (a.op === 'rd') console.log('@@' + JSON.stringify(S.readRounds(a.dir)));
+if (a.op === 'cr') console.log('@@' + JSON.stringify(S.currentRound(a.dir)));
+if (a.op === 'hog') console.log('@@' + JSON.stringify(C.listHandoffs(a.dir).map((h) => ({ id: h.id, round: h.round, purpose: h.purpose || null, geo: h.geo === true }))));
 `);
   let sp10N = 0; const sp10 = (arg) => { const f = path.join(R, `sp10-${++sp10N}.json`); fs.writeFileSync(f, JSON.stringify(arg)); const r = spawnSync(process.execPath, [SP10, LIB, f], { encoding: 'utf8', timeout: 120000, env: { ...process.env, PAXIS_TEAM_DIR: TD, PAXIS_GH_DRY: '1', PAXIS_ACTOR_GITHUB: arg.actor || 'kim' } }); const line = String(r.stdout || '').split('\n').find((x) => x.startsWith('@@')); let v = null; try { v = line ? JSON.parse(line.slice(2)) : null; } catch { v = null; } return v === null ? { _err: o(r).slice(-800) } : v; };
   const qOf10 = (D, id) => rY10(path.join(D, 'queue', `${String(id).replace(/[^A-Za-z0-9_~-]/g, '_')}.yaml`));
@@ -2465,7 +2467,8 @@ if (a.op === 'rd') console.log('@@' + JSON.stringify(S.readRounds(a.dir)));
 
   // 시험353 「2차 작업 시작」(팀원 누구나): 수정 사항 원문 + 추가 화면(기획에 없거나 이미 있는 화면은 뺌) · 같은 요청은 한 번 · 2차 범위 판정 · 2차에는 서브 고르기 막힘
   const NOTE10 = '메인 배너 문구를 「안심」 중심으로\n서브 사진 톤 밝게';
-  P10('u_lee', 'p10rs2', 'round-start', { project: 'p10', text: NOTE10, screens: ['SCR-03', 'SCR-06', 'SCR-02', 'SCR-99'], n: 2 }); const s4 = SY(); feed(s4); const rrs2 = s4.res('u_lee', 'p10rs2') || {};
+  // 2차 목적: 전체 사이트 구축(GEO 기본 적용 — 시험381)
+  P10('u_lee', 'p10rs2', 'round-start', { project: 'p10', text: NOTE10, screens: ['SCR-03', 'SCR-06', 'SCR-02', 'SCR-99'], n: 2, purpose: 'site' }); const s4 = SY(); feed(s4); const rrs2 = s4.res('u_lee', 'p10rs2') || {};
   const s5 = SY(); feed(s5); const rds = sp10({ op: 'rd', dir: D }); const R2 = (Array.isArray(rds) ? rds : [])[0] || {};
   const na3 = sp10({ op: 'na', dir: D, screen: 'SCR-03', purpose: 'rest', base: v2.id }); const na4 = sp10({ op: 'na', dir: D, screen: 'SCR-04', purpose: 'rest', base: v2.id });
   P10('u_lee', 'p10s4', 'proposal-subs', { project: 'p10', op: 'add', screen: 'SCR-04' }); const s6 = SY(); feed(s6); const rs4 = s6.res('u_lee', 'p10s4') || {};
@@ -2554,6 +2557,25 @@ if (a.op === 'rd') console.log('@@' + JSON.stringify(S.readRounds(a.dir)));
     const okCt = ct === null || (/고객 컨펌 단계 없음/.test(ct) && /회차마다 인계 manifest/.test(ct));
     if (ct === null) skipN++;
     okT('시험358 절차 연결: design 0.21.0(S6 1차 서브/추가 화면, S7 회차) · teamdesk 0.22.0(round-start·고객 컨펌 단계 없음·queue.md 추가 화면) · dev 0.5.0(「준비 중」·서지 게시) · deploy 0.2.0(기본 모드 --stage-version) · proposal-deck 0.5.0 · 예약 지시문 5-4 회차 · 플러그인 0.41.0 · 계약 C5·C13 바뀜(문서가 있으면)', okDocs && okCt, JSON.stringify({ okDocs, okCt, pv: pj.version }));
+  // 시험381 GEO 기본 적용(2026-12-09 담당자 결정 — reviews/REV-geo-20261209 F1): 2차 「작업 시작」 목적 = 전체 사이트 구축 → 회차 기록 purpose site
+  //  → 그 회차 인계(H-002)에 geo: true 고정(1차 H-001에는 없음) → 현황 work.two.round purpose·geo → 3차는 「제안 수정」을 보내도 이어받음(site·GEO)
+  //  · 팀데스크(목적 선택·GEO 배지·진단 요청문) · dev 스킬 입구(인계 geo → references/seo-geo.md, 없으면 멈춤) · 제작 가이드 · 앱 스킬 목록
+  { const hog = sp10({ op: 'hog', dir: D }) || []; const h1g = hog.find((h) => h.id === 'H-001') || {}; const h2g = hog.find((h) => h.id === 'H-002') || {};
+    const crB = sp10({ op: 'cr', dir: D }) || {};
+    P10('u_lee', 'p10rs3', 'round-start', { project: 'p10', text: '3차 문구 수정', screens: [], n: 3, purpose: 'revise' }); const s3g = SY(); feed(s3g); const rr3 = s3g.res('u_lee', 'p10rs3') || {};
+    const rd3 = sp10({ op: 'rd', dir: D }) || []; const R3 = [].concat(rd3).find((r) => r.n === 3) || {}; const crC = sp10({ op: 'cr', dir: D }) || {}; const sumG = sp10({ op: 'sum', dir: D }) || {};
+    const rd = (...p) => { try { return fs.readFileSync(path.join(LIB, ...p), 'utf8'); } catch { return ''; } }; const ver = (x) => (String(x).match(/^version: (\S+)$/m) || [])[1];
+    const dvS = rd('skills', 'dev', 'SKILL.md'); const guide = rd('skills', 'dev', 'references', 'seo-geo.md'); const man = YAML.parse(rd('app-skill', 'manifest.yaml') || '{}') || {};
+    const okTd = /name="tw-purpose" value="site" required/.test(td10) && /name="tw-purpose" value="revise" required/.test(td10) && /purpose: c\.purpose/.test(td10) && /GEO 기본 적용/.test(td10) && /GEO 진단 요청문 복사/.test(td10) && /R\.geo && !S\.deploy\.dry/.test(td10);
+    const okSk = vge(ver(dvS), '0.7.0') && /references\/seo-geo\.md/.test(dvS) && /geo: true/.test(dvS) && /없으면 멈추고/.test(dvS)
+      && /최초 HTML/.test(guide) && /JSON-LD/.test(guide) && /질문 카드/.test(guide) && /팍스지오/.test(guide) && /dry-run/.test(guide) && !/C:\//.test(guide)
+      && [].concat(man.docs || []).some((x) => x && x.src === 'skills/dev/references/seo-geo.md');
+    okT('시험381 GEO 기본 적용: 2차 목적 전체 사이트 구축 → 회차 purpose site · 인계 H-002 geo 고정(H-001 없음) · 현황 round purpose·geo · 3차는 제안 수정을 보내도 site 이어받음 · 팀데스크 목적 선택·GEO 배지·진단 요청문 · dev 0.7.0 입구 → seo-geo.md(멈춤) · 가이드 · 앱 스킬 목록',
+      R2.purpose === 'site' && h1g.id === 'H-001' && h1g.geo === false && h2g.id === 'H-002' && h2g.geo === true && h2g.purpose === 'site' && crB.n === 2 && crB.geo === true && crB.purpose === 'site'
+      && rr3.status === 'recorded' && /GEO 기본 적용/.test(rr3.note || '') && R3.purpose === 'site' && crC.n === 3 && crC.geo === true && sumG.round && sumG.round.geo === true && sumG.round.purpose === 'site'
+      && okTd && okSk,
+      JSON.stringify({ R2p: R2.purpose, hog, crB, rr3, R3p: R3.purpose, crC: [crC.n, crC.purpose, crC.geo], sumR: sumG.round, okTd, okSk, dv: ver(dvS) }).slice(0, 2400));
+  }
   }
 }
 

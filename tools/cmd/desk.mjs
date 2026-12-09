@@ -906,7 +906,7 @@ export async function deskSyncLocked(dir, a, { cfgPath, cfg, base, abs, work, pu
         if (r.empty) { put('recorded', r.note); continue; }
         const pg = batchProgress(pdir, readBatch(pdir, x.key)); put(pg.state === 'done' ? 'recorded' : pg.state === 'stopped' ? 'held' : 'received', pg.line, { batch: { id: x.key, total: pg.total, done: pg.done, state: pg.state } }); continue; }
       // 2026-12-02 설계 docs/paxis-flow-first-delivery.md 2차: 「N차 작업 시작」은 팀원 누구나(담당자 승인 없음) — 수정 사항 원문 + 추가 화면
-      if (x.kind === 'round-start') { const r = roundStart(pdir, { text: typeof x.text === 'string' ? x.text : '', screens: [].concat(x.screens || []).map(String).filter((y) => /^[A-Za-z0-9_-]{1,40}$/.test(y)), by: nameOf(x), account: x.authorId, req: x.key, at: x.createdAt || null }); put(r.ok ? 'recorded' : 'held', r.note, r.rec ? { round: r.rec.n } : {}); continue; }
+      if (x.kind === 'round-start') { const r = roundStart(pdir, { text: typeof x.text === 'string' ? x.text : '', screens: [].concat(x.screens || []).map(String).filter((y) => /^[A-Za-z0-9_-]{1,40}$/.test(y)), by: nameOf(x), account: x.authorId, req: x.key, at: x.createdAt || null, purpose: x.purpose === 'site' ? 'site' : x.purpose === 'revise' ? 'revise' : null }); put(r.ok ? 'recorded' : 'held', r.note, r.rec ? { round: r.rec.n } : {}); continue; }
       // 고객 컨펌 단계는 없어짐(2026-12-02 담당자 「고객컨펌의 단계 자체가 불필요해」) — 예전 화면에서 온 글은 기록하지 않고 알림
       if (x.kind === 'proposal-confirm' || CLIENT_RESULTS[x.kind]) { put('held', '제안 확정·고객 컨펌 단계는 없어졌습니다 — 고객 컨펌은 P.AXIS 밖에서 받고, 고칠 것은 서지 게시 뒤 「2차 작업 시작」에 붙여 넣습니다.'); continue; }
       // 서브 고르기·멈추고 반영·이어서 만들기는 프로젝트 팀원 누구나(2026-12-02 담당자 「지정한 팀원들 누구나 자유롭게」) — 막는 것은 도구 판정(회차·범위·계보)

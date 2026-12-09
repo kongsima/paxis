@@ -356,7 +356,7 @@ export function handoffEnsure(dir, m, { by = null } = {}) {
   const screens = need.map((sc) => { const xs = shots.filter((x) => String(x.screen) === sc); const html = screenHtmlFor(m.files, sc); return { screen: sc, version: m.id, shots: xs.map((x) => ({ shot: x.shot || path.basename(String(x.file)), sha256: fileOf(x.file)?.sha256 || null })), source: html ? { path: html.path, sha256: html.sha256 } : null }; });
   const scenes = (lb.files || []).find((f) => f.path === 'scenes.yaml'); const protos = (m.files || []).filter((f) => /prototype/i.test(f.path)).map((f) => ({ file: f.path, sha256: f.sha256 }));
   const n = listHandoffs(dir).reduce((mx, h) => Math.max(mx, Number(String(h.id).slice(2))), 0) + 1; const id = `H-${String(n).padStart(3, '0')}`;
-  const body = { id, design_version: m.id, design_sha256: m.sha256, plan: { version: plan, sha256: pm ? pm.sha256 : m.upstream.sha256 }, bundle: { id: lb.id, sha256: lb.sha256 }, round: R.n, scope: R.screens, prev_handoff: prevH ? { id: prevH.id, sha256: prevH.sha256 || null } : null, screens, scenes: scenes ? { sha256: scenes.sha256 } : null, prototypes: protos, checks: { id: g.id, sha256: g.hash, gate: 'confirm', rules: GATE_RULES }, created_at: now() };
+  const body = { id, design_version: m.id, design_sha256: m.sha256, plan: { version: plan, sha256: pm ? pm.sha256 : m.upstream.sha256 }, bundle: { id: lb.id, sha256: lb.sha256 }, round: R.n, ...(R.purpose ? { purpose: R.purpose } : {}), ...(R.geo ? { geo: true } : {}), scope: R.screens, prev_handoff: prevH ? { id: prevH.id, sha256: prevH.sha256 || null } : null, screens, scenes: scenes ? { sha256: scenes.sha256 } : null, prototypes: protos, checks: { id: g.id, sha256: g.hash, gate: 'confirm', rules: GATE_RULES }, created_at: now() };
   body.sha256 = crypto.createHash('sha256').update(JSON.stringify({ ...body, created_at: undefined })).digest('hex');
   const hd = path.join(handoffsDir(dir), id); fs.mkdirSync(hd, { recursive: true }); writeYaml(path.join(hd, 'manifest.yaml'), body, '# 디자인 인계 manifest(S7) — 디자인 확정 때 만든 불변 기록(회차마다 하나 — round·scope·prev_handoff). 개발 접수·dev fidelity·서지 게시가 이것을 기준으로 함');
   return { ok: true, id, checks: body.checks };
@@ -3147,11 +3147,14 @@ export function twoPlan(dir) {
 export const roundsFile = (dir) => path.join(dir, 'work', 'rounds.yaml');
 const ROUNDS_HEAD = '# 작업 회차(2차부터) — 팀데스크 「N차 작업 시작」을 동기화가 씁니다. 수정 사항은 붙여 넣은 원문 그대로. 손으로 고치지 않습니다.';
 export function readRounds(dir) { let y = null; try { y = readYaml(roundsFile(dir), null); } catch { y = null; } return [].concat((y && y.rounds) || []).filter((r) => r && Number(r.n) >= 2).sort((a, b) => Number(a.n) - Number(b.n)); }
+export const ROUND_PURPOSES = { revise: '제안 수정', site: '전체 사이트 구축' };
+// 회차 n의 GEO 적용 — 1차는 언제나 끔. 그 회차까지 「전체 사이트 구축」이 한 번이라도 있었으면 켬(이어받음). 목적이 없는 예전 기록은 제안 수정
+export function roundGeo(dir, n, RS0 = null) { if (Number(n) < 2) return false; return (RS0 || readRounds(dir)).some((r) => Number(r.n) <= Number(n) && r.purpose === 'site'); }
 export function currentRound(dir) {
   const T = twoPlan(dir); const RS = readRounds(dir); const last = RS[RS.length - 1];
-  if (!last) return { n: 1, screens: T.set, add: [], base: [], notes: null, by: null, at: null, from: null };
+  if (!last) return { n: 1, screens: T.set, add: [], base: [], notes: null, by: null, at: null, from: null, purpose: null, geo: false };
   const inPlan = (s) => T.screens.includes(s); const base = [].concat(last.base || []).map(String); const add = [].concat(last.add || []).map(String).filter(inPlan);
-  return { n: Number(last.n), screens: [...new Set([...base.filter(inPlan), ...add])], add, base, notes: last.notes || null, by: last.by || null, at: last.at || null, from: last.from || null };
+  return { n: Number(last.n), screens: [...new Set([...base.filter(inPlan), ...add])], add, base, notes: last.notes || null, by: last.by || null, at: last.at || null, from: last.from || null, purpose: last.purpose === 'site' ? 'site' : 'revise', geo: roundGeo(dir, last.n, RS) };
 }
 export function deploysOf(dir) { let y = null; try { y = readYaml(path.join(dir, 'deployments.yaml'), null); } catch { y = null; } return [].concat((y && y.deployments) || []).filter(Boolean); }
 export const publishForbidden = (dir) => (((readYaml(path.join(dir, 'project.yaml'), {}) || {}).publish) || {}).public === 'forbidden';
@@ -3165,7 +3168,8 @@ export function roundState(dir, R0 = null) {
   return { n: R.n, design, dev, deploy: dep ? { id: dep.id, url: dep.url, at: dep.at, by: dep.by || null, version: dep.version, dry: dep.status === 'dry-run' } : null, forbidden, handoff: lh ? lh.id : null, dev_version: dev ? vc.version : null, can_next: !!(dev && (dep || forbidden)) };
 }
 // 「N차 작업 시작」 — 지금 회차를 서지 게시까지(공개 금지 프로젝트는 개발 확정까지) 마쳤을 때만. 수정 사항은 원문 그대로, 추가 화면은 기획에 있고 앞 회차 인계에 없는 것만. 같은 글(req)은 한 번만
-export function roundStart(dir, { text = '', screens = [], by = null, account = null, req = null, at = null }) {
+//  목적(purpose): revise 제안 수정 | site 전체 사이트 구축 — 이미 GEO가 켜진 뒤면 전체 사이트 구축으로 이어받음. 목적 없이 온 글(예전 팀데스크)은 제안 수정
+export function roundStart(dir, { text = '', screens = [], by = null, account = null, req = null, at = null, purpose = null }) {
   const T = twoPlan(dir); if (!T.plan) return { ok: false, note: '기획이 아직 확정되지 않았습니다.' };
   const all = readRounds(dir); const dupR = req ? all.find((r) => r.req === req) : null; if (dupR) return { ok: true, dup: true, rec: dupR, note: `이미 ${dupR.n}차 작업을 시작했습니다.` };
   const R = currentRound(dir); const S = roundState(dir, R);
@@ -3173,9 +3177,10 @@ export function roundStart(dir, { text = '', screens = [], by = null, account = 
   const notes = String(text || '').trim().slice(0, 8000); const lh = latestHandoff(dir); const base = lh ? (lh.screens || []).map((x) => String(x.screen)) : R.screens;
   const add = [...new Set([].concat(screens || []).map(String))].filter((s) => T.screens.includes(s) && !base.includes(s));
   if (!notes && !add.length) return { ok: false, note: '수정 사항을 붙여 넣거나 추가할 화면을 하나 이상 골라 주세요.' };
-  const rec = { n: R.n + 1, notes: notes || null, add, base, from: { round: R.n, handoff: lh ? { id: lh.id, sha256: lh.sha256 || null } : null, dev: S.dev_version, deploy: S.deploy ? S.deploy.id : null }, by, account, at: at || now(), ...(req ? { req } : {}) };
+  const pp = R.geo ? 'site' : purpose === 'site' ? 'site' : 'revise';
+  const rec = { n: R.n + 1, purpose: pp, notes: notes || null, add, base, from: { round: R.n, handoff: lh ? { id: lh.id, sha256: lh.sha256 || null } : null, dev: S.dev_version, deploy: S.deploy ? S.deploy.id : null }, by, account, at: at || now(), ...(req ? { req } : {}) };
   fs.mkdirSync(path.dirname(roundsFile(dir)), { recursive: true }); writeYaml(roundsFile(dir), { rounds: [...all, rec] }, ROUNDS_HEAD);
-  return { ok: true, rec, note: `${rec.n}차 작업을 시작했습니다 — 수정 사항 ${notes ? '있음' : '없음'} · 추가 화면 ${add.length}개${add.length ? `(${add.join(', ')})` : ''}` };
+  return { ok: true, rec, note: `${rec.n}차 작업을 시작했습니다(${ROUND_PURPOSES[pp]}${pp === 'site' ? ' — GEO 기본 적용' : ''}) — 수정 사항 ${notes ? '있음' : '없음'} · 추가 화면 ${add.length}개${add.length ? `(${add.join(', ')})` : ''}` };
 }
 // 지금 디자인의 앞머리 — 마지막 기준 시안과 그 계보에서 가장 최근 버전(나머지 화면·대표 서브가 붙는 곳)
 export function designHead(dir, vs0 = null) {
@@ -3408,7 +3413,7 @@ export function twoConfirmSummary(dir) {
   const tail = ` → 디자인 확정${S.design ? ' ✓' : ''} → 개발${S.dev ? ' ✓' : ''} → ${S.forbidden ? '서지 게시 안 함(공개 금지)' : `서지 게시${S.deploy ? ' ✓' : ''}`}`;
   const what = R.n === 1 ? `메인 ${T.main && have.has(T.main) ? '✓' : '…'}${T.subs.length ? ` · 서브 ${subsHave}/${T.subs.length}` : ' · 서브 없음(선택)'}` : [R.notes ? '수정 사항' : '', R.add.length ? `추가 화면 ${addHave}/${R.add.length}` : ''].filter(Boolean).join(' · ');
   const props = listProposals(dir);
-  return { engaged, flow: 'delivery', stage, line: `${R.n}차: ${what}${tail}`, round: { n: R.n, screens: R.screens, add: R.add, base: R.base, notes: R.notes ? String(R.notes).slice(0, 2000) : null, by: R.by, at: R.at }, state: S,
+  return { engaged, flow: 'delivery', stage, line: `${R.n}차: ${what}${tail}`, round: { n: R.n, screens: R.screens, add: R.add, base: R.base, notes: R.notes ? String(R.notes).slice(0, 2000) : null, by: R.by, at: R.at, purpose: R.purpose || null, geo: !!R.geo }, state: S,
     plan: T.plan.version, screens: T.screens, names: planScreenNames(dir, T.plan.version), main: T.main, subs: T.subs, heavy: T.subs.length > PROPOSAL_SUBS_HEAVY, head: head ? head.id : null, have: [...have], scope: R.screens, rest: T.screens.filter((s) => !R.screens.includes(s)), allowed,
     batch: bp, final: { ok: true }, ...(props.length ? { history: { proposals: props.map((p) => p.id) } } : {}) };
 }

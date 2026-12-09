@@ -1,6 +1,6 @@
 {
   "name": "paxis",
-  "version": "0.55.1",
+  "version": "0.55.2",
   "description": "P.AXIS — PULIP AX Integrated System. 단계별 공용 명령(스킬)과 검사·기록 도구",
   "author": { "name": "PULIP" }
 }

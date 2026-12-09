@@ -1,7 +1,7 @@
 ---
 name: dev
 description: P.AXIS 5단계 공용 명령. 승인된 요구사항·화면·디자인(토큰 CSS)으로 구현 방식을 정하고, 구현·테스트를 기록하며, 모든 요구사항에 유형별 검증 근거(verification.yaml)를 남겨 검증 리포트와 승인 묶음 초안까지 만든다. P.AXIS 프로젝트 폴더에서 "개발", "구현", "검증 리포트", "테스트 근거", "/dev"를 요청받으면 사용한다. 기본 모드(디자인 체계 3판)는 최종 인계 manifest로 구현하고, 운영용 모션·인터랙션·WebGL을 장면표대로 구현하며, dev fidelity·design lint·기술 검수 결과(dev/checks.json)와 디자인 리드의 구현 결과 확인(D4)을 거쳐 확정한다.
-version: 0.6.8
+version: 0.7.0
 ---
 
 # /dev — 개발과 검증 (P.AXIS 5단계)
@@ -20,6 +20,7 @@ version: 0.6.8
 <!-- /pc-only -->
 
 ### D1. 구현 계획
+- **SEO·AEO·GEO(전체 사이트 구축 회차부터 — 2026-12-09 담당자 결정)**: 인계 manifest에 `geo: true`가 있으면 **먼저 `references/seo-geo.md`를 읽고 그대로 따른다**(파일이 없으면 멈추고 알린다). 화면을 만들기 전에 `dev/seo-pages.yaml`(운영 도메인·페이지 주소·질문 카드·JSON-LD 유형 — 앞 회차 화면 포함 모든 화면)을 정하고, 코딩은 그 기준(최초 HTML에 본문·고유 title·description·canonical·robots·sitemap·화면과 같은 값의 JSON-LD·첫 부분의 직접 답)으로 한다. 1차 제안과 「제안 수정」 회차(`geo` 없음)에는 적용하지 않는다. 검사·진단은 팍스지오가 한다(서지 게시 뒤 — 참고 문서 7절).
 - **개발 보드 카드**(2026-12-07): 「디자인 확정 인계」(`dv-input`)는 인계 manifest 범위 그대로, 「기술 기준」(`dv-stack` — 사이트 형식·호스팅·지원 브라우저·기기·첫 로딩 용량)은 `dev/run.json`의 `stack`으로, 「장면별 모션」(`dv-motion` — 장면마다 만드는 길 css·실시간·미리 렌더링 영상, 시작, 기술, 모바일, 움직임 줄이기·재생 실패 대체, 출력 사양)은 장면별 `spec.yaml`과 `references/motion.md`의 만드는 길로 옮긴다. 「확인 필요」(직접 적은 기술·빈 사양)로 온 줄은 정한 값과 이유를 보고에 적는다.
 - 화면마다 manifest의 확정 이미지·원본 HTML을 기준으로, 기준 묶음의 `tokens.css`·`components.yaml`(사용 지침)·`DESIGN.md`를 먼저 읽는다.
 - 장면표(`scenes.yaml`)가 있으면 아래 「모션·인터랙션 구현」의 만드는 길을 정한다. 장면표가 없으면 모션은 상태 변화(호버·포커스 등)만, 디자인의 상태 견본대로.
@@ -37,6 +38,7 @@ node PAXIS tokens check --files <CSS·HTML> --dims
 node PAXIS design lint --files <HTML들> --mode post --bundle <B-…>     # 넘침·잘림·글꼴·대비·컴포넌트 우회·토큰
 ```
 - 모션이 있으면 기술 검수(M-01~M-08·C-08, `paxis motion check`), 접근성.
+- **GEO가 처음 켜진 개발본**(앞 인계에 `geo`가 없고 이번 인계에 `geo: true`)은 앞 회차에서 가져온 화면까지 모두 `references/seo-geo.md`대로 고치고 자기 점검(6절 — `dev/checks.json`의 `seo_geo`)도 모든 화면으로 한다. 아래 「바뀐 것만」으로 줄이지 않는다. robots·sitemap·title 중복·내부 링크는 회차마다 전체를 다시 본다.
 - **바뀐 것만 골라 검사**(2026-12-08 — 설계 `C:/P.AXIS/docs/paxis-plan-dev-cards.md` 10절): 고쳐 낸 개발 버전이면 먼저 `node PAXIS dev changed --version <새 버전>`으로 앞 개발 버전과 비교한다 — 바뀐·새 화면과 다시 볼 파일 목록(`design lint --files`·`tokens check --files`에 그대로)을 보여 준다. 화면 재현은 `dev fidelity --version <새 버전> --since --out dev/fidelity.json`: 같은 인계·같은 폭·같은 허용 오차로 대조한 앞 버전 기록(`dev/fidelity.json`)이 있고 공통 파일(CSS·JS·자산)이 그대로면, HTML이 같은 화면은 앞 결과를 이어 쓴다(`carried_from`).
   이어 쓰려면 앞 기록이 **그 파일로 대조한 것**이어야 한다 — 대조 기록에 화면마다 대조한 파일(`dev_file`·`dev_sha256`)과 공통 파일 지문(`shared_sha256`)이 남고, 앞 버전 파일과 맞지 않거나 이 칸이 없는 예전 기록이면 다시 대조한다.
   그러니 **화면을 고쳤으면 `dev/fidelity.json`을 다시 만든 뒤** 버전에 넣는다. 화면은 묶음 맨 위 HTML만이고, 하위 폴더 HTML(머리글 조각 등)은 공통 파일로 센다. 공통 파일이 바뀌었거나 앞 기록이 맞지 않으면 도구가 이유를 알리고 모든 화면을 대조한다. 이어 쓴 결과도 `dev/checks.json`의 `fidelity.result`에 그대로 합쳐 적는다. 다른 항목(lint·tokens check·a11y·flows)도 바뀐 화면만 다시 돌렸으면, 그대로인 화면은 앞 버전 결과를 근거로 적고 지어내지 않는다. 화면 재현 기록 `dev/fidelity.json`은 버전에 함께 넣는다(다음 버전이 이어 쓰는 근거).

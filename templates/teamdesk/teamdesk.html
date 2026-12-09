@@ -920,7 +920,6 @@
   .wk-ws { padding-bottom: calc(var(--size-touch) + 64px); }
   .wk-ws-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding-top: 24px; font-size: 14px; font-weight: 500; letter-spacing: .4px; color: var(--color-text-secondary); }
   .wk-ws-crumb a { color: inherit; text-decoration: none; } .wk-ws-crumb a:hover { color: var(--color-text-primary); }
-  .wk-ws-crumb .wk-ws-classic { margin-left: auto; font-size: 12px; text-decoration: underline; }
   .wk-ov { display: grid; gap: 20px; padding: 16px 0 28px; border-bottom: 1px solid var(--color-border); }
   .wk-ov .wk-cover { width: 100%; max-width: 275px; aspect-ratio: 275 / 170; border-radius: 12px; }
   .wk-ov-eb { margin: 0; font-size: 12px; letter-spacing: 1.8px; color: var(--tpl-meta, var(--color-text-secondary)); }
@@ -3308,7 +3307,25 @@
   const setModel = (v) => { WK_MODEL.v = MODEL_ID[v] ? v : ''; try { localStorage.setItem('paxis-model', WK_MODEL.v); } catch { /* 저장이 막힌 화면이면 이번 창에서만 */ } };
   const modelPick = (where) => `<label class="wk-model">사용할 모델 <select data-wkmodel aria-describedby="wk-model-d">${MODEL_KO.map(([v, l]) => `<option value="${v}"${myModel() === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label><p class="desk-sub" id="wk-model-d">${where === 'team' ? '담당자 PC가 이 요청을 이 모델로 만듭니다. 기본은 담당자 PC의 기본 모델입니다.' : '내 Claude가 이 모델로 만듭니다. 고를 수 없는 모델이면 기본 등급으로 만듭니다.'} 고른 것은 다음에도 그대로 씁니다.</p>`;
   const withModel = (o = {}) => { const m = myModel(); return m ? { ...o, model: MODEL_ID[m] } : o; };
-  const wrapSample = (x) => { if (!x || typeof x !== 'function') return x; const w = (input, o) => x(input, withModel(o)); w.json = (input, o) => x.json(input, withModel(o)); if (typeof x.limits === 'function') w.limits = (...a) => x.limits(...a); return w; };
+  // 2026-12-09 담당자 「페이블로 잘 만들어지는지」: 고른 모델을 쓸 수 없으면 플랫폼이 오류 없이 등급(modelTier)으로 바꿔 답하고, 실제로 답한 모델(modelApplied)은 sample() 결과에만 있음(sample.json은 값만 돌려줌).
+  //  그래서 json도 sample()로 부르고 플랫폼과 같은 순서(전체 → 코드 블록 하나 → 첫 { 또는 [ 부터 마지막 } 또는 ] 까지)로 읽는다. 답한 모델은 결과 값에 숨은 칸(__model, JSON에 안 실림)으로 붙여 기록·완료 문구가 씀
+  const jsonLoose = (t) => { const s = String(t || '').trim(); try { return JSON.parse(s); } catch { /* 다음 */ } const f = s.match(/```(?:json)?\s*\n?([\s\S]*?)```/); if (f) { try { return JSON.parse(f[1].trim()); } catch { /* 다음 */ } }
+    const a = s.search(/[{[]/); const b = Math.max(s.lastIndexOf('}'), s.lastIndexOf(']')); if (a >= 0 && b > a) { try { return JSON.parse(s.slice(a, b + 1)); } catch { /* 없음 */ } } return undefined; };
+  const modelInfo = (r) => { const asked = myModel() || null; const applied = r && r.modelApplied ? String(r.modelApplied) : null; return { asked, asked_id: asked ? MODEL_ID[asked] : null, applied, tier: r && r.modelTierApplied ? String(r.modelTierApplied) : null }; };
+  const MODEL_NAME = { fable: 'Fable', opus: 'Opus', sonnet: 'Sonnet', haiku: 'Haiku' };
+  const TIER_KO = { complex: '깊이 생각하는 등급', default: '기본 등급', quick: '빠른 등급' };
+  // 실행 기록의 model 칸(글자) — 고른 모델이 답했으면 그 이름, 못 썼으면 바뀐 등급을 함께
+  const modelOf = (c) => (c && c.__model) || null;
+  const modelLabel = (mi) => { if (!mi) return 'Claude(팀데스크)'; const nm = mi.asked ? MODEL_NAME[mi.asked] : null; const tier = TIER_KO[mi.tier] || mi.tier || '기본 등급';
+    return nm && mi.applied ? `${nm}(${mi.applied}, 팀데스크)` : nm ? `${tier}(팀데스크 — ${nm} 쓸 수 없음)` : `${tier}(팀데스크)`; };
+  // 완료 문구 끝 한 줄 — 「사용 모델: Sonnet」(2026-12-09 담당자 「조사까지 넣을 필요가 없어」). 고른 모델을 못 썼으면 바뀐 등급과 함께
+  const modelNote = (mi) => { if (!mi) return ''; const nm = mi.asked ? MODEL_NAME[mi.asked] : null; const tier = TIER_KO[mi.tier] || '기본 등급'; return nm && mi.applied ? ` · 사용 모델: ${nm}` : nm ? ` · 사용 모델: ${tier}(${nm} 쓸 수 없음)` : ` · 사용 모델: ${tier}`; };
+  const runModel = (c) => { const mi = modelOf(c); return mi ? { model: modelLabel(mi), model_asked: mi.asked_id, model_applied: mi.applied, model_tier: mi.tier } : { model: 'Claude(팀데스크)' }; };
+  const wrapSample = (x) => { if (!x || typeof x !== 'function') return x; const w = (input, o) => x(input, withModel(o));
+    w.json = async (input, o) => { const r = await x(input, withModel(o)); const v = r && !r.truncated ? jsonLoose(r.text) : undefined;
+      if (v === undefined) throw { code: 'invalid_json', message: r && r.truncated ? '답이 길이 제한에서 끊겨 JSON을 다 받지 못했습니다' : '답에서 JSON을 읽지 못했습니다', text: r ? r.text : '' };
+      if (v && typeof v === 'object') Object.defineProperty(v, '__model', { value: modelInfo(r), enumerable: false }); return v; };
+    if (typeof x.limits === 'function') w.limits = (...a) => x.limits(...a); return w; };
   document.addEventListener('change', (e) => { const m = e.target && e.target.closest ? e.target.closest('[data-wkmodel]') : null; if (m) setModel(m.value); });
   const use = (n) => (window.claude && typeof window.claude.use === 'function' ? window.claude.use(n).then((x) => (n === 'sample' ? wrapSample(x) : x)) : Promise.resolve(null));
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => ((Math.random() * 16) | 0).toString(16)));
@@ -4939,7 +4956,7 @@
   //  모든 단계(기획·디자인·개발·내보내기)가 같은 틀: 머리(진행·지금 단계·고른 카드·검토 상태·「✧ 다음」·「내 PC Claude에서 / 담당자 PC에 맡기기」)
   //  → 칸마다 Human/AI 카드 → 누르면 카드 팝업(?pop=card:<프로젝트>:<단계>.<카드> — 이전·n/N·보드로·다음) → 아래 단계 막대.
   //  카드 몸통은 예전 단계 화면의 조각을 그대로 씀(같은 data-wk* 버튼 → 확인창 GATE_CLICK·잠금 lockBusyJobs·처리기 그대로). 카드 상태는 cardState 하나에서만.
-  //  진행은 필수 카드(+ 조건이 맞아 생긴 조건 카드)만 셈. 예전 화면은 한 버전 동안 「예전 화면으로 보기」(?classic), 합본(?merge)은 「전체 화면 작업 보기」.
+  //  진행은 필수 카드(+ 조건이 맞아 생긴 조건 카드)만 셈. 합본(?merge)은 「전체 화면 작업 보기」.
   const CARD_ST = { und: ['미결정', 'run'], ai: ['AI 제안', 'done'], chk: ['확인 필요', 'warn'], fix: ['값 확정', 'done'], rev: ['재검토', 'warn'], wait: ['예정', ''], now: ['할 차례', 'run'], run: ['진행 중', 'run'], ask: ['답변 대기', 'warn'], appr: ['승인 대기', 'warn'], held: ['보류', 'warn'], fail: ['실패·취소', 'bad'], done: ['완료', 'done'] };
   const NEED_KO = { req: '필수', opt: '선택', rep: '반복', cond: '조건' };
   const BOARD_COLS = { stage_plan: [['Brief', '과제 — 자료·RFP 주요사항'], ['Strategy', '이용 전략 — 사용자·흐름'], ['Structure', '정보 구조 — 메뉴 기준·구조 후보·IA 검토'], ['Spec', '화면 설계 — 화면·기능·기획 만들기'], ['Documents', '문서 — 제안서·IA·와이어·화면설계서·스토리보드·착수보고서'], ['Confirm', '확정']], stage_design: [['Brief', '기획·자료 정리'], ['Direction', '디자인 방향'], ['Spec', '구성·명세'], ['Explore', '후보 구현·렌더링'], ['Confirm', '확정·전달']], stage_dev: [['Baseline', '입력 확정 — 확정본·회차 범위'], ['Stack', '기술·환경 — 사이트 형태·기기'], ['Scenes', '장면·모션 — 장면마다 만드는 길'], ['Build', '구현 — 개발본 만들기'], ['Verify', '검증 — 결과 보기·고치기'], ['Release', '확정·게시']], export: [['Publish', '게시'], ['Client', '고객 확인'], ['Figma', 'Figma'], ['Report', '과정 문서']] };
@@ -5826,7 +5843,7 @@
     nav.classList.remove('hv'); nav.querySelectorAll('.hov').forEach((x) => x.classList.remove('hov')); miniTo(nav, Number(nav.style.getPropertyValue('--i')) || 0); });
   function boardView(p, s) {
     const kind = s[0]; const info = boardInfo(p, kind); const ps = popSpec(); const pre = `card:${p.key}:${kind}.`; const selId = ps.startsWith(pre) ? ps.slice(pre.length) : ''; const sel = info.cs.find((c) => c.id === selId) || null; const K = encodeURIComponent(p.key);
-    return `<div class="wk-ws" data-stage="${esc(kind)}"><p class="wk-ws-crumb"><a href="#/">Projects</a><span>/</span><a href="#/w/${K}">${esc(p.name)}</a><span>/</span>${esc(s[2])} Workspace<a class="wk-ws-classic" href="#/w/${K}/${s[1]}?classic">예전 화면으로 보기</a></p>`
+    return `<div class="wk-ws" data-stage="${esc(kind)}"><p class="wk-ws-crumb"><a href="#/">Projects</a><span>/</span><a href="#/w/${K}">${esc(p.name)}</a><span>/</span>${esc(s[2])} Workspace</p>`
       + boardHead(p, s, info, sel) + boardTools(p, kind, info) + boardCols(p, kind, info, selId) + stageBar(p, kind) + '</div>';
   }
   function mergeFull(p, s) { const K = encodeURIComponent(p.key);
@@ -5982,36 +5999,13 @@
     let after = ''; for (const li of ul.querySelectorAll('.wk-task[data-card]')) { if (li.dataset.card === id) continue; const r = li.getBoundingClientRect(); if (e.clientY > r.top + r.height / 2) after = li.dataset.card; else break; }
     await bcWrite(p, kind, 'move', { id, col: Number(ul.dataset.col) }, after, null);
   });
-  // 단계 화면: 보드(기본) · 예전 화면(?classic, 한 버전 동안) · 합본(?merge — 전체 화면 작업 보기)
+  // 단계 화면: 보드(기본) · 합본(?merge — 전체 화면 작업 보기). 예전 화면(?classic)은 12-07 「한 버전 동안」 두기로 한 임시 통로 — 2026-12-09 담당자 「왜 남겨둔거야?」로 지움
   function stageView(p, s) {
-    const q = hashQuery(); if (q.has('classic')) return stageClassic(p, s);
+    const q = hashQuery();
     if (s[0] === 'stage_plan' && q.has('merge')) return mergeFull(p, s);
     return boardView(p, s);
   }
   // ---------- 단계 카드 보드 끝
-  function stageClassic(p, s) {
-    const [kind, slug, label, sub] = s;
-    if (kind === 'export') return exportView(p);
-    const info = stageInfo(p, kind); const vs = versionsOf(p, kind); const pend = pendingMade(p, kind); const subs = pendingSubmits(p, kind); const subCards = (kind === 'stage_design' ? appUpCard(p) : '') + subs.map((x) => verCardSubmitted(p, x)).join('');
-    const back = `<p class="wk-crumb"><a href="#/">Projects</a> / <a href="#/w/${encodeURIComponent(p.key)}">${esc(p.name)}</a></p>`;
-    const open = info.open; const upLabel = STG[STG.findIndex((x) => x[0] === kind) - 1]?.[2];
-    const conf = confirmPanel(p, kind, vs);
-    const makeBox = makePair(p, kind, !!(vs.length || pend.length)) + designProgress(p, kind); // 2026-12-05: 모든 단계 같은 두 버튼(내 PC 기본 / 담당자 PC)
-    const board = kind === 'stage_design' ? designBoard(p) : ''; const dNow = kind === 'stage_design' ? designNow(p) : null;
-    const upKind = STG[STG.findIndex((x) => x[0] === kind) - 1]; const upConf = upKind ? stageInfo(p, upKind[0]).confirmed : null;
-    const recent = (T.posts || []).filter((x) => x.project === p.key && ['opinion', 'question'].includes(x.kind) && x.version && (vs.some((v) => v.id === x.version) || pend.some((m) => `m:${m.uuid}` === x.version) || /^s:SUB-/.test(String(x.version)))).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 6);
-    const tail = `<details class="wk-fold desk-card wk-mats"><summary>${kind !== 'stage_plan' && upConf ? `확정된 ${esc(upKind[2])}안 ${esc(vNo(upConf.version))} 보기` : '프로젝트 자료'}</summary>${kind !== 'stage_plan' && upKind ? `<p class="desk-sub">${esc(upKind[2])}을(를) 바꿔야 하면 ${esc(upKind[2])} 단계에서 새 버전을 만들고 다시 확정합니다. 이 단계는 확정본을 기준으로 진행합니다.</p><div class="desk-actions"><a class="desk-btn" href="#/w/${encodeURIComponent(p.key)}/${upKind[1]}">${esc(upKind[2])} 단계로 가기 →</a></div>` : ''}${materialsCard(p, kind)}</details>`;
-    return projHead(p, slug) + `<div class="wk-top wk-top--stage"><div><h2>${esc(label)}</h2><p class="desk-sub">${esc(sub)}</p></div><div class="desk-actions">${kind === 'stage_plan' && vs.length >= 2 ? `<a class="desk-btn" href="#/w/${encodeURIComponent(p.key)}/${slug}?merge">합본 만들기</a>` : ''}<a class="desk-btn" href="#/w/${encodeURIComponent(p.key)}/log">기록</a><a class="desk-btn desk-btn--primary" href="#/w/${encodeURIComponent(p.key)}/${slug}">새 보드로 보기</a></div></div>`
-      + stepsBar(p)
-      + (location.hash.includes('?merge') ? mergePanel(p, kind, vs) : '')
-      + `<div class="wk-cols wk-cols--main wk-stage"><div>`
-      + `<section class="desk-card wk-now" aria-label="지금 할 일"><h2>지금 할 일</h2>${stageStatusHtml(p, kind)}${rebaseHtml(p, kind, vs)}${dNow || nowHint(p, kind, vs, pend)}${makeBox}</section>${kind === 'stage_dev' ? roundDevCard(p) : ''}${kind === 'stage_plan' ? docToolCard(p) : ''}`
-      + (board ? `${subCards ? `<section class="desk-card" aria-label="제출됨"><h2>제출됨 <span class="desk-count">${subs.length}</span></h2><ul class="wk-vers">${subCards}</ul></section>` : ''}${board}<details class="wk-fold desk-card"><summary>모든 버전 ${vs.length + pend.length}개</summary>${vs.length || pend.length ? `<ul class="wk-vers">${pend.map((x) => verCardPending(p, x)).join('')}${vs.map((v) => verCard(p, v)).join('')}</ul>` : ''}</details>${tail}</div>` : '')
-      + (board ? '' : `<section class="desk-card"><h2>버전 <span class="desk-count">${vs.length + pend.length + subs.length}</span></h2>${vs.length || pend.length || subs.length ? `<ul class="wk-vers">${subCards}${pend.map((x) => verCardPending(p, x)).join('')}${vs.map((v) => verCard(p, v)).join('')}</ul>` : empty(open ? '아직 버전이 없습니다.' : `${upLabel} 확정 뒤 열립니다.`)}${vs.length ? `<p class="desk-sub">버전을 열어 의견을 달고 「이어서 수정」·「내 버전 만들기」를 누르십시오.</p>` : ''}${kind === 'stage_design' ? (designBase(p) ? `<p class="desk-sub">${wbadge('기준 시안', 'success')} ${esc(vNo(designBase(p).version))} — 최신 버전을 열어 「다음 화면 만들기」로 남은 화면을 하나씩 만듭니다.</p>` : `<p class="desk-sub">순서: 메인 + 서브 1종 → 의견·이어서 수정 → 디자인 확정 권한자가 「기준 시안으로 정하기」 → 「다음 화면 만들기」로 나머지 → 디자인 확정</p>`) : ''}</section>`
-      + `<section class="desk-card"><h2>최근 의견</h2>${recent.length ? `<ul class="wk-list">${recent.map((x) => `<li><b>${esc(nmOf(x.authorId, x.authorLabel))}</b> → ${esc(x.version)}${x.target ? ` · ${esc(x.target)}` : ''} · “${esc(String(x.text).slice(0, 120))}”</li>`).join('')}</ul>` : `<p class="desk-sub">아직 의견이 없습니다.</p>`}</section>${tail}</div>`)
-      + `<aside><section class="desk-card wk-confirm">${conf}</section></aside></div>`
-      + (kind === 'stage_design' && boardDocs()[p.key] ? `<details class="wk-fold desk-card" open><summary>방향 비교 — 후보·추천·참고 자료 위 의견</summary>${views.board(p.key, true)}</details>` : '');
-  }
   // ---- 기획 문서 「내 PC에서 만들기 / 담당자 PC에 맡기기」(2026-12-07 docs/paxis-plan-docs-mine.md 1차 — 디자인과 같은 짝) 시작
   //  내 PC 길: 여기서 바로(내 Claude가 팀데스크 안에서 내용 JSON을 씀) · Claude 앱 · 내 PC Claude Code(둘 다 만든 내용 JSON을 「만든 문서 올리기」에 붙여 넣음)
   //  어느 길이든 글 doc-made(내용은 자산) → 담당자 동기화가 doc plan make와 같은 함수로 검사·번호(1차·2차)·그리기 → 문서 목록. 담당자 PC 길은 지금 대기열 그대로
@@ -6160,9 +6154,9 @@
         if (!Array.isArray(c.basis.materials) || !c.basis.materials.length) c.basis.materials = m.inputs.map((x) => String(x.name).slice(0, 160)).slice(0, 20);
         if (part.length) c.assumptions = [...(Array.isArray(c.assumptions) ? c.assumptions : []), `일부만 읽은 자료가 있습니다: ${part.join(', ')}`.slice(0, 300)].slice(-20); }
       const bad = docLocalCheck(kind, c); if (bad) throw new Error(bad); docPhase(R, 'send');
-      const no = await sendDocMade(p, kind, c, { template: o ? o.value : 'basic', template_version: o ? o.dataset.ver || null : null, plan: pl || 'none', note, run: { model: 'Claude(팀데스크)', inputs: m.inputs } }); docPhase(R, 'done');
+      const no = await sendDocMade(p, kind, c, { template: o ? o.value : 'basic', template_version: o ? o.dataset.ver || null : null, plan: pl || 'none', note, run: { ...runModel(c), inputs: m.inputs } }); docPhase(R, 'done');
       if ($('wk-doc-note')) $('wk-doc-note').value = '';
-      st(S, `${DOC_KO[kind]} ${no}차를 만들어 기획 문서에 올렸습니다 — 바로 열어 볼 수 있습니다.`);
+      st(S, `${DOC_KO[kind]} ${no}차를 만들어 기획 문서에 올렸습니다 — 바로 열어 볼 수 있습니다.${modelNote(modelOf(c))}`);
     } catch (e) { st(S, e && e.code === 'not_granted' ? 'Claude 사용 동의가 필요합니다 — 다시 눌러 동의해 주십시오.' : e && e.code === 'rate_limited' ? '잠시 뒤 다시 눌러 주십시오(사용량 제한).' : `만들지 못했습니다 — ${e && e.message ? e.message : '다시 눌러 주십시오'}`, true); }
   }
   async function runDocMine(p, kind, r) {
@@ -6232,10 +6226,6 @@
             : same ? `<div class="desk-actions">${btn(`✓ ${label} 확정됨`, 'disabled aria-disabled="true"', true)}</div><p class="desk-sub">이 버전으로 확정했습니다. 다른 버전으로 바꾸려면 위에서 버전을 고르십시오.</p>`
             : `<div class="desk-actions">${btn(cur && !cur.stale ? `${label} 확정 바꾸기` : `${label} 확정`, `data-wkconfirm="${esc(p.key)}" data-kind="${kind}" data-ver="${esc(pick)}"${can && !gBlock ? '' : ' disabled'}`, true)}</div>${can ? '' : `<p class="desk-sub">${LOCAL ? '게시된 팀데스크에서 확정합니다.' : '확정 권한이 있는 사람만 누를 수 있습니다.'}</p>`}${gBlock ? gateBox(p, pickV, 'confirm') : ''}`))
       + `<span class="talk-status" id="wk-conf-st" role="status"></span>`;
-  }
-  function exportView(p) {
-    const back = `<p class="wk-crumb"><a href="#/">Projects</a> / <a href="#/w/${encodeURIComponent(p.key)}">${esc(p.name)}</a></p>`; const x = exportBoxes(p);
-    return back + `<div class="wk-top"><div><h1>내보내기</h1><p class="desk-sub">Surge 게시 · Figma로 보내기 · 과정 문서·발표</p></div><div class="desk-actions"><a class="desk-btn desk-btn--primary" href="#/w/${encodeURIComponent(p.key)}/export">새 보드로 보기</a></div></div>` + stepsBar(p) + x.surge + x.figma + x.process;
   }
 
   // ---------- 내 PC 제출(make-together 1B) ----------
@@ -6683,8 +6673,8 @@
       const c = await sample.json(`${SB_RULES}\n\n[프로젝트] ${p.name} / ${p.client || ''}\n[요청 사항]\n${m.reqs.join('\n') || '(없음)'}${cardsTxt}\n[자료]\n${m.text}`, { modelTier: 'complex', onText: ({ text }) => { R.chars = String(text || '').length; } });
       docPhase(R, 'check'); if (!validSb(c)) throw new Error('형식이 맞지 않는 결과');
       if (m.inputs.some((x) => x.read !== 'all')) c.read_scope = `${c.read_scope || ''} (일부만 읽은 자료: ${m.inputs.filter((x) => x.read !== 'all').map((x) => x.name).join(', ')})`.trim();
-      docPhase(R, 'send'); await saveMade(p, { stage: 'stage_plan', content: c, line: '1차', note: 'RFP·자료로 만든 1차', run: { prompt: { change: ['프로젝트 자료로 스토리보드·화면설계서 1차'] }, said: [], model: 'Claude(팀데스크)', inputs: m.inputs, ...(pk && pk.list.length ? { cards: pk.list, cards_prompt: pk.prompt } : {}) } });
-      docPhase(R, 'done'); st('wk-make-st', '기획 1차를 만들었습니다 — 「기록 중」 버전으로 보입니다. 다음 동기화 때 저장소 버전이 됩니다.');
+      docPhase(R, 'send'); await saveMade(p, { stage: 'stage_plan', content: c, line: '1차', note: 'RFP·자료로 만든 1차', run: { prompt: { change: ['프로젝트 자료로 스토리보드·화면설계서 1차'] }, said: [], ...runModel(c), inputs: m.inputs, ...(pk && pk.list.length ? { cards: pk.list, cards_prompt: pk.prompt } : {}) } });
+      docPhase(R, 'done'); st('wk-make-st', `기획 1차를 만들었습니다 — 「기록 중」 버전으로 보입니다. 다음 동기화 때 저장소 버전이 됩니다.${modelNote(modelOf(c))}`);
     } catch (e) { st('wk-make-st', e && e.code === 'not_granted' ? 'Claude 사용 동의가 필요합니다 — 다시 눌러 동의해 주십시오.' : e && e.code === 'rate_limited' ? '잠시 뒤 다시 눌러 주십시오(사용량 제한).' : `만들지 못했습니다 — ${e && e.message ? e.message : '다시 눌러 주십시오'}`, true); }
   }
   // ---------- 디자인 체계 3판(docs/paxis-design-system-v3.md) — 디자인은 작업 PC 절차로만, 팀데스크는 시작·진행·질문·이미지·의견·다시 만들기 ----------
@@ -7274,7 +7264,7 @@
   const scrNames = (p) => ((twoOf(p) || {}).names) || {};
   const scrLabel = (p, id) => { const n = scrNames(p)[id]; return n ? `${n} (${id})` : String(id || ''); };
   const twoRound = (t) => (t && t.round) || { n: 1, add: [], screens: [] };
-  function twoLine(p) { const t = twoOf(p); if (!t) return ''; return `<p class="wk-livehead" role="status">${wbadge(`${twoRound(t).n}차 작업`, 'info')} <b>${esc(t.line)}</b></p>`; }
+  function twoLine(p) { const t = twoOf(p); if (!t) return ''; const R = twoRound(t); return `<p class="wk-livehead" role="status">${wbadge(`${R.n}차 작업`, 'info')}${R.geo ? ` ${wbadge('GEO 기본 적용', 'success')}` : ''} <b>${esc(t.line)}</b></p>`; }
   // 지금 단계의 다음 할 일 한 문장 — 확정 칸·상태 줄·디자인 진행이 같이 씀
   function twoNext(t) { if (!t) return ''; const have = new Set(t.have || []); const nm = t.names || {}; const L = (s0) => (nm[s0] ? `${nm[s0]}(${s0})` : s0); const R = twoRound(t); const S = t.state || {};
     if (t.stage === 'done') return S.forbidden ? `${R.n}차 개발을 확정했습니다(공개 게시 금지 — 결과 묶음을 따로 전달). 고칠 것이 있으면 개발 단계의 「${R.n + 1}차 작업 시작」에 붙여 넣습니다.` : `${R.n}차를 서지에 게시했습니다 — 고객 컨펌은 P.AXIS 밖에서 받고, 고칠 것이 있으면 개발 단계의 「${R.n + 1}차 작업 시작」에 붙여 넣습니다.`;
@@ -7314,21 +7304,24 @@
     const dv = S.dev_version || ''; const url = S.deploy ? safeHref(S.deploy.url) || safeHref(`https://${S.deploy.url}`) : null;
     const ask = `P.AXIS 프로젝트 「${p.name}」(${p.key})의 ${R.n}차 개발 확정 버전 ${dv}을(를) 서지(Surge)에 게시해 줘(/deploy). 먼저 이 프로젝트의 게시 계획(paxis deploy plan, 단계 버전 ${dv})을 보여 주고, 맞으면 같은 단계 버전으로 게시(paxis deploy publish)해 줘.`;
     const pub = S.forbidden ? `<p>${wbadge('서지 게시 안 함', 'warning')} 이 프로젝트는 공개 게시 금지입니다 — 개발 확정 뒤 결과 묶음(zip)을 내보내 고객에게 따로 전달합니다.</p>`
-      : S.deploy ? `<p>${wbadge(S.deploy.dry ? '시험 게시' : '게시됨', 'success')} ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(S.deploy.url)}</a>` : esc(S.deploy.url || '')}${S.deploy.by ? ` · ${esc(S.deploy.by)}` : ''}${S.deploy.at ? ` · ${esc(agoNow(S.deploy.at))}` : ''}</p><p class="desk-sub">이 주소를 고객에게 보여 주고, 컨펌은 P.AXIS 밖에서 받습니다.</p>`
+      : S.deploy ? `<p>${wbadge(S.deploy.dry ? '시험 게시' : '게시됨', 'success')} ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(S.deploy.url)}</a>` : esc(S.deploy.url || '')}${S.deploy.by ? ` · ${esc(S.deploy.by)}` : ''}${S.deploy.at ? ` · ${esc(agoNow(S.deploy.at))}` : ''}</p><p class="desk-sub">이 주소를 고객에게 보여 주고, 컨펌은 P.AXIS 밖에서 받습니다.</p>${R.geo && !S.deploy.dry ? `<div class="desk-actions">${askBtn(`팍스지오로 이 서지 주소를 진단해 줘: ${S.deploy.url}
+P.AXIS 프로젝트 「${p.name}」(${p.key}) ${R.n}차 개발 버전 ${dv}의 미리보기야. 서지는 임시 주소라 canonical·sitemap이 운영 도메인을 가리키는 것은 정상이니 미리보기 조건으로 표시하고, 본문·제목·메타·구조화 데이터·링크 같은 제작 상태의 고칠 점을 개발 버전 ${dv} 기준으로 정리해 줘(프로 리포트). 팍스지오가 이 PC에 없으면 진단하지 말고 알려 줘.`, 'GEO 진단 요청문 복사')}</div><p class="desk-sub">팍스지오가 있는 PC(담당자 PC)의 Claude에 붙여 넣습니다. 고칠 점은 「이 의견으로 수정」이나 다음 회차 수정 사항으로 넣고, 운영 사이트를 연 뒤 한 번 더 진단합니다.</p>` : ''}`
       : S.dev ? `<p>${R.n}차 개발을 확정했습니다(${esc(vNo(dv))}) — 내 PC의 Claude에서 서지에 게시합니다(프로젝트 팀원 누구나).</p><div class="desk-actions">${askBtn(ask, '게시 요청문 복사', true)}</div><p class="desk-sub">주소는 <code>…-dev-v번호.surge.sh</code> 꼴입니다. 게시하면 다음 동기화 때 여기에 주소가 보입니다.</p>`
       : `<p class="desk-sub">${R.n}차 개발을 확정하면 서지에 게시합니다${S.design ? '' : '(지금: 디자인 확정 전)'}.</p>`;
     const rest = t.rest || [];
     const next = S.can_next && canW ? `<h3>${R.n + 1}차 작업 시작</h3><form class="talk-form" data-twround="${k}" data-n="${R.n + 1}"><p class="desk-sub">고객 컨펌은 P.AXIS 밖에서 받습니다. 고칠 것이 있으면 정리한 원문을 그대로 붙여 넣고, 이번에 더할 화면을 고릅니다.</p>`
+      + (R.geo ? `<p class="desk-sub">${wbadge('GEO 기본 적용', 'success')} 전체 사이트 구축이 이어집니다 — 이번 회차도 AI 검색 기본 규칙을 지켜 만듭니다.</p><input type="hidden" name="tw-purpose" value="site">`
+        : `<fieldset class="talk-field"><legend>이번 회차의 목적</legend><label class="wk-check"><input type="radio" name="tw-purpose" value="revise" required> 제안 수정 — 고객 의견을 반영해 시안·개발을 고칩니다</label><label class="wk-check"><input type="radio" name="tw-purpose" value="site" required> 전체 사이트 구축 — 고객이 시안을 고른 뒤 전체 사이트를 만듭니다(GEO 기본 적용, 다음 회차에도 이어짐)</label></fieldset>`)
       + `<label class="wk-label" for="tw-notes-${k}">수정 사항(붙여 넣기)</label><textarea class="desk-input" id="tw-notes-${k}" name="tw-notes" rows="6" maxlength="8000"></textarea>`
       + (rest.length ? `<fieldset class="talk-field"><legend>추가할 화면</legend>${rest.map((s0) => `<label class="wk-check"><input type="checkbox" name="tw-add" value="${esc(s0)}"> ${esc(scrLabel(p, s0))}</label>`).join('')}</fieldset>` : '<p class="desk-sub">기획의 화면이 모두 만들어졌습니다 — 수정 사항만 붙여 넣습니다.</p>')
       + `<div class="desk-actions"><button type="submit" class="desk-btn desk-btn--primary">${R.n + 1}차 작업 시작</button></div></form>` : '';
     return `<section class="desk-card" aria-label="서지 게시와 다음 회차"><h2>서지 게시 · ${R.n}차</h2>${twoLine(p)}${pub}${next}${(() => { const m = WK.roundMsg && WK.roundMsg.key === p.key ? WK.roundMsg : null; return `<span class="talk-status${m && m.bad ? ' bad' : ''}" id="wk-round-st" role="status">${m ? esc(m.msg) : ''}</span>`; })()}</section>`;
   }
-  const roundFields = (f) => ({ text: ((f.querySelector('[name="tw-notes"]') || {}).value || '').trim(), screens: [...f.querySelectorAll('input[name="tw-add"]:checked')].map((x) => x.value) });
+  const roundFields = (f) => ({ purpose: ((f.querySelector('[name="tw-purpose"]:checked') || f.querySelector('input[type="hidden"][name="tw-purpose"]') || {}).value) || null, text: ((f.querySelector('[name="tw-notes"]') || {}).value || '').trim(), screens: [...f.querySelectorAll('input[name="tw-add"]:checked')].map((x) => x.value) });
   // 안내 문구는 WK.roundMsg에 남김 — 보낸 뒤 다시 그려도 지워지지 않게
   const roundMsg = (p, msg, bad = false) => { WK.roundMsg = { key: p.key, msg, bad }; st('wk-round-st', msg, bad); };
   async function roundSend(p, c, n) { const t = twoOf(p) || {};
-    try { await writePost(post('round-start', `${n}차 작업 시작`, { project: p.key, text: c.text, screens: c.screens, n }));
+    try { await writePost(post('round-start', `${n}차 작업 시작`, { project: p.key, text: c.text, screens: c.screens, n, ...(c.purpose ? { purpose: c.purpose } : {}) }));
       // 수정 사항은 지금 디자인 버전의 의견으로도 남김 — 「이 의견으로 수정」이 그대로 집음
       if (c.text && t.head) await writePost(post('opinion', `${n}차 수정 사항\n${c.text}`, { project: p.key, version: t.head }));
       roundMsg(p, `${n}차 작업 시작을 보냈습니다 — 다음 동기화에 기록됩니다.`); } catch (e) { roundMsg(p, `보내지 못했습니다 — ${e && e.message ? e.message : ''}`, true); } }
@@ -7472,8 +7465,8 @@
       docPhase(R, 'check'); if (!validSb(c)) throw new Error('형식이 맞지 않는 결과');
       const line = mode === 'continue' ? ((v || made).line || '함께 작업본') : `${(T.me && T.me.name) || '나'} 안`;
       const applied = pr.said.filter((x) => x.key).map((x) => ({ feedback: x.key, status: 'applied', note: mode === 'continue' ? '이어서 수정에 반영' : '내 버전에 반영' }));
-      docPhase(R, 'send'); await saveMade(p, { stage, content: c, base: made ? made.uuid : vid, line, note: prompt.change.slice(0, 2).join(' / '), run: { prompt, said: pr.said.map(({ key, by, text }) => ({ key, by, text })), model: 'Claude(팀데스크)' }, applied });
-      docPhase(R, 'done'); delete WK.prompt[vid]; WK.prDraft = null; WK.use = new Set(); route({ keepScroll: true }); st('wk-pr-st', `${line} 버전을 만들었습니다 — 단계 화면에 「기록 중」으로 보입니다.`);
+      docPhase(R, 'send'); await saveMade(p, { stage, content: c, base: made ? made.uuid : vid, line, note: prompt.change.slice(0, 2).join(' / '), run: { prompt, said: pr.said.map(({ key, by, text }) => ({ key, by, text })), ...runModel(c) }, applied });
+      docPhase(R, 'done'); delete WK.prompt[vid]; WK.prDraft = null; WK.use = new Set(); route({ keepScroll: true }); st('wk-pr-st', `${line} 버전을 만들었습니다 — 단계 화면에 「기록 중」으로 보입니다.${modelNote(modelOf(c))}`);
     } catch (e) { st('wk-pr-st', `만들지 못했습니다 — ${e && e.message ? e.message : '다시 눌러 주십시오'}`, true); } finally { busyEnd(R); }
   }
   async function makeMerge(p, form) {
@@ -7591,7 +7584,7 @@
     ['[data-wksubform]', (f) => { const c = pickedSubmit(f); if (c.error) return null; return { title: '이 작업을 제출하시겠습니까?', html: `<p><b>${esc(c.id)}</b> — ${esc((stgByKind(c.stage) || [0, 0, '디자인'])[2])} 단계에 바로 「제출됨」으로 보입니다.</p><p>담당자 PC 동기화가 계정과 지문을 확인한 뒤 다음 버전으로 잇습니다. 본인이 만든 작업만 제출합니다.</p>`, ok: '제출하기' }; }],
     ['[data-wklintok]', (f) => { const c = acceptPick(); if (!c.rule || !c.why) return null; return { title: '이 검사 미해결을 받아들이시겠습니까?', html: `<p><b>${esc(vNo(f.dataset.wklintok || ''))}</b> — 「${esc(c.rule)}${c.file ? ` · ${esc(c.file)}` : ''}」 미해결을 고치지 않고 받아들인 것으로 기록합니다(이 버전에만 — 화면이 바뀐 새 버전은 다시 검사).</p><p>이유: ${esc(c.why)}</p><p class="desk-sub">담당자 동기화가 운영자 계정·버전 지문을 확인한 뒤 기록합니다.</p>`, ok: '받아들이기' }; }],
     ['[data-twsubadd]', (f) => ({ title: `${((f.querySelector('select') || {}).selectedOptions || [])[0]?.textContent || ''}을(를) 서브로 고르시겠습니까?`, html: '<p>1차에 메인과 함께 만들 화면이 됩니다. 서브는 선택이고, 3종을 넘으면 1차가 무거워질 수 있습니다.</p>', ok: '서브 추가' })],
-    ['[data-twround]', (f) => { const c = roundFields(f); if (!c.text && !c.screens.length) return null; return { title: `${f.dataset.n || ''}차 작업을 시작하시겠습니까?`, html: `<p>수정 사항 ${c.text ? `${c.text.length}자` : '없음'} · 추가 화면 ${c.screens.length ? esc(c.screens.map((x) => scrLabel(pByKey(f.dataset.twround), x)).join(', ')) : '없음'}</p><p>시작하면 디자인부터 다시 진행합니다(수정 사항은 지금 디자인 버전의 의견으로도 남깁니다).</p>`, ok: '작업 시작' }; }],
+    ['[data-twround]', (f) => { const c = roundFields(f); if (!c.purpose || (!c.text && !c.screens.length)) return null; return { title: `${f.dataset.n || ''}차 작업을 시작하시겠습니까?`, html: `<p>목적 ${c.purpose === 'site' ? '전체 사이트 구축(GEO 기본 적용)' : '제안 수정'}</p><p>수정 사항 ${c.text ? `${c.text.length}자` : '없음'} · 추가 화면 ${c.screens.length ? esc(c.screens.map((x) => scrLabel(pByKey(f.dataset.twround), x)).join(', ')) : '없음'}</p><p>시작하면 디자인부터 다시 진행합니다(수정 사항은 지금 디자인 버전의 의견으로도 남깁니다).</p>`, ok: '작업 시작' }; }],
     ['[data-vform]', () => ({ title: '이 버전으로 확정하시겠습니까?', html: '<p>다음 작업의 기준이 됩니다. 확정 뒤에도 새 버전은 계속 만들 수 있습니다.</p>', ok: '확정' })],
   ];
   document.addEventListener('click', (e) => {
@@ -7696,7 +7689,7 @@
     const qa = ev.target.closest('[data-wkans]'); if (qa) { ev.preventDefault(); await sendAnswer(qa); return; }
     const apf = ev.target.closest('[data-wkappform]'); if (apf) { ev.preventDefault(); const sb = apf.querySelector('button[type="submit"]'); if (sb.disabled) return; sb.disabled = true; try { await sendApp(apf); } finally { if (document.contains(sb)) sb.disabled = false; } return; }
     const tsa = ev.target.closest('[data-twsubadd]'); if (tsa) { ev.preventDefault(); const sc = (tsa.querySelector('select') || {}).value; if (!sc) return; await wkOnce(`twsubadd:${sc}`, () => twoSend(pByKey(tsa.dataset.twsubadd), 'proposal-subs', `서브 추가 — ${sc}`, { op: 'add', screen: sc }, '보냈습니다 — 다음 동기화에 반영합니다.')); return; }
-    const trd = ev.target.closest('[data-twround]'); if (trd) { ev.preventDefault(); const rp = pByKey(trd.dataset.twround); const rc = roundFields(trd); if (!rc.text && !rc.screens.length) { roundMsg(rp, '수정 사항을 붙여 넣거나 추가할 화면을 하나 이상 골라 주십시오.', true); return; } await wkOnce(`twround:${trd.dataset.twround}:${trd.dataset.n}`, () => roundSend(rp, rc, Number(trd.dataset.n) || 2)); return; }
+    const trd = ev.target.closest('[data-twround]'); if (trd) { ev.preventDefault(); const rp = pByKey(trd.dataset.twround); const rc = roundFields(trd); if (!rc.purpose) { roundMsg(rp, '이번 회차의 목적(제안 수정·전체 사이트 구축)을 골라 주십시오.', true); return; } if (!rc.text && !rc.screens.length) { roundMsg(rp, '수정 사항을 붙여 넣거나 추가할 화면을 하나 이상 골라 주십시오.', true); return; } await wkOnce(`twround:${trd.dataset.twround}:${trd.dataset.n}`, () => roundSend(rp, rc, Number(trd.dataset.n) || 2)); return; }
     const acf = ev.target.closest('[data-wklintok]'); if (acf) { ev.preventDefault(); const sb = acf.querySelector('button[type="submit"]'); if (sb.disabled) return; sb.disabled = true; try { await sendAccept(acf); } finally { if (document.contains(sb)) sb.disabled = false; } return; }
     const sf = ev.target.closest('[data-wksubform]'); if (sf) { ev.preventDefault(); const sb = sf.querySelector('button[type="submit"]'); if (sb.disabled) return; sb.disabled = true; try { await sendSubmit(sf); } finally { sb.disabled = false; } return; }
     const rdf = ev.target.closest('[data-wkredoform]'); if (rdf) { ev.preventDefault(); const sb = rdf.querySelector('button[type="submit"]'); if (sb.disabled) return; sb.disabled = true; try { await sendRedo(rdf); } finally { sb.disabled = false; } return; }
