@@ -954,6 +954,12 @@
   .wk-bchid li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text-primary); }
   .wk-canvas { border-radius: 22px; background: var(--tpl-track, var(--color-surface-subtle)); padding-bottom: 6px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
   .wk-track { display: flex; padding: 53px 12px 19px; min-width: max-content; }
+  /* 단계 보드 좌우 이동(2026-12-09 담당자 「각 단계에서는 드래그가 안 되니 좌우에 이동 버튼」 — 카드 끌어 옮기기와 겹쳐 보드 끌기는 쓰지 않음). 칸이 넘칠 때만 보임 */
+  .wk-cbox { position: relative; }
+  .wk-cnav-b { position: absolute; top: 6px; z-index: 3; width: 34px; height: 34px; padding: 0; border: 1px solid var(--color-border-strong); border-radius: 50%; background: var(--color-surface); color: var(--color-text-primary); font-size: 20px; line-height: 1; cursor: pointer; }
+  .wk-cnav-b[data-wkcnav="-1"] { left: 8px; } .wk-cnav-b[data-wkcnav="1"] { right: 8px; }
+  .wk-cnav-b:disabled { opacity: .35; cursor: default; }
+  .wk-cbox:not([data-over]) .wk-cnav-b { display: none; }
   .wk-stg { position: relative; flex: 0 0 86vw; max-width: 340px; padding: 18px 20px 12px 18px; margin: 0 2px; scroll-snap-align: start; }
   .wk-stg::before { content: ''; position: absolute; top: -28px; left: 25px; z-index: 1; width: 11px; height: 11px; border-radius: 50%; box-sizing: border-box; background: var(--tpl-track, var(--color-surface-subtle)); border: 1px solid var(--color-border-strong); }
   .wk-stg::after { content: ''; position: absolute; top: -23px; left: 0; right: -4px; height: 1px; background: var(--color-border-strong); }
@@ -1922,6 +1928,9 @@
   .wk-dsec-mv .desk-btn { min-width: 0; padding: 2px 8px; }
   .wk-mknote { margin-bottom: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--color-warning-subtle); font-size: 13px; }
   .wk-mknote p { margin: 0 0 4px; }
+  .wk-pack { margin-bottom: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: var(--color-ai-subtle); font-size: 13px; }
+  .wk-install { margin: var(--space-2) 0 var(--space-3); } .wk-install .desk-sub { margin: 4px 0 0; }
+  .wk-pack h3 { margin: 0 0 4px; } .wk-pack ul { margin: 0 0 4px; padding-left: 1.1em; } .wk-pack p { margin: 0; }
   .wk-mknote ul { margin: 0; padding-left: 1.1em; color: var(--color-text-secondary); }
   @media (min-width: 720px) {
     .wk-dsecs li { grid-template-columns: auto minmax(0, 10em) minmax(0, 1fr) auto auto; }
@@ -4367,6 +4376,10 @@
     return [`⚠ 앱 스킬 다시 뽑기 필요 — 담당자 PC의 앱 스킬(${s.plugin_version || '?'})이 지금 P.AXIS(${s.current_version || '?'}) 지침보다 옛것${s.state === 'broken' ? '이거나 손댄 상태' : ''}입니다. 담당자에게 알려 주십시오(그동안 만든 것도 제출은 됩니다 — 관문은 작업 PC가 지금 지침으로 봅니다).`];
   }
   // 시작 키트 「내 PC에서 만들기」(설계 5절 — 구축 5단계): 내 PC의 Claude Code + P.AXIS(/design 「내 작업」 모드)로 시작할 때 붙여 넣을 안내. 재료는 앱 시작 프롬프트와 같은 start_kit(고객 원문 없음)
+  // 설치·업데이트 한 줄(2026-12-09 설치 보완 — Codex 검토 F3~F6): 공개 저장소의 install/setup.ps1 — 처음이면 설치, 이미 있으면 업데이트, 점검을 통과해야 「설치가 끝났습니다」.
+  //  공개 저장소 main은 담당자만 올림(release export) — 그래서 고정 커밋 대신 main 주소를 씀(담당자 결정 12-09 (가)). 고객 주소·?sk=·인증값을 넣지 않는다
+  const INSTALL_LINE = 'irm https://raw.githubusercontent.com/kongsima/paxis/main/install/setup.ps1 | iex';
+  const pcVerLine = (v) => `P.AXIS 버전 확인: 시작하기 전에 내 PC의 P.AXIS 버전을 확인하십시오(담당자 PC는 ${v}). 설치되어 있지 않거나 이보다 낮으면 팀데스크 「내 PC에서 만들기」의 「P.AXIS 설치·업데이트 한 줄 복사」를 Windows PowerShell에서 실행하고 Claude 앱을 다시 시작한 뒤 이어 갑니다(한 줄: ${INSTALL_LINE}). 내 PC가 더 높으면 그대로 진행하고 담당자에게 알립니다.`;
   function pcStartPrompt(name, key, kit) {
     const k = kit || {}; const pl = k.plan || {}; const sm = k.summary || null; const L = [];
     L.push('[P.AXIS — 내 PC에서 디자인 시작]', `프로젝트: ${name || ''} (${key || ''})`, `확정 기획: ${pl.version || '-'} (지문 ${pl.sha256 || '-'})`);
@@ -4378,7 +4391,7 @@
     L.push('', '이 단계에서 먼저 정할 것:', ...[].concat(k.decide_first || []).map((x) => `- ${x}`));
     const rw = k.refs_where || {}; L.push('', `참고 찾는 곳: 국내 — ${[].concat(rw.domestic || []).join(' · ')} / 해외 — ${[].concat(rw.overseas || []).join(' · ')} (같은 카테고리는 국내 먼저, 방향마다 국내 1곳 이상, 실제 주소로 들어가 확인)`);
     L.push('', '제출 방법: 다 만들면 Claude에게 「제출해 줘」 — 제작 프롬프트 prompt.yaml 초안을 함께 확인한 뒤 paxis submit이 묶어 제출 코드를 알려 줍니다 → 팀데스크 이 프로젝트 디자인 단계의 「내 작업 제출」에서 고르거나 코드를 붙여 넣어 본인이 제출합니다. 누르는 즉시 「제출됨」으로 보입니다.');
-    if (k.plugin_version) L.push('', `P.AXIS 버전 확인: 담당자 PC는 P.AXIS ${k.plugin_version}입니다 — 내 PC가 다르면 /plugin에서 업데이트한 뒤 시작하십시오.`);
+    if (k.plugin_version) L.push('', pcVerLine(k.plugin_version));
     { const sr = sourceRuleLines(k); if (sr.length) L.push('', ...sr); }
     L.push('', '고객 원문·내부 자료는 이 안내에 넣지 않았습니다. 프로젝트 자료는 내 PC에 받은 프로젝트 폴더에서 읽습니다.');
     return L.join('\n');
@@ -4449,7 +4462,7 @@
   const pluginBehindTd = (a, b) => { const q = (v) => (/^\d+(?:\.\d+){0,3}$/.test(String(v || '').trim()) ? String(v).trim().split('.').map(Number) : null); const x = q(a); const y = q(b); if (!x || !y) return false; for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0; } return false; };
   const pluginNotice = (works, myId) => { let latest = null; let mine = null;
     for (const w of works || []) { const g = w && w.plugin; if (!g) continue; if (g.latest && (!latest || pluginBehindTd(latest, g.latest))) latest = String(g.latest); const r = g.reported && myId ? g.reported[myId] : null; if (r && (!mine || pluginBehindTd(mine, r))) mine = String(r); }
-    return latest && mine && pluginBehindTd(mine, latest) ? `P.AXIS 새 버전 — 업데이트하십시오: 최신 ${latest} · 내 PC가 마지막으로 제출한 버전 ${mine}. 내 PC에서 claude plugin update paxis@paxis 뒤 Claude를 다시 시작하십시오(같은 환경이어야 결과가 어긋나지 않습니다).` : ''; };
+    return latest && mine && pluginBehindTd(mine, latest) ? `P.AXIS 새 버전 — 업데이트하십시오: 최신 ${latest} · 내 PC가 마지막으로 제출한 버전 ${mine}. 프로젝트 단계 화면의 「내 PC에서 만들기」 → 「P.AXIS 설치·업데이트 한 줄 복사」를 Windows PowerShell에 붙여 넣어 실행한 뒤 Claude 앱을 다시 시작하십시오(같은 환경이어야 결과가 어긋나지 않습니다).` : ''; };
   // ---- 업그레이드 알림 끝
   // ---------- 홈·여정 공통(2026-12-04 Project Journey 개편 — 참고 「Project journey」의 구성: 숫자 4칸·집중할 프로젝트·전체 목록·최근 산출물·다가오는 마감, 프로젝트는 단계별 여정) ----------
   const STG_EN = { stage_plan: 'Planning', stage_design: 'Design', stage_dev: 'Development', export: 'Launch' };
@@ -4947,7 +4960,7 @@
   function cardDefs(p, kind) {
     const K = encodeURIComponent(p.key); const isEx = kind === 'export'; const vs = isEx ? [] : versionsOf(p, kind); const pend = isEx ? [] : pendingMade(p, kind); const has = !!(vs.length || pend.length);
     const mk = (id, col, who, need, title, body) => ({ id, col, who, need, title, body });
-    const make = () => `${stageStatusHtml(p, kind)}${rebaseHtml(p, kind, vs)}${(kind === 'stage_design' && designNow(p)) || nowHint(p, kind, vs, pend)}${makePair(p, kind, has)}${designProgress(p, kind)}`;
+    const make = () => `${packBox(p, kind)}${stageStatusHtml(p, kind)}${rebaseHtml(p, kind, vs)}${(kind === 'stage_design' && designNow(p)) || nowHint(p, kind, vs, pend)}${makePair(p, kind, has)}${designProgress(p, kind)}`;
     const upload = () => { const why = pairWhy(p, kind); const lis = (kind === 'stage_design' ? appUpCard(p) : '') + pendingSubmits(p, kind).map((x) => verCardSubmitted(p, x)).join('');
       return `<p class="desk-sub">${esc(UPLOAD_NOTE[kind] || '')}</p>${lis ? `<ul class="wk-vers">${lis}</ul>` : ''}${kind === 'stage_plan' ? docMadeLines(p) : ''}${why ? `<p class="desk-sub">${esc(why)}</p>` : uploadLine(p, kind)}<span class="talk-status" id="wk-make-st" role="status"></span>`; };
     const talk = () => { const xs = recentTalk(p, kind);
@@ -4955,19 +4968,19 @@
     const vlist = () => `${kind === 'stage_plan' && vs.length >= 2 ? `<div class="desk-actions"><a class="desk-btn" href="#/w/${K}/plan?merge">합본 만들기 — 전체 화면 작업 보기 ↗</a></div>` : ''}${has ? `<ul class="wk-vers">${pend.map((x) => verCardPending(p, x)).join('')}${vs.map((v) => verCard(p, v)).join('')}</ul><p class="desk-sub">버전을 열어 의견을 달고 「이어서 수정」·「내 버전 만들기」를 누르십시오.</p>` : empty('아직 버전이 없습니다.')}`;
     const confirm = () => `<div class="wk-confirm">${confirmPanel(p, kind, vs).replace(/^<h2>확정<\/h2>/, '')}</div>`;
     if (kind === 'stage_plan') return [mk('mats', 0, 'hu', 'opt', '자료 더하기', () => materialsCard(p, kind)), mk('talk', 0, 'hu', 'rep', '의견·질문', talk),
-      mk('make', 3, 'ai', 'req', '기획 만들기', make), mk('upload', 3, 'hu', 'opt', '만든 결과 올리기', upload), mk('review', 3, 'hu', 'rep', '버전 보고 고치기', vlist),
+      mk('make', 3, 'ai', 'req', '카드 모아 기획 버전 만들기', make), mk('upload', 3, 'hu', 'opt', '만든 결과 올리기', upload), mk('review', 3, 'hu', 'rep', '버전 보고 고치기', vlist),
       mk('docs', 4, 'ai', 'opt', '기획 문서', () => docToolCard(p)), mk('confirm', 5, 'hu', 'req', '기획 확정', confirm)];
     if (kind === 'stage_design') { const b = designBase(p); const dc = stageInfo(p, 'stage_design').confirmed; const tp = pickedTip(p);
       const tips = designRound(p).tips.slice(0, 5); // 2026-12-07 참조 Explore: 「후보 생성」 + 생성된 후보마다 「시안 n」 카드
-      return [mk('make', 3, 'ai', 'req', '후보 생성', () => dsGenHead(p, kind) + make()), ...tips.map((t, i) => mk(`cand-${i + 1}`, 3, 'hu', 'opt', tipName(t, i), () => dsCand(p, t, i))),
-        mk('review', 3, 'hu', 'req', '시안 보고 고르기', () => designBoard(p) || empty('아직 시안이 없습니다 — 「후보 생성」에서 만듭니다.')), mk('talk', 3, 'hu', 'rep', '의견·질문', talk), mk('upload', 3, 'hu', 'opt', '만든 결과 올리기', upload),
+      return [mk('make', 3, 'ai', 'req', '카드 모아 시안 후보 만들기', () => dsGenHead(p, kind) + make()), ...tips.map((t, i) => mk(`cand-${i + 1}`, 3, 'hu', 'opt', tipName(t, i), () => dsCand(p, t, i))),
+        mk('review', 3, 'hu', 'req', '시안 보고 고르기', () => designBoard(p) || empty('아직 시안이 없습니다 — 「카드 모아 시안 후보 만들기」에서 만듭니다.')), mk('talk', 3, 'hu', 'rep', '의견·질문', talk), mk('upload', 3, 'hu', 'opt', '만든 결과 올리기', upload),
         ...(b ? [mk('screens', 4, 'ai', 'cond', '기준 시안 · 남은 화면', () => `${designNow(p) || ''}${tp ? designSteps(p, tp.tip.id, tp.tip) : '<p class="desk-sub">기준 시안을 찾는 중입니다 — 다음 동기화 뒤에 다시 열어 보십시오.</p>'}`)] : []),
         mk('confirm', 4, 'hu', 'req', '디자인 확정', confirm),
         ...(dc && !dc.stale ? [mk('figma', 4, 'ai', 'cond', 'Figma로 보내기', () => exportBoxes(p).figma)] : []),
         ...(boardDocs()[p.key] ? [mk('dirs', 4, 'hu', 'opt', '방향 비교', () => views.board(p.key, true))] : []),
         mk('all', 4, 'hu', 'opt', '모든 버전', vlist)]; }
     if (kind === 'stage_dev') { const t = twoOf(p);
-      return [mk('make', 3, 'ai', 'req', '개발본 만들기', make), mk('upload', 3, 'hu', 'opt', '만든 결과 올리기', upload),
+      return [mk('make', 3, 'ai', 'req', '카드 모아 개발 버전 만들기', make), mk('upload', 3, 'hu', 'opt', '만든 결과 올리기', upload),
         mk('review', 4, 'hu', 'rep', '버전 보고 고치기', vlist), mk('talk', 4, 'hu', 'rep', '의견·질문', talk),
         mk('confirm', 5, 'hu', 'req', '개발 확정', confirm), ...(t && t.state ? [mk('round', 5, 'hu', 'cond', '서지 게시 · 다음 회차', () => roundDevCard(p))] : [])]; }
     const t = twoOf(p); const two = !!(t && t.state);
@@ -5058,6 +5071,20 @@
     let last = -1; for (const c of list) { if (c.col !== last) { L.push('', `## ${String(c.col + 1).padStart(2, '0')} ${c.col_name}`); last = c.col; } L.push(`### ${c.title} (${TY[c.type] || c.type} 카드${c.by ? ` · ${c.by}` : ''})`, c.text); }
     if (empty.length) L.push('', `(비어 있는 입력 카드: ${empty.join(', ')})`);
     return { list, empty, prompt: L.join('\n') };
+  }
+  // 2026-12-09 담당자 「단계에서 카드들을 통합해서 버전을 만든다는 인식이 너무 약해… 버튼명이라던지 위치라던지」 — 만들기 버튼·카드·창에 「카드 N장 → 몇 번째 버전」을 드러냄
+  const nextVerLabel = (p, kind) => { if (kind === 'stage_design') return '시안 후보';
+    const ns = versionsOf(p, kind).map((v) => Number((/-v(\d+)$/.exec(String(v.id || '')) || [])[1] || 0));
+    return `${stgByKind(kind)[2]} v${Math.max(0, ...ns) + pendingMade(p, kind).length + 1}`; };
+  const packCount = (pk) => `카드 ${pk ? pk.list.length : 0}장 모음${pk && pk.empty.length ? ` · 빈 카드 ${pk.empty.length}` : ''}`;
+  function packBox(p, kind) {
+    if (!BOARD_COLS[kind] || kind === 'export') return '';
+    const pk = cardsPack(p, kind) || { list: [], empty: [] }; const cols = BOARD_COLS[kind]; const by = new Map();
+    for (const c of pk.list) { if (!by.has(c.col)) by.set(c.col, []); by.get(c.col).push(c.title); }
+    const rows = [...by].map(([col, ts]) => `<li><b>${String(col + 1).padStart(2, '0')} ${esc((cols[col] || [''])[0])}</b> ${ts.map((t) => `✓ ${esc(t)}`).join(' · ')}</li>`).join('');
+    return `<section class="wk-pack" aria-label="이번 만들기에 들어가는 카드"><h3 class="wk-pop-h">이번 ${esc(nextVerLabel(p, kind))}에 들어가는 카드 ${pk.list.length}장</h3>${rows ? `<ul>${rows}</ul>` : ''}`
+      + `${pk.empty.length ? `<p>비어 있음 → Claude가 자료를 보고 가정으로 채우고 가정임을 표시합니다: ${pk.empty.map(esc).join(', ')}</p>` : ''}`
+      + `<p class="desk-sub">보드에 내용이 있는 카드를 칸 순서(01→)대로 모아 Claude에게 넘깁니다. 만들기·확정 같은 진행 카드는 넣지 않습니다. 만든 버전에 「이 버전을 만든 카드」로 남습니다.</p></section>`;
   }
   // ---------- 디자인 기본 카드(2026-12-07 담당자 「디자인쪽 기본 카드는 Brief~Explore 까지는 참조 html과 동일하게 유지해줘. 안에 옵션들과 세부내용까지 전부다」 — docs/paxis-design-cards-brief-explore.md)
   // 참조(PASIX — Project journey.html 「AI 디자인 생성」)의 카드·선택지·문구·추천 규칙을 그대로 옮긴다. 값은 board-card 글의 v(구조 값)와 text(프롬프트 한 덩이)로 남고,
@@ -5749,8 +5776,11 @@
     const [kind, slug, label] = s; const K = encodeURIComponent(p.key); const i = STG.findIndex((x) => x[0] === kind); const nx = STG[i + 1];
     const pct = info.need.length ? Math.round((info.nDone / info.need.length) * 100) : 0; const rv = info.cs.filter((c) => ['appr', 'held', 'ask', 'fail'].includes(c.st));
     const ss = kind === 'export' ? null : stageStatus(p, kind); const busy = !!(ss && ['running', 'queued', 'waiting_answer', 'needs_ok', 'sent'].includes(ss.state));
-    const next = info.cur ? `<button type="button" class="wk-ws-black" data-pop="${esc(cardSpec(p, kind, info.cur.id))}" aria-haspopup="dialog">✧ 다음 · ${esc(info.cur.title)}</button>`
-      : nx ? `<a class="wk-ws-black" href="#/w/${K}/${nx[1]}">✧ 다음 · ${esc(nx[2])}</a>` : '';
+    // 2026-12-09: ✧는 AI가 만드는 버튼에만 — 평소엔 「다음 할 카드」로 옮겨 주고, 만들기 차례면 「✧ 카드 N장으로 ○ 만들기」
+    const pk = info.cur && info.cur.id === 'make' ? cardsPack(p, kind) : null; const nCard = pk ? pk.list.length : 0;
+    const next = info.cur ? (info.cur.id === 'make' ? `<button type="button" class="wk-ws-black" data-pop="${esc(cardSpec(p, kind, 'make'))}" aria-haspopup="dialog">✧ ${nCard ? `카드 ${nCard}장으로 ` : ''}${esc(nextVerLabel(p, kind))} 만들기</button>`
+      : `<button type="button" class="wk-ws-black" data-pop="${esc(cardSpec(p, kind, info.cur.id))}" aria-haspopup="dialog">다음 할 카드: ${esc(info.cur.title)} →</button>`)
+      : nx ? `<a class="wk-ws-black" href="#/w/${K}/${nx[1]}">다음 단계: ${esc(nx[2])} →</a>` : '';
     const tm = teamOf(p); const [eb, desc] = WS_DESC[kind];
     return `<section class="wk-ov" aria-labelledby="wk-ov-h"${busy ? ' data-stagebusy="1"' : ''}>${coverHtml(p)}<div><p class="wk-ov-eb">${eb} · PX-${esc(pKey(p))}</p><h1 id="wk-ov-h">${esc(label)} 작업 공간</h1><p class="wk-ov-desc">${desc}</p><div class="wk-ov-team"><span class="wk-av is-ai" title="Claude">✧</span>${tm.slice(0, 3).map((x) => `<span class="wk-av" title="${esc(x)}">${esc(String(x).trim().slice(0, 2))}</span>`).join('')}<span class="wk-ov-lbl">${esc(p.name)}</span></div></div>`
       + `<dl class="wk-ov-met"><div><dt>Workspace progress</dt><dd><strong>${pct}%</strong><span class="wk-ov-bar" aria-label="필수 카드 ${info.nDone}/${info.need.length}"><i style="--p:${pct}%"></i></span></dd></div><div><dt>Current step</dt><dd><strong>${info.cur ? esc(info.cur.title) : '완료'}</strong></dd></div>`
@@ -5766,12 +5796,23 @@
       + `<p class="wk-tbar-note">${nm.why ? esc(nm.why) : `다음 만들기 작업: <b>${esc(nm.job)}</b> — 이 단계의 카드를 모아 Claude에게 넘깁니다${nm.teamWhy ? ` · ${esc(nm.teamWhy)}` : ''}`}<span class="talk-status" id="wk-make-st" role="status"></span><span class="talk-status" id="wk-ds-st" role="status"></span></p>${bcHidden(p, kind, info.hidden || [])}`;
   }
   const cardLi = (p, kind, c, info, selId) => { const [lb] = CARD_ST[c.st];
-    return `<li class="wk-task${stOk(c.st) ? '' : ' is-todo'}${info.cur && info.cur.id === c.id ? ' is-cur' : ''}${selId === c.id ? ' is-sel' : ''}" data-who="${c.who}" data-st="${c.st}" data-card="${esc(c.id)}"${c.movable ? ' draggable="true"' : ''}><div class="wk-task-top"><span class="wk-task-kind">${c.who === 'ai' ? '✧ AI TASK' : 'HUMAN TASK'}</span><span class="wk-task-st">${esc(lb)}</span></div><h4>${esc(c.title)}</h4>${c.sum ? `<p class="wk-task-sub">${esc(c.sum)}</p>` : ''}<div class="wk-task-foot"><span>${esc(cardRole(c))} · ${esc(NEED_KO[c.need])}</span><button type="button" data-pop="${esc(cardSpec(p, kind, c.id))}" aria-haspopup="dialog" aria-label="${esc(c.title)} ${esc(cardBtn(c))}">${esc(cardBtn(c))} ↗</button></div></li>`; };
+    return `<li class="wk-task${stOk(c.st) ? '' : ' is-todo'}${info.cur && info.cur.id === c.id ? ' is-cur' : ''}${selId === c.id ? ' is-sel' : ''}" data-who="${c.who}" data-st="${c.st}" data-card="${esc(c.id)}"${c.movable ? ' draggable="true"' : ''}><div class="wk-task-top"><span class="wk-task-kind">${c.who === 'ai' ? '✧ AI TASK' : 'HUMAN TASK'}</span><span class="wk-task-st">${esc(lb)}</span></div><h4>${esc(c.title)}</h4>${c.sum ? `<p class="wk-task-sub">${esc(c.sum)}</p>` : ''}${c.id === 'make' && kind !== 'export' ? `<p class="wk-task-sub"><b>${esc(packCount(cardsPack(p, kind)))}</b> → ${esc(nextVerLabel(p, kind))}</p>` : ''}<div class="wk-task-foot"><span>${esc(cardRole(c))} · ${esc(NEED_KO[c.need])}</span><button type="button" data-pop="${esc(cardSpec(p, kind, c.id))}" aria-haspopup="dialog" aria-label="${esc(c.title)} ${esc(cardBtn(c))}">${esc(cardBtn(c))} ↗</button></div></li>`; };
+  function cnavSync() { document.querySelectorAll('.wk-cbox').forEach((b) => { const c = b.querySelector('.wk-canvas'); if (!c) return; const max = c.scrollWidth - c.clientWidth;
+    b.toggleAttribute('data-over', max > 2); const [l, r] = b.querySelectorAll('.wk-cnav-b'); if (l) l.disabled = c.scrollLeft <= 2; if (r) r.disabled = c.scrollLeft >= max - 2; }); }
+  document.addEventListener('scroll', (e) => { if (e.target && e.target.classList && e.target.classList.contains('wk-canvas')) cnavSync(); }, true);
+  window.addEventListener('resize', () => cnavSync());
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-wkcnav]'); if (!b || b.disabled) return; const c = b.closest('.wk-cbox')?.querySelector('.wk-canvas'); if (!c) return;
+    const d = Number(b.dataset.wkcnav); const s = c.scrollLeft; const base = c.getBoundingClientRect().left;
+    const xs = [...c.querySelectorAll('.wk-stg')].map((x) => Math.max(0, Math.round(x.getBoundingClientRect().left - base + s - 12)));
+    let to = d > 0 ? xs.find((x) => x > s + 4) : [...xs].reverse().find((x) => x < s - 4); if (to == null) to = d > 0 ? c.scrollWidth : 0;
+    try { c.scrollTo({ left: to, behavior: reduced() ? 'auto' : 'smooth' }); } catch { c.scrollLeft = to; } });
   function boardCols(p, kind, info, selId) {
     const label = stgByKind(kind)[2]; const f = WK.bf || 'all';
-    return `<div class="wk-canvas" data-f="${esc(f)}" tabindex="0" aria-label="${esc(label)} 작업 공간 카드 — 옆으로 넘겨 봅니다"><div class="wk-track">${BOARD_COLS[kind].map(([nm, sub], i) => { const cs = info.cs.filter((c) => c.col === i);
+    setTimeout(cnavSync, 0); // 그린 뒤 넘침·끝 상태로 버튼을 맞춤
+    return `<div class="wk-cbox"><button type="button" class="wk-cnav-b" data-wkcnav="-1" aria-label="이전 칸 보기">‹</button><button type="button" class="wk-cnav-b" data-wkcnav="1" aria-label="다음 칸 보기">›</button>`
+      + `<div class="wk-canvas" data-f="${esc(f)}" tabindex="0" aria-label="${esc(label)} 작업 공간 카드 — 옆으로 넘겨 봅니다"><div class="wk-track">${BOARD_COLS[kind].map(([nm, sub], i) => { const cs = info.cs.filter((c) => c.col === i);
       const s = cs.length && cs.every((c) => stOk(c.st)) ? 'done' : cs.some((c) => info.cur && c.id === info.cur.id) ? 'now' : cs.some((c) => stOk(c.st)) ? 'prog' : 'todo';
-      return `<section class="wk-stg" data-s="${s}" data-col="${i}" id="wk-col-${i}" aria-label="${esc(nm)} — 카드 ${cs.length}개"><h3>${esc(nm)}${s === 'now' ? ' <span class="wk-live">진행 중</span>' : ''}</h3><p class="wk-stg-date">STAGE ${i + 1} · ${esc(sub)}</p><ul class="wk-tasks" data-col="${i}">${cs.map((c) => cardLi(p, kind, c, info, selId)).join('')}${canWriteNow() && kind !== 'export' ? `<li class="wk-task-add"><button type="button" data-wkcardnew="${esc(p.key)}" data-kind="${kind}" data-col="${i}">+ 카드 추가</button></li>` : cs.length ? '' : '<li class="wk-task is-todo is-ghost"><p class="wk-task-sub">조건이 맞으면 이 칸에 카드가 생깁니다.</p></li>'}</ul></section>`; }).join('')}</div></div>`;
+      return `<section class="wk-stg" data-s="${s}" data-col="${i}" id="wk-col-${i}" aria-label="${esc(nm)} — 카드 ${cs.length}개"><h3>${esc(nm)}${s === 'now' ? ' <span class="wk-live">진행 중</span>' : ''}</h3><p class="wk-stg-date">STAGE ${i + 1} · ${esc(sub)}</p><ul class="wk-tasks" data-col="${i}">${cs.map((c) => cardLi(p, kind, c, info, selId)).join('')}${canWriteNow() && kind !== 'export' ? `<li class="wk-task-add"><button type="button" data-wkcardnew="${esc(p.key)}" data-kind="${kind}" data-col="${i}">+ 카드 추가</button></li>` : cs.length ? '' : '<li class="wk-task is-todo is-ghost"><p class="wk-task-sub">조건이 맞으면 이 칸에 카드가 생깁니다.</p></li>'}</ul></section>`; }).join('')}</div></div></div>`;
   }
   const stageBar = (p, kind) => { const K = encodeURIComponent(p.key); const i = STG.findIndex((x) => x[0] === kind);
     return `<nav class="wk-mini" aria-label="단계 이동" style="--i:${i};--n:${STG.length}">${STG.map(([k, slug, label]) => `<a href="#/w/${K}/${slug}"${k === kind ? ' aria-current="page"' : ''} data-s="${stepState(p, k)}">${String(STG.findIndex((x) => x[0] === k) + 1).padStart(2, '0')} ${esc(label)}</a>`).join('')}</nav>`; };
@@ -6273,11 +6314,11 @@
   const pairWhy = (p, kind) => (!stageInfo(p, kind).open ? `${upName(kind)} 확정 뒤 열립니다.` : !canWriteNow() ? (LOCAL ? '이 화면은 보기 전용 사본입니다 — 게시된 팀데스크에서 만들 수 있습니다.' : '보기 전용입니다 — 참여(쓰기) 권한이 있어야 만들고 올릴 수 있습니다. 담당자에게 참여를 요청하십시오.') : '');
   function makePair(p, kind, has) {
     const why = pairWhy(p, kind); const busy = why ? null : jobBusy(p, kind); const here = kind === 'stage_plan' && !!(WK.busy && WK.busy.has(`make:${p.key}:stage_plan`));
-    const off = (x) => (x ? ' disabled aria-disabled="true"' : '');
+    const off = (x) => (x ? ' disabled aria-disabled="true"' : ''); const vl = esc(nextVerLabel(p, kind));
     const notes = why ? [why] : [...(here ? ['내 Claude가 여기서 기획을 만드는 중입니다(1~3분) — 다 되면 버전 목록에 「기록 중」으로 생깁니다.'] : []),
       ...(busy ? [`담당자 PC에 맡긴 작업: ${busy}. 그동안에도 내 PC에서 만들 수 있습니다.`] : []),
       ...(has ? ['이미 버전이 있습니다 — 보통은 최신 버전을 열어 의견으로 고칩니다. 새로 만들면 지금 버전과 별개로 하나 더 생깁니다.'] : [])];
-    return `<div class="wk-pair" role="group" aria-label="만드는 곳"><button type="button" class="desk-btn desk-btn--primary" data-wkmine="${esc(p.key)}" data-kind="${kind}"${off(why || here)}>내 PC에서 만들기</button><button type="button" class="desk-btn desk-btn--line" data-wkteam="${esc(p.key)}" data-kind="${kind}"${off(why || busy)}>담당자 PC에 맡기기</button></div>`
+    return `<div class="wk-pair" role="group" aria-label="만드는 곳"><button type="button" class="desk-btn desk-btn--primary" data-wkmine="${esc(p.key)}" data-kind="${kind}"${off(why || here)}>내 PC에서 ${vl} 만들기</button><button type="button" class="desk-btn desk-btn--line" data-wkteam="${esc(p.key)}" data-kind="${kind}"${off(why || busy)}>담당자 PC에 ${vl} 맡기기</button></div>`
       + `<p class="desk-sub wk-pairnote">${notes.length ? notes.map(esc).join(' ') : '내 PC는 내 Claude로 바로 만들고, 담당자 PC는 담당자의 Claude가 차례대로 만듭니다.'}</p>`
       + (why ? '' : uploadLine(p, kind)) + '<span class="talk-status" id="wk-make-st" role="status"></span>';
   }
@@ -6298,7 +6339,7 @@
       dev ? `/dev 내 PC에서 ${p.key} 개발본을 만들어 줘 — 최종 인계 manifest대로 구현하고 D3-1절대로 제출 코드까지` : `/plan 내 PC에서 ${p.key} 기획(스토리보드·화면설계서)을 만들어 줘 — 3-1절대로 plan.json과 prompt.yaml을 만들고 제출 코드까지`, '',
       dev ? '— 인계(디자인 확정본의 화면·토큰·장면표)대로 화면을 구현하고 검사(dev/checks.json)까지 합니다.' : '— 받은 자료(sources/의 정제본)를 읽고 사용자 흐름(scenes)과 화면(screens — SCR-01…)을 만듭니다. 모르는 것은 가정·질문으로 남깁니다.', '',
       `올리는 법: 끝에 나오는 제출 코드(PAXIS-SUBMIT:…)를 팀데스크 이 프로젝트 ${dev ? '개발' : '기획'} 단계의 「만든 것 올리기」에 붙여 넣습니다. 올리는 즉시 「제출됨」으로 보입니다.`);
-    if (kit && kit.plugin_version) L.push('', `P.AXIS 버전 확인: 담당자 PC는 P.AXIS ${kit.plugin_version}입니다 — 내 PC가 다르면 /plugin에서 업데이트한 뒤 시작하십시오.`);
+    if (kit && kit.plugin_version) L.push('', pcVerLine(kit.plugin_version));
     { const sr = kit ? sourceRuleLines(kit) : []; if (sr.length) L.push('', ...sr); }
     L.push('', '고객 원문·내부 자료는 이 안내에 넣지 않았습니다.');
     return L.join('\n');
@@ -6318,12 +6359,14 @@
     const hid = (info.hidden || []).filter((c) => c.inp).map((c) => c.title); if (hid.length) rows.push(['삭제한 카드', hid, '이번 만들기에 넣지 않습니다.']);
     return rows.length ? `<div class="wk-mknote"><p><b>만들기 전에 확인해 주십시오</b> — 비워 둔 채로도 만들 수 있습니다.</p><ul>${rows.map(([h, xs, d]) => `<li><b>${esc(h)}</b> ${esc(xs.join(', '))} — ${esc(d)}</li>`).join('')}</ul></div>` : '';
   }
+  // 「내 PC의 Claude Code에서」를 처음 쓰거나 새 버전이 나왔을 때 — 복사 한 번 → PowerShell에 붙여 넣기(라디오 label 밖의 따로 된 버튼, Codex F6)
+  const installHelp = () => `<div class="wk-install"><button type="button" class="desk-btn desk-btn--line" data-copy="${esc(INSTALL_LINE)}">P.AXIS 설치·업데이트 한 줄 복사</button><p class="desk-sub">「내 PC의 Claude Code에서」를 처음 쓰거나 새 버전이 나왔을 때: Windows PowerShell에 붙여 넣으면 필요한 프로그램(Git·Node.js)과 P.AXIS를 설치·업데이트하고 점검합니다(보통 1~5분, 관리자 권한 필요 없음). 「설치가 끝났습니다」가 나오면 Claude 앱을 다시 시작하십시오. 막히면 그 창의 내용을 담당자에게 보냅니다.</p></div>`;
   function mineAsk(p, kind) {
     const rs = MINE_ROUTES[kind] || ['pc']; const can = (r) => r === 'here' || !!stageStartPrompt(p, kind, r); const first = rs.find(can) || null;
     const opts = rs.map((r) => { const [nm, d0] = ROUTE_INFO[r]; const d = typeof d0 === 'string' ? d0 : d0[kind]; const on = can(r);
       return `<label class="${on ? '' : 'is-off'}"><input type="radio" name="wk-mine-route" value="${r}"${r === first ? ' checked' : ''}${on ? '' : ' disabled'}><b>${esc(nm)}${r === rs[0] && rs.length > 1 ? ' · 추천' : ''}</b><small>${esc(on ? d : '시작 안내 준비 중 — 담당자 PC가 다음 확인 때 확정 기획으로 만듭니다.')}</small></label>`; }).join('');
     const away = rs.some((r) => r !== 'here');
-    return { title: `내 PC에서 ${stgByKind(kind)[2]} 만들기`, html: `${makeNoteHtml(p, kind)}<p><b>내 Claude 계정으로 만듭니다.</b> 내 Claude 사용량(토큰)을 씁니다. 담당자 승인을 기다리지 않습니다.</p><fieldset class="wk-route"><legend>어디서 만드시겠습니까?</legend>${opts}</fieldset>${modelPick('mine')}<p class="desk-sub">${rs.includes('here') ? '「여기서 바로」는 다 되면 바로 버전 목록에 생깁니다. ' : ''}${away ? '다른 곳에서 만들면 끝난 뒤 이 단계의 「만든 것 올리기」로 올립니다 — 올리는 즉시 「제출됨」으로 팀에 보이고 의견을 받을 수 있습니다(화면·버전 번호는 담당자 PC가 확인한 뒤 붙습니다).' : ''}</p>`, ok: first ? ROUTE_INFO[first][2] : '닫기' };
+    return { title: `내 PC에서 ${stgByKind(kind)[2]} 만들기`, html: `${makeNoteHtml(p, kind)}<p><b>내 Claude 계정으로 만듭니다.</b> 내 Claude 사용량(토큰)을 씁니다. 담당자 승인을 기다리지 않습니다.</p><fieldset class="wk-route"><legend>어디서 만드시겠습니까?</legend>${opts}</fieldset>${rs.includes('pc') ? installHelp() : ''}${modelPick('mine')}<p class="desk-sub">${rs.includes('here') ? '「여기서 바로」는 다 되면 바로 버전 목록에 생깁니다. ' : ''}${away ? '다른 곳에서 만들면 끝난 뒤 이 단계의 「만든 것 올리기」로 올립니다 — 올리는 즉시 「제출됨」으로 팀에 보이고 의견을 받을 수 있습니다(화면·버전 번호는 담당자 PC가 확인한 뒤 붙습니다).' : ''}</p>`, ok: first ? ROUTE_INFO[first][2] : '닫기' };
   }
   async function runMine(p, kind, r) {
     if (r === 'here') { await wkOnce(`make:${p.key}:stage_plan`, () => makeFirst(p)); return; }

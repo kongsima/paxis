@@ -1604,7 +1604,7 @@ if (a.op === 'trail') console.log('@@' + JSON.stringify(S.makeTrail ? S.makeTrai
   let un = null; try { const f = new Function(`${blkU}; return { pluginNotice };`)(); const works = [{ plugin: { latest: '9.9.9', desk: '0.39.0', reported: { u_lee: '0.39.0' } } }, { plugin: { latest: '0.39.0', desk: '0.39.0', reported: { u_lee: '0.38.0', u_park: '0.39.0' } } }];
     un = { lee: f.pluginNotice(works, 'u_lee'), park: f.pluginNotice([{ plugin: { latest: '0.39.0', reported: { u_park: '0.39.0' } } }], 'u_park'), none: f.pluginNotice(works, 'u_kim') }; } catch (e) { un = String(e); }
   okT('시험287 업그레이드 알림: 현황 work.plugin(latest = 팀 기준 9.9.9·desk = 담당자 PC·reported[u_lee] = 제출 묶음 버전) · 팀데스크 pluginNotice — 내가 보고한 버전이 최신보다 낮으면 「P.AXIS 새 버전 — 업데이트하세요」(최신·내 버전·업데이트 명령), 같으면·보고 없으면 없음 · 홈에서 부름',
-    pg.latest === '9.9.9' && !!pg.desk && !!pg.reported?.u_lee && un && typeof un === 'object' && /새 버전/.test(un.lee || '') && /9\.9\.9/.test(un.lee || '') && /claude plugin update/.test(un.lee || '') && !un.park && !un.none && /pluginNotice\(/.test(td6.replace(blkU, '')),
+    pg.latest === '9.9.9' && !!pg.desk && !!pg.reported?.u_lee && un && typeof un === 'object' && /새 버전/.test(un.lee || '') && /9\.9\.9/.test(un.lee || '') && /설치·업데이트 한 줄/.test(un.lee || '') && !un.park && !un.none && /pluginNotice\(/.test(td6.replace(blkU, '')),
     JSON.stringify({ pg, un }));
 
   // 시험288 팀데스크 화면: 기획·개발 단계에도 「내 작업 제출」(단계마다 내 제출 목록·글 stage) · 제출 코드(기획 칸 없음·디자인 버전 칸) · 앱 통로는 디자인만(기획·개발 글은 보류 안내)

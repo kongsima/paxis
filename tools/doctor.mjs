@@ -12,6 +12,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const LIB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TOOLS = path.join(LIB, 'tools');
 const FIX = process.argv.includes('--fix');
+// --public: 공개 플러그인(kongsima/paxis)으로 설치한 팀원 PC — 프로젝트 작업만 하므로 GitHub CLI·로그인·git 작성자는 실패가 아니라 참고(2026-12-09 설치 보완 — Codex F1)
+const PUB = process.argv.includes('--public');
+const need0 = (name, detail, how) => (PUB ? mid(name, `${detail} — 공개 설치에서는 필요 없음(시스템을 고치거나 팀 저장소를 받을 때: ${how})`) : no(name, detail, how));
 const isWin = process.platform === 'win32';
 const run = (cmd, args, opt = {}) => { const r = spawnSync(cmd, args, { encoding: 'utf8', shell: isWin, timeout: 60000, ...opt }); return { ok: r.status === 0, out: `${r.stdout || ''}${r.stderr || ''}`.trim(), status: r.status }; };
 const rows = []; let bad = 0; let warn = 0;
@@ -22,6 +25,7 @@ const mid = (name, detail) => { warn++; rows.push(`△ ${name} — ${detail}`); 
 // 1) Node
 const major = Number(process.versions.node.split('.')[0]);
 major >= 18 ? ok('Node.js', process.versions.node) : no('Node.js', `${process.versions.node}(18 이상 필요)`, 'https://nodejs.org 에서 LTS 설치');
+{ const n = run('npm', ['--version']); n.ok ? ok('npm', n.out.split('\n').pop()) : no('npm', '없음 — 도구 패키지를 설치할 수 없음', 'Node.js LTS를 다시 설치(npm이 함께 들어 있음)'); }
 
 // 2) Git과 작성자 이름
 const git = run('git', ['--version']);
@@ -29,20 +33,20 @@ if (!git.ok) no('Git', '없음', 'winget install --id Git.Git -e');
 else {
   ok('Git', git.out.replace('git version ', ''));
   const name = run('git', ['config', '--global', 'user.name']).out; const mail = run('git', ['config', '--global', 'user.email']).out;
-  name && mail ? ok('git 작성자', `${name} <${mail.replace(/(.).*@/, '$1…@')}>`) : no('git 작성자', '이름·메일이 설정되지 않음', 'git config --global user.name "이름" 과 git config --global user.email "메일"');
+  name && mail ? ok('git 작성자', `${name} <${mail.replace(/(.).*@/, '$1…@')}>`) : need0('git 작성자', '이름·메일이 설정되지 않음', 'git config --global user.name "이름" 과 git config --global user.email "메일"');
 }
 
 // 3) GitHub CLI 로그인
 const gh = run('gh', ['--version']);
-if (!gh.ok) no('GitHub CLI(gh)', '없음', 'winget install --id GitHub.cli -e');
+if (!gh.ok) need0('GitHub CLI(gh)', '없음', 'winget install --id GitHub.cli -e');
 else {
   const st = run('gh', ['auth', 'status']);
-  st.ok ? ok('GitHub 로그인', (st.out.match(/account ([^\s(]+)/) || [])[1] || '로그인됨') : no('GitHub 로그인', '로그인 안 됨', 'gh auth login --web');
+  st.ok ? ok('GitHub 로그인', (st.out.match(/account ([^\s(]+)/) || [])[1] || '로그인됨') : need0('GitHub 로그인', '로그인 안 됨', 'gh auth login --web');
 }
 
 // 4) 플러그인 설치 위치·버전
 const myVer = (() => { try { return JSON.parse(fs.readFileSync(path.join(LIB, '.claude-plugin', 'plugin.json'), 'utf8')).version; } catch { return null; } })();
-const inst = (() => { try { return JSON.parse(fs.readFileSync(path.join(os.homedir(), '.claude', 'plugins', 'installed_plugins.json'), 'utf8')); } catch { return null; } })();
+const inst = (() => { try { return JSON.parse(fs.readFileSync(path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'plugins', 'installed_plugins.json'), 'utf8')); } catch { return null; } })();
 const entries = inst ? Object.entries(inst.plugins || inst).filter(([k]) => /^paxis@/.test(k)).flatMap(([k, v]) => (Array.isArray(v) ? v : [v]).map((x) => ({ id: k, ...x }))) : [];
 if (!entries.length) mid('P.AXIS 플러그인', `설치 기록이 없음 — 이 도구는 ${LIB}에서 돌고 있음(담당자 PC처럼 폴더에서 직접 쓰는 경우는 괜찮음)`);
 else {

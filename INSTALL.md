@@ -2,7 +2,11 @@
 
 이 문서는 P.AXIS 시스템(스킬·도구) 원본 저장소 **`pulip-axis-work/p.axis`**(비공개)를 받아 자기 PC에서 쓰고 고치기까지의 설치 순서입니다. Windows PC 기준이고, 처음 한 번만 하면 됩니다. 설치가 끝나면 고치는 순서는 [CONTRIBUTING.md](CONTRIBUTING.md)를 따릅니다.
 
-> 프로젝트 작업만 하는 팀원(시스템은 고치지 않음)은 이 문서 대신 담당자가 주는 공개 설치 한 줄(공개 저장소 `kongsima/paxis`의 `install/setup.ps1`)을 씁니다.
+> 프로젝트 작업만 하는 팀원(시스템은 고치지 않음)은 이 문서 대신 팀데스크 「내 PC에서 만들기」의 **「P.AXIS 설치·업데이트 한 줄 복사」**를 Windows PowerShell에 붙여 넣습니다(공개 저장소 `kongsima/paxis`의 `install/setup.ps1` — GitHub 로그인·git 작성자를 묻지 않고, 처음이면 설치·이미 있으면 업데이트, 점검을 통과해야 「설치가 끝났습니다」). 새 버전이 나와도 같은 한 줄입니다.
+>
+> ```powershell
+> irm https://raw.githubusercontent.com/kongsima/paxis/main/install/setup.ps1 | iex
+> ```
 
 ## 0. 준비물
 
