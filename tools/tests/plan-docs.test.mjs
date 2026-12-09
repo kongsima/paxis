@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // P.AXIS 자가 시험 영역 「plan-docs」 — 기획 문서 도구(2026-12-04 설계안 2차 4장: 제안서·IA·와이어프레임·착수보고서).
 // 실행: node tools/test.mjs plan-docs (단독: node tools/tests/plan-docs.test.mjs [--keep <폴더>])
-// 시험359 만들기·검사 · 시험360 동기화 접수(번호·템플릿) · 시험361 대기열 종료 조건 · 시험365 내 Claude가 쓴 문서(doc-made) · 시험366~368 기획 보강(사용자 흐름 검사·검토 기준 세 곳·와이어 이동처). 가상 프로젝트만 씀(고객 자료 없음).
+// 시험359 만들기·검사 · 시험360 동기화 접수(번호·템플릿) · 시험361 대기열 종료 조건 · 시험365 내 Claude가 쓴 문서(doc-made) · 시험366~368 기획 보강(사용자 흐름 검사·검토 기준 세 곳·와이어 이동처) · 시험378 밖에서 가져온 기획 문서(doc-ext). 가상 프로젝트만 씀(고객 자료 없음).
 import fs from 'node:fs';
 import os from 'node:os';
 import crypto from 'node:crypto';
@@ -361,6 +361,73 @@ let syncD = null;
     && chkBad.status !== 0 && /숫자 「24」/.test(o(chkBad)) && /내부 기록 번호/.test(o(chkBad)) && /「고도화」/.test(o(chkBad))
     && docBad.status !== 0 && !fs.existsSync(path.join(d, 'process', 'process-internal.html')),
     [init, chk, doc, docC, chkBad, docBad].map(o).join('\n---\n'));
+}
+
+// 시험378 밖에서 가져온 기획 문서(2026-12-09 REV-extdocs-20261209): 글 doc-ext → 원본 받을 목록 → 지문 대조·원본 그대로 등록(「IA n차 · 외부 작성」, 같은 번호 체계)
+//  → 읽기 목록(ext_reads) → doc ext read: 화면 번호 대응표(유지·추가·삭제 후보, 외부 번호 보존)·쪽 없는 값은 가정·대응 없는 연결은 확인 필요·문서가 쓰지 않는 카드는 거부
+//  · 읽기 실패는 등록만(반영 보류)·다시 읽기 · Figma는 사본 없이 읽음으로 남지 않음 · 채택(made-version run.ext_doc)은 지문이 다르면 보류, 같으면 버전+채택 기록 · 팀데스크 DOC_USES와 같은 카드 표
+{
+  const d = withPlan('pd78'); const key = path.basename(d); const cfg = path.join(tW, 'sync78.yaml');
+  fs.writeFileSync(cfg, Y.stringify({ artifact: 'https://claude.ai/artifact/test', projects_dir: 'projects', share: [`projects/${key}`], prune: false }));
+  const pulled = path.join(tW, 'pulled78'); for (const c of ['posts', 'results', 'members', 'desk', 'projects']) fs.mkdirSync(path.join(pulled, c), { recursive: true });
+  const pdf = Buffer.from('%PDF-1.4\n% test IA\n1 0 obj<<>>endobj\ntrailer<<>>\n%%E' + 'OF\n'); const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
+  const items = {
+    x1: { uuid: 'x1', kind: 'doc-ext', project: key, doc: 'ia', no: 1, title: '외부 IA', author_ext: '가상 협력사', note: '', source: { type: 'file', asset: 'assetEXT0001', name: '외부IA.pdf', mime: 'application/pdf', size: pdf.length, sha256: sha(pdf) }, original_url: 'https://example.com/ia.pptx', createdAt: '2026-12-09T01:00:00Z' },
+    x2: { uuid: 'x2', kind: 'doc-ext', project: key, doc: 'spec', no: 1, title: 'Figma 화면설계', author_ext: '가상 디자인사', source: { type: 'figma', url: 'https://www.figma.com/design/AbCdEfGhIjKlMn/test?node-id=12-34', page: '설계' }, createdAt: '2026-12-09T01:01:00Z' },
+    x3: { uuid: 'x3', kind: 'doc-ext', project: key, doc: 'wire', source: { type: 'file', asset: 'assetEXT0003', name: '와이어.pptx', size: 10, sha256: sha(Buffer.from('a')) }, createdAt: '2026-12-09T01:02:00Z' } };
+  const wPosts = () => fs.writeFileSync(path.join(pulled, 'posts', 'u_x.json'), JSON.stringify({ items })); wPosts();
+  const run = (w) => Q(tW, 'desk', 'sync', '--config', cfg, '--pulled', pulled, '--work', path.join(tW, w));
+  const res = (w, k) => { try { return JSON.parse(fs.readFileSync(path.join(tW, w, 'push', 'results', `u_x~${k}.json`), 'utf8')); } catch { return {}; } };
+  const wr = (w) => { try { return JSON.parse(fs.readFileSync(path.join(tW, w, '_writes.json'), 'utf8')); } catch { return {}; } };
+  const mfOf = (n) => { try { return JSON.parse(fs.readFileSync(path.join(d, 'work', 'docs', n, 'manifest.json'), 'utf8')); } catch { return {}; } };
+  const s1 = run('w78a'); const w1 = wr('w78a'); const fetch1 = (w1.made_to_fetch || []).find((m) => m.asset_id === 'assetEXT0001');
+  if (fetch1) { fs.mkdirSync(path.dirname(fetch1.save_to), { recursive: true }); fs.writeFileSync(fetch1.save_to, pdf); }
+  const s2 = run('w78b'); const w2 = wr('w78b'); const ia = mfOf('ia-v1'); const sp = mfOf('spec-v1');
+  const rd = (w2.ext_reads || []).find((x) => x.id === 'doc_ia-v1') || {};
+  // 동기화 실행자가 쓴 반영 후보(가상): 외부 번호 그대로 — 이름 같은 화면·번호 같은 화면은 유지, 새 화면은 추가, IA에 없는 SCR-03은 삭제 후보
+  const cands = { read_scope: '1~3쪽', pages: 3, fields: [{ card: 'pl-menu', field: 'note', value: '방문 준비 순서로 나눔', page: 2 }, { card: 'pl-tree', field: 'a', value: '메인 > 소개' }],
+    screens: [{ ext_id: '1', name: '화면 SCR-01', page: 1 }, { ext_id: 'SCR-02', name: '다른 이름', parent: '1', page: 1 }, { ext_id: '2.1', name: '오시는 길', parent: '1', next: ['9.9'], page: 3 }] };
+  const cf = path.join(tW, 'cands78.json'); fs.writeFileSync(cf, JSON.stringify(cands));
+  const badF = path.join(tW, 'cands78bad.json'); fs.writeFileSync(badF, JSON.stringify({ fields: [{ card: 'pl-goal', field: 'goal', value: '목표', page: 1 }] }));
+  const rBad = Q(d, 'doc', 'ext', 'read', 'doc_ia-v1', '--file', badF);
+  const rOk = Q(d, 'doc', 'ext', 'read', 'doc_ia-v1', '--file', cf);
+  const rj = (() => { try { return JSON.parse(fs.readFileSync(path.join(d, 'work', 'docs', 'ia-v1', 'read.json'), 'utf8')); } catch { return {}; } })();
+  const scr = Object.fromEntries((rj.screens || []).map((x) => [x.ext_id, x]));
+  const rFig = Q(d, 'doc', 'ext', 'read', 'doc_spec-v1', '--file', cf); // 사본 없음 → 거부
+  const rFail = Q(d, 'doc', 'ext', 'read', 'doc_spec-v1', '--fail', 'Figma 권한 없음');
+  const s3 = run('w78c'); const pj = (() => { try { return JSON.parse(fs.readFileSync(path.join(tW, 'w78c', 'push', 'desk', `${key}.json`), 'utf8')); } catch { return {}; } })();
+  const dk = ((pj.work || pj).docs || []); const dIa = dk.find((x) => x.id === 'doc_ia-v1') || {}; const dSp = dk.find((x) => x.id === 'doc_spec-v1') || {};
+  // 다시 읽기 → 기다림으로 돌아가 읽기 목록에 다시 나옴
+  items.x4 = { uuid: 'x4', kind: 'doc-ext', project: key, retry: 'doc_spec-v1', createdAt: '2026-12-09T01:05:00Z' }; wPosts();
+  const s4 = run('w78d'); const w4 = wr('w78d');
+  // 채택: 지문이 다른 글은 보류, 같은 글은 버전 + 채택 기록
+  const ia2 = mfOf('ia-v1'); const plan = { summary: '외부 IA 채택', scenes: [{ no: 1, title: '메인', screen: 'SCR-01' }], screens: [{ id: 'SCR-01', name: '화면 SCR-01' }, { id: 'SCR-02', name: '다른 이름', parent: 'SCR-01' }, { id: 'SCR-04', name: '오시는 길', parent: 'SCR-01', ext_id: '2.1' }] };
+  const pt = JSON.stringify(plan); const psha = sha(Buffer.from(pt));
+  const mv = (uuid, pin) => ({ uuid, kind: 'made-version', project: key, stage: 'stage_plan', base: 'stage_plan-v1', line: '외부 문서 채택', note: '채택', asset: `asset${uuid}000`, sha256: psha, run: { prompt: { change: ['외부 문서 채택'] }, model: '없음', ext_doc: pin }, createdAt: '2026-12-09T02:00:00Z' });
+  items.m1 = mv('m1', { id: 'doc_ia-v1', sha256: '0'.repeat(64), read: ia2.read?.sha256 }); items.m2 = mv('m2', { id: 'doc_ia-v1', sha256: ia2.sha256, read: ia2.read?.sha256 }); wPosts();
+  const s5 = run('w78e'); for (const m of wr('w78e').made_to_fetch || []) if (/^assetm/.test(m.asset_id)) { fs.mkdirSync(path.dirname(m.save_to), { recursive: true }); fs.writeFileSync(m.save_to, pt); }
+  const s6 = run('w78f'); const ia3 = mfOf('ia-v1');
+  const tdh = fs.readFileSync(path.join(TOOLS, '..', 'templates', 'teamdesk', 'teamdesk.html'), 'utf8'); const XD = await import(pathToFileURL(path.join(TOOLS, 'lib', 'extdocs.mjs')).href);
+  const du = (tdh.match(/const DOC_USES = (\{[^\n]*\});/) || [])[1]; let duSame = false; try { duSame = JSON.stringify(Function(`return ${du}`)()) === JSON.stringify(XD.EXT_CARDS); } catch { duSame = false; }
+  const c378 = [
+    ['받기', s1.status === 0 && !!fetch1 && /원본을 받는 중/.test(res('w78a', 'x1').note || '') && res('w78a', 'x3').status === 'held' && /PDF로 내보내/.test(res('w78a', 'x3').note || '')],
+    ['등록', s2.status === 0 && ia.id === 'doc_ia-v1' && ia.source_type === 'external' && ia.source?.sha256 === sha(pdf) && fs.existsSync(path.join(d, 'work', 'docs', 'ia-v1', 'original.pdf')) && ia.author_ext === '가상 협력사' && ia.original_url === 'https://example.com/ia.pptx'],
+    ['Figma 등록', sp.id === 'doc_spec-v1' && sp.source?.node_id === '12:34' && sp.source?.page === '설계' && sp.sha256 === null && /IA\(정보 구조도\) 1차 · 외부 작성으로 등록/.test(res('w78b', 'x1').note || '')],
+    ['읽기 목록', !!rd.file && rd.screens === true && (rd.cards || []).join(',') === 'pl-screens,pl-menu,pl-tree,pl-iacheck' && /doc ext read doc_ia-v1/.test(rd.then || '')],
+    ['카드 거부', rBad.status !== 0 && /쓰는 카드가 아닙니다/.test(o(rBad)) && rOk.status === 0],
+    ['대응표', scr['1']?.action === 'keep' && scr['1']?.scr === 'SCR-01' && scr['SCR-02']?.action === 'keep' && scr['2.1']?.action === 'add' && scr['2.1']?.scr === 'SCR-04' && scr['2.1']?.row?.parent === 'SCR-01' && scr['2.1']?.row?.ext_id === '2.1'],
+    ['삭제·확인 필요·가정', (rj.drops || []).map((x) => x.scr).join(',') === 'SCR-03' && (rj.issues || []).some((x) => /9\.9/.test(x)) && rj.fields?.find((x) => x.field === 'a')?.assumed === true && rj.fields?.find((x) => x.field === 'note')?.assumed === false],
+    ['Figma 사본·실패', rFig.status !== 0 && /사본/.test(o(rFig)) && rFail.status === 0],
+    ['현황 후보', s3.status === 0 && dIa.source_type === 'external' && dIa.read?.status === 'done' && (dIa.cands?.screens || []).length === 3 && dSp.read?.status === 'failed' && !dSp.cands && /반영은 보류/.test(res('w78c', 'x2').note || '')],
+    ['다시 읽기', s4.status === 0 && (w4.ext_reads || []).some((x) => x.id === 'doc_spec-v1' && x.figma?.node_id === '12:34' && /--snapshot/.test(x.then)) && res('w78d', 'x4').status === 'recorded'],
+    ['채택 보류', s5.status === 0 && res('w78e', 'm1').status === 'held' && /원본 지문/.test(res('w78e', 'm1').note || '')],
+    ['채택 기록', s6.status === 0 && res('w78f', 'm2').status === 'recorded' && /외부 문서 doc_ia-v1 채택/.test(res('w78f', 'm2').note || '') && (ia3.adopted || []).length === 1 && /^stage_plan-v\d+$/.test(ia3.adopted[0].version)],
+    ['카드 표', duSame],
+  ];
+  const bad378 = c378.filter(([, v]) => !v).map(([n]) => n);
+  okT('시험378 밖에서 가져온 기획 문서: 원본 받기·지문 대조·원본 그대로 등록(외부 작성·같은 번호) · 오피스 원본 거부 · 읽기 목록 · 대응표(유지·추가·삭제 후보·외부 번호 보존)·가정·확인 필요 · 안 쓰는 카드 거부 · Figma 사본 필수·읽기 실패는 보류·다시 읽기 · 채택 지문 대조·채택 기록 · 팀데스크 카드 표 같음',
+    bad378.length === 0,
+    [s1, s2, rBad, rOk, rFig, rFail, s3, s4, s5, s6].map(o).join('\n---\n').slice(-3000) + JSON.stringify({ r: ['x1', 'x2', 'x3'].map((k) => res('w78b', k)), rd, scr, drops: rj.drops, issues: rj.issues, dIa: dIa.read, dSp: dSp.read, m1: res('w78e', 'm1'), m2: res('w78f', 'm2'), ad: ia3.adopted, duSame }).slice(0, 3000) + `\n실패 항목: ${bad378.join(', ')}`);
 }
 
 // 시험382 기획 버전 없이 문서 만들기(2026-12-09 담당자 「rfp든 제안서든 뭐라도 하나 있거나.. 주제라도 있다면 저런걸 니가 생성해줘야」):

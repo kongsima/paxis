@@ -61,6 +61,23 @@ export async function exampleCmd(a) {
 }
 // 기획 문서 도구(2026-12-04 설계안 2차 4장): doc plan make|asset|templates|screens|list — 제안서·IA·와이어프레임·화면설계서·스토리보드·착수보고서
 const PLAN_USAGE = '사용법: doc plan make --kind proposal|ia|wire|spec|story|kickoff --content content.json [--template basic] [--queue <대기열 id>] [--plan stage_plan-vN] [--screens-draft 화면목록.json] [--by 이름]\n  | doc plan asset <doc_종류-vN> --asset <자산 id> | doc plan templates | doc plan screens [--plan stage_plan-vN] | doc plan list';
+// 밖에서 가져온 기획 문서(2026-12-09 REV-extdocs-20261209): doc ext read <doc_종류-vN> --file 후보.json [--snapshot 사본] | --fail "이유" · doc ext asset <doc_종류-vN> --asset <id>(Figma 사본) · doc ext retry <doc_종류-vN> · doc ext list
+const EXT_USAGE = '사용법: doc ext read <doc_종류-vN> --file 반영후보.json [--snapshot Figma사본.png|pdf] | doc ext read <doc_종류-vN> --fail "읽지 못한 이유" | doc ext asset <doc_종류-vN> --asset <자산 id> | doc ext retry <doc_종류-vN> | doc ext list';
+async function extDocCmd(dir, op, id, a) {
+  const xd = await import(pathToFileURL(path.join(LIB, 'tools', 'lib', 'extdocs.mjs')).href); const pd = await import(pathToFileURL(path.join(LIB, 'tools', 'lib', 'plandocs.mjs')).href);
+  const opt = (k) => (a[k] && a[k] !== true ? String(a[k]) : null);
+  if (op === 'list') { const ds = pd.listPlanDocs(dir).filter(xd.isExt); if (a.json) { console.log(JSON.stringify(ds, null, 2)); return; } if (!ds.length) { info('밖에서 가져온 기획 문서가 없습니다.'); return; } for (const d of ds) info(`${d.id}  ${d.title}  ${d.source.type === 'figma' ? 'Figma' : d.source.name}  읽기 ${d.read?.status || '-'}${(d.adopted || []).length ? `  채택 → ${d.adopted.map((x) => x.version).join(', ')}` : ''}`); return; }
+  if (!id) fail(EXT_USAGE, EXIT.usage);
+  try {
+    if (op === 'read') { if (!opt('fail') && !opt('file')) fail(EXT_USAGE, EXIT.usage); const r = xd.setExtRead(dir, id, { file: opt('file') ? path.resolve(opt('file')) : null, fail: opt('fail'), snapshot: opt('snapshot') ? path.resolve(opt('snapshot')) : null, by: opt('by') || '담당자 PC' });
+      if (r.read.status === 'failed') { info(`✔ ${r.id} 읽기 실패로 남김 — 등록만 두고 반영은 보류합니다(${r.read.reason})`); return; }
+      info(`✔ ${r.id} 반영 후보 — 글 칸 ${r.read.fields} · 화면 ${r.read.screens} · 장면 ${r.read.scenes}${r.read.issues ? ` · 확인 필요 ${r.read.issues}건` : ''}${r.snapshot ? ` · Figma 사본 고정(${r.snapshot.sha256.slice(0, 12)})` : ''}`);
+      for (const x of r.readData.issues) info(`  확인 필요: ${x}`); return; }
+    if (op === 'asset') { const r = xd.setExtSnapshotAsset(dir, id, opt('asset')); info(`✔ ${r.id} Figma 사본 자산 기록 — ${r.snapshot.asset}`); return; }
+    if (op === 'retry') { const r = xd.retryExtRead(dir, id); info(r.unchanged ? `${r.id}은(는) 읽기 실패 상태가 아닙니다.` : `✔ ${r.id} 다시 읽기 — 다음 동기화의 읽기 목록에 나옵니다.`); return; }
+  } catch (e) { fail(e.message); }
+  fail(EXT_USAGE, EXIT.usage);
+}
 async function planDocCmd(dir, op, id, a) {
   const pd = await import(pathToFileURL(path.join(LIB, 'tools', 'lib', 'plandocs.mjs')).href);
   const opt = (k) => (a[k] && a[k] !== true ? String(a[k]) : null);
@@ -101,6 +118,7 @@ async function rptDocCmd(dir, op, id, a) {
 }
 export async function docCmd(dir, sub, a) {
   if (sub === 'plan') return planDocCmd(dir, a._[2], a._[3], a);
+  if (sub === 'ext') return extDocCmd(dir, a._[2], a._[3], a);
   if (sub === 'report') return rptDocCmd(dir, a._[2], a._[3], a);
   if (sub !== 'completion') fail('사용법: doc completion [--out 폴더] [--pdf] [--example 표시] | doc plan …(기획 문서 — doc plan 으로 도움말)', EXIT.usage);
   const { data: D, S, P, approved, reqs, verifiedIds, ins } = reportData(dir, 'client');

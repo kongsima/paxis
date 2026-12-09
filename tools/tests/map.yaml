@@ -19,6 +19,7 @@ rules:
   - { path: tools/paxis.mjs, areas: all, note: 도구 입구(인자 해석·명령 분기) }
   - { path: tools/tests/impact.mjs, areas: all, note: 도구 영향 계산기 }
   - { path: tools/tests/tally.mjs, areas: all, note: 시험 집계 도우미(건너뜀·브라우저 필수 — 실행기와 영역이 함께 씀, Codex REV-build-4 F8) }
+  - { path: tools/lib/extdocs.mjs, areas: [plan-docs], note: 밖에서 가져온 기획 문서(doc-ext — 등록·읽기 후보·화면 대응표·채택 대조, 시험378) }
   - { path: tools/lib/**, areas: impact, note: 공통 기반 — 바뀐 함수를 쓰는 명령의 영역(함수 단위, tests/impact.mjs) }
   - { path: tools/cmd/app-submit.mjs, areas: [make-together], note: Claude 앱 통로 격리 변환(make-together 4b — 동기화가 따로 띄운 프로세스로 실행, 시험251~257) }
   - { path: tools/cmd/prompt.mjs, areas: [make-together], note: 제작 프롬프트 초안 paxis prompt draft(make-together 5 — 내 작업 모드·③ 대기열, 시험268·269) }

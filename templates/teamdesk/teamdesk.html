@@ -1961,6 +1961,14 @@
   .wk-pop-foot .talk-status { margin-right: auto; }
   /* A5 문서 보기: 정보 칸 아래 남은 높이를 문서 틀이 채움(문서 안에서 스크롤) */
   .wk-pop[data-kind="doc"] .wk-pop-body { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; }
+  .wk-extv { white-space: pre-line; overflow-wrap: anywhere; }
+  .wk-extcmp-t caption { text-align: left; font-weight: 600; padding: var(--space-3) 0 var(--space-1); }
+  .wk-extcmp-t .wk-check { display: block; }
+  .wk-extimg { display: block; padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: none; cursor: zoom-in; max-width: 100%; }
+  .wk-extimg img { display: block; max-width: 100%; height: auto; }
+  .wk-docbtns > li { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+  .wk-docbtns > li > .wk-docbtn { flex: 1 1 auto; height: auto; }
+  .wk-extad { margin-top: var(--space-4); }
   .wk-docframe { display: block; width: 100%; height: 100%; min-height: 60dvh; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); }
   .np-step { border: 0; padding: 0; margin: 0 0 var(--space-4); min-width: 0; }
   .np-step > legend { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; font-size: 16px; margin-bottom: var(--space-2); }
@@ -2481,7 +2489,7 @@
   // 동기화로 desk·posts·results·projects·members가 바뀌어 화면을 다시 그려도 쓰던 글·커서·스크롤을 지킨다.
   // 초안: 메모리 + 이 브라우저(localStorage — 새로 고침 뒤 복원, 이 사람만의 편의) · 보내면 비움 · 한글 조합 중에는 조합이 끝난 뒤 다시 그림
   const DRAFT_KEY = 'paxis.teamdesk.drafts';
-  const DRAFT_FORMS = '#np-form, #ob-form, #dec-form, #set-form, #talk-compose, #op-form, #brd-compose, [data-treplyform], [data-wkop]'; // [data-wkop]: 버전 화면 의견 칸(12-03 — 체크·동기화로 다시 그려도 쓰던 의견 유지)
+  const DRAFT_FORMS = '#np-form, #ob-form, #dec-form, #set-form, #talk-compose, #op-form, #brd-compose, [data-treplyform], [data-wkop], #wk-docext-form, #wk-extcmp'; // [data-wkop]: 버전 화면 의견 칸(12-03 — 체크·동기화로 다시 그려도 쓰던 의견 유지)
   const DRAFTS = (() => { try { const d = JSON.parse(lsGet(DRAFT_KEY) || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } })();
   let draftTimer = 0;
   const draftPersist = () => { clearTimeout(draftTimer); draftTimer = setTimeout(() => lsSet(DRAFT_KEY, JSON.stringify(DRAFTS)), 250); };
@@ -3444,7 +3452,7 @@
   const everyText = (w = T.watch) => { const e = Math.min(600, Math.max(30, Number(w && w.every_s) || 60)); return e < 60 ? `${e}초` : `${Math.round(e / 60)}분`; };
   const pcText = (pc, w = T.watch) => (pc === 'on' ? `담당자 PC 켜짐 · 마지막 확인 ${agoNow(w.last_check_at)}` : pc === 'stale' ? `담당자 PC 응답 없음 · 마지막 확인 ${agoNow(w.last_check_at)}` : '담당자 PC 꺼짐 — 담당자가 「파시스 시작」하면 처리됩니다');
   // 작업 요청 = 담당자 PC가 실제로 작업을 하는 글(도구 desk pending의 ACT와 같은 목록 — 자가 시험 105가 대조). 의견·질문은 바로 저장되고 다음 확인 때 기록만 됨
-  const WORK_KINDS = ['make-request', 'doc-made', 'design-answer', 'design-base', 'scenes-skip', 'gate-accept', 'dev-check', 'confirm-request', 'new-project', 'work-request', 'publish-ok', 'accept', 'made-version', 'approval-request', 'project-archive', 'project-archive-ok', 'project-restore', 'revise-stop', 'job-cancel', 'submit', 'proposal-confirm', 'proposal-subs', 'client-ok', 'client-more', 'client-fix', 'batch-next', 'batch-pause', 'batch-resume', 'round-start'];
+  const WORK_KINDS = ['make-request', 'doc-made', 'doc-ext', 'design-answer', 'design-base', 'scenes-skip', 'gate-accept', 'dev-check', 'confirm-request', 'new-project', 'work-request', 'publish-ok', 'accept', 'made-version', 'approval-request', 'project-archive', 'project-archive-ok', 'project-restore', 'revise-stop', 'job-cancel', 'submit', 'proposal-confirm', 'proposal-subs', 'client-ok', 'client-more', 'client-fix', 'batch-next', 'batch-pause', 'batch-resume', 'round-start'];
   const waitingPosts = () => (T.posts || []).filter((x) => WORK_KINDS.includes(x.kind) && !resOf(x));
   const waitingNotes = () => (T.posts || []).filter((x) => ['opinion', 'question'].includes(x.kind) && !resOf(x));
   // 2026-11-30 클베: 「방금째」「1분째」처럼 어색하던 경과 표시 — 1분 안은 「방금 시작」, 그 뒤 「시작한 지 N분」·「시작한 지 N시간 M분」
@@ -3511,7 +3519,7 @@
     }
     T.lastSave = new Date().toISOString(); syncLine();
     // 「작업 요청을 보냈습니다 — 담당자 PC가 시작」은 담당자 PC가 만드는 요청에만. 내 Claude가 이미 만든 결과(버전·문서·제출)와 새 프로젝트(따로 안내)는 띄우지 않음 — 2026-12-08 담당자 「내 PC Claude에서를 눌렀는데 왜 담당자pc로 요청을 보낸거야?」
-    if (WORK_KINDS.includes(p.kind) && !['made-version', 'doc-made', 'submit', 'new-project'].includes(p.kind)) sentHint();
+    if (WORK_KINDS.includes(p.kind) && !['made-version', 'doc-made', 'doc-ext', 'submit', 'new-project'].includes(p.kind)) sentHint();
   }
   // 지우기: 그 글 칸만 비움(병합 쓰기 — 다른 글은 그대로). 읽는 쪽(화면·동기화)은 빈 칸을 없는 글로 봄
   async function removePost(id) { await T.db.doc(`posts/${T.myId}`).update({ items: { [id]: null } }); T.lastSave = new Date().toISOString(); syncLine(); }
@@ -4085,6 +4093,7 @@
   function popDoc(p, id) {
     const d = docsOf(p).find((x) => x.id === id);
     if (!d) { const r = reportsOf(p).find((x) => x.id === id); if (r) return popReport(p, r); }
+    if (isExtD(d)) return popExtDoc(p, d); // 밖에서 가져온 문서 — 형식별 보기·반영 후보·채택
     if (!d) return popShell('찾지 못했습니다', esc(p.name), '<p class="desk-sub">다음 동기화 뒤에 다시 열어 보십시오.</p>');
     const a = d.asset; WK.docCache = WK.docCache || {}; WK.docFail = WK.docFail || {}; const failed = !!(a && WK.docFail[a]); const t = a ? (failed ? null : WK.docCache[a]) : undefined;
     if (a && t === undefined && POP.loading !== a) { POP.loading = a; fetch(`/_blob/${a}`).then((r) => { if (!r.ok) throw new Error('blob'); return r.text(); }).then((x) => { WK.docCache[a] = x; }, () => { WK.docFail[a] = true; }).finally(() => { POP.loading = ''; popSync(false); }); }
@@ -4513,13 +4522,15 @@
   // 같은 번호를 두 사람이 동시에 만들어도 글마다 다른 id(열기가 섞이지 않음 — Codex F2). PC가 기록했지만 아직 올리기 전이면 탭이 올린 문서로 보여 줌
   const docsOf = (p) => { const tab = new Map(docsHere(p, new Set()).map((d) => [d.origin, d])); const ds = (wOf(p).docs || []).map((d) => (!d.asset && d.origin && tab.get(d.origin) ? { ...d, asset: tab.get(d.origin).asset } : d)); const have = new Set(ds.map((d) => d.origin).filter(Boolean));
     return [...ds, ...[...tab.values()].filter((d) => !have.has(d.origin))].sort((a, b) => String(a.at || '').localeCompare(String(b.at || ''))); };
-  const docName = (d) => `${DOC_KO[d.kind] || d.label || d.kind} ${d.n}차`;
-  const jCardD = (p, d) => `<li class="wk-jcard" data-who="ai"><div class="wk-jtag">${whoTag('ai')}${jst('DOC', '')}</div><h4>${esc(docName(d))}</h4><p>${esc(d.title || '')} · ${esc(String(d.at || '').slice(0, 10))}</p><div class="wk-jfoot"><span>${esc(d.by || 'Claude')}</span>${d.asset ? `<a class="wk-jopen" href="#/w/${encodeURIComponent(p.key)}/plan" data-pop="${esc(popKey('doc', p.key, d.id))}" aria-haspopup="dialog" aria-label="${esc(docName(d))} 문서 보기">보기 ↗</a>` : '<span>올리는 중</span>'}</div></li>`;
+  const docName = (d) => `${DOC_KO[d.kind] || d.label || d.kind} ${d.n}차${isExtD(d) ? ' · 외부 작성' : ''}`;
+  const extCardSt = (d) => { const r = d.read || {}; if ((d.adopted || []).length) return `채택됨 — 기획 ${vNo(d.adopted[d.adopted.length - 1].version)}`; if (r.status === 'failed') return '읽지 못함 — 반영 보류'; if (r.status === 'done') return `반영 후보 ${(r.fields || 0) + (r.screens || 0) + (r.scenes || 0)}개`; return '담당자 PC가 원본을 읽는 중'; };
+  const jCardD = (p, d) => isExtD(d) ? `<li class="wk-jcard" data-who="hu"><div class="wk-jtag">${whoTag('hu')}${jst('DOC', '')}</div><h4>${esc(docName(d))}</h4><p>${esc(d.title || '')} · ${esc(d.author_ext || '외부 작성')}</p><div class="wk-jfoot"><span>${esc(extCardSt(d))}</span><a class="wk-jopen" href="#/w/${encodeURIComponent(p.key)}/plan" data-pop="${esc(popKey('doc', p.key, d.id))}" aria-haspopup="dialog" aria-label="${esc(docName(d))} 보기">보기 ↗</a></div></li>`
+    : `<li class="wk-jcard" data-who="ai"><div class="wk-jtag">${whoTag('ai')}${jst('DOC', '')}</div><h4>${esc(docName(d))}</h4><p>${esc(d.title || '')} · ${esc(String(d.at || '').slice(0, 10))}</p><div class="wk-jfoot"><span>${esc(d.by || 'Claude')}</span>${d.asset ? `<a class="wk-jopen" href="#/w/${encodeURIComponent(p.key)}/plan" data-pop="${esc(popKey('doc', p.key, d.id))}" aria-haspopup="dialog" aria-label="${esc(docName(d))} 문서 보기">보기 ↗</a>` : '<span>올리는 중</span>'}</div></li>`;
   // 2026-12-08 「기획단계에는 안 올라오고 저니에만」: 탭에서 다 쓴 문서(doc-made)가 담당자 PC에서 문서로 그려지기 전까지 카드로 보여 줌
   const docPending = (p) => { const have = new Set(docsOf(p).map((d) => d.origin)); const cut = Date.now() - 30 * 60 * 1000;
     return (T.posts || []).filter((x) => x.kind === 'doc-made' && x.project === p.key && !have.has(`${x.authorId}~${x.uuid}`) && !(DOC_ASSET_RE.test(String(x.html || '')) && Number.isInteger(x.no)) && Date.parse(x.createdAt || 0) > cut && !(resOf(x) && /held|fail|reject/.test(String(resOf(x).status || '')))); };
   const jCardDP = (x) => `<li class="wk-jcard" data-who="ai"><div class="wk-jtag">${whoTag('ai')}${jst('DOC', '')}</div><h4>${esc(DOC_KO[x.doc] || '문서')}</h4><p>${esc(String(x.text || '').replace(/^[^:]*:\s*/, ''))} · ${esc(ago(x.createdAt))}</p><div class="wk-jfoot"><span>${esc(nmOf(x.authorId, x.authorLabel))}</span><span>담당자 PC가 문서로 만드는 중(2~3분)</span></div></li>`;
-  const docGrid = (p) => { const ds = docsOf(p); const pd = docPending(p); return ds.length || pd.length ? `<ul class="wk-delgrid" aria-label="만든 기획 문서">${pd.map(jCardDP).join('')}${ds.slice().reverse().map((d) => jCardD(p, d)).join('')}</ul>` : ''; };
+  const docGrid = (p) => { const ds = docsOf(p); const pd = docPending(p); const xp = extPending(p); return ds.length || pd.length || xp.length ? `<ul class="wk-delgrid" aria-label="만든 기획 문서">${xp.map(jCardXP).join('')}${pd.map(jCardDP).join('')}${ds.slice().reverse().map((d) => jCardD(p, d)).join('')}</ul>` : ''; };
   const jCardV = (p, v, latest) => { const w = vWho(p, v); const [st, tone] = vState(p, v, latest); const sh = shotsOf(v)[0]; const nm = `${kindKo(v.kind)} ${vNo(v.id)}`;
     return `<li class="wk-jcard" data-who="${w}"><div class="wk-jtag">${whoTag(w)}${jst(st, tone)}</div><h4>${esc(nm)}${v.line ? ` · ${esc(v.line)}` : ''}</h4><p>${esc(String(v.created_at || '').slice(0, 10))}${v.based_on ? ` · 기반 ${esc(vNo(v.based_on))}` : ''} · 의견 ${commentsOf(p, v.id).length}</p>${sh && sh.url ? `<a class="wk-jthumb" href="${vHref(p, v.id)}" data-pop="${esc(popKey('d', p.key, v.id))}" tabindex="-1" aria-hidden="true"><img src="${esc(sh.url)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></a>` : ''}<div class="wk-jfoot"><span>${esc(v.by || 'Claude')}</span><a class="wk-jopen" href="${vHref(p, v.id)}" data-pop="${esc(popKey('d', p.key, v.id))}" aria-haspopup="dialog" aria-label="${esc(nm)} 산출물 보기">산출물 ↗</a></div></li>`; };
   const QST = { running: ['진행 중', 'run'], queued: ['대기', ''], sent: ['요청함', ''], waiting_answer: ['답 기다림', 'warn'], needs_ok: ['확인 기다림', 'warn'], held: ['보류', 'bad'], failed: ['실패', 'bad'] };
@@ -6051,7 +6062,8 @@
   }
   function docPair(p) {
     const why = !canWriteNow() ? pairWhy(p, 'stage_plan') : ''; const off = why ? ' disabled aria-disabled="true"' : '';
-    return `<ul class="wk-docbtns" aria-label="만들 기획 문서">${Object.keys(DOC_KO).map((k) => `<li><button type="button" class="desk-btn desk-btn--line wk-docbtn${k === 'kickoff' ? ' is-sub' : ''}" data-wkdocmine="${esc(p.key)}" data-kind="${k}"${off}><b>${esc(DOC_MAKE[k])} 만들기</b><small>${esc(docState(p, k))}</small></button></li>`).join('')}</ul>`
+    return `<ul class="wk-docbtns" aria-label="만들 기획 문서">${Object.keys(DOC_KO).map((k) => `<li><button type="button" class="desk-btn desk-btn--line wk-docbtn${k === 'kickoff' ? ' is-sub' : ''}" data-wkdocmine="${esc(p.key)}" data-kind="${k}"${off}><b>${esc(DOC_MAKE[k])} 만들기</b><small>${esc(docState(p, k))}</small></button><button type="button" class="wk-linkbtn wk-docext" data-wkdocext="${esc(p.key)}" data-kind="${k}" aria-expanded="${WK.docExt === `${p.key}|${k}`}" aria-controls="wk-docext-form"${off}>밖에서 가져오기</button></li>`).join('')}</ul>`
+      + (!why && WK.docExt && WK.docExt.startsWith(`${p.key}|`) && DOC_KO[WK.docExt.slice(p.key.length + 1)] ? extForm(p, WK.docExt.slice(p.key.length + 1)) : '')
       + `<p class="desk-sub wk-pairnote">${why ? esc(why) : '누르면 내 Claude로 바로 만듭니다(여기서·Claude 앱·내 PC 중 고름). 다 쓰면 담당자 PC가 같은 검사를 하고 1차·2차 번호를 붙입니다.'}</p>`
       + (why ? '' : `<p class="desk-sub wk-docteam">담당자 PC에 맡기기: ${Object.keys(DOC_KO).map((k) => `<button type="button" class="wk-linkbtn" data-wkqueue="${esc(p.key)}" data-job="doc_${k}">${esc(DOC_MAKE[k])}</button>`).join(' · ')}</p>`)
       + (why ? '' : WK.docUp === p.key ? `<form id="wk-docup-form" class="wk-upload" data-project="${esc(p.key)}"><label for="wk-docup-text">만든 문서 내용(JSON)</label><textarea id="wk-docup-text" class="desk-input" rows="6" required aria-describedby="wk-docup-h"></textarea><p class="desk-sub" id="wk-docup-h">Claude 앱이나 내 PC Claude Code가 만든 JSON 한 개를 그대로 붙여 넣습니다. 문서 종류는 JSON의 kind로 정해집니다.</p><div class="desk-actions"><button type="submit" class="desk-btn desk-btn--primary">올리기</button><button type="button" class="desk-btn" data-wkdocup="${esc(p.key)}">닫기</button></div></form>`
@@ -6096,7 +6108,7 @@
     if (WK.drawFont) return WK.drawFont; const r = await fetch(DRAW.fontUrl); if (!r.ok) throw new Error('글꼴을 받지 못했습니다');
     const b = await r.blob(); WK.drawFont = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).replace(/^data:[^;,]*/, 'data:font/woff2')); fr.onerror = () => no(fr.error); fr.readAsDataURL(b); }); return WK.drawFont; }
   // 다음 번호: 이 종류의 문서(PC 등록·탭에서 올림)와 아직 기록 전인 글의 번호 중 가장 큰 것 + 1. 같은 순간 두 사람이 만들어 겹치면 담당자 PC가 기록할 때 다음 번호로 바로잡고 결과로 알림
-  const docNextNo = (p, kind) => Math.max(0, ...docsOf(p).filter((d) => d.kind === kind).map((d) => Number(d.n) || 0), ...(T.posts || []).filter((x) => x.kind === 'doc-made' && x.project === p.key && x.doc === kind).map((x) => Number(x.no) || 0)) + 1;
+  const docNextNo = (p, kind) => Math.max(0, ...docsOf(p).filter((d) => d.kind === kind).map((d) => Number(d.n) || 0), ...(T.posts || []).filter((x) => (x.kind === 'doc-made' || x.kind === 'doc-ext') && x.project === p.key && x.doc === kind).map((x) => Number(x.no) || 0)) + 1; // 밖에서 가져온 문서(doc-ext)도 같은 번호
   async function drawDoc(p, kind, c, meta) {
     if (!DRAW || !DRAW.fontUrl) throw new Error('이 화면에는 문서 그리기 도구가 없습니다 — 담당자가 팀데스크를 다시 게시해야 합니다.');
     const tpl = DRAW.templates.find((t) => t.id === (meta.template || 'basic')); if (!tpl) throw new Error(`템플릿 ${meta.template}을(를) 찾지 못했습니다.`);
@@ -6201,6 +6213,219 @@
     catch (e) { st(S, errText(e), true); }
   }
   // ---- 기획 문서 짝 끝
+  // ---- 밖에서 만든 문서 가져오기(2026-12-09 담당자 승인 — reviews/REV-extdocs-20261209, 도구 tools/lib/extdocs.mjs) 시작
+  //  「여기서 만들기」 옆에 「밖에서 가져오기」: 원본(PDF·이미지는 자산에 그대로, PPTX·XLSX는 PDF로 내보내 올리고 원본은 링크로, Figma는 링크·페이지·프레임)을 글 doc-ext로 →
+  //  담당자 PC가 받아 지문 대조·등록(「<문서> N차 · 외부 작성」, 여섯 문서와 같은 번호)·원본 읽기 → 반영 후보(현재 카드 값과 나란히, 빈 칸만 기본 선택) →
+  //  사람이 고른 것만 카드에 반영(반영 직전 카드 글 번호·지문 대조, 반영 기록에 원본 문서·쪽·가정) → 「이 문서 채택」은 반영한 카드로 새 기획 버전(외부 문서 번호·지문 고정). 확정은 그대로 기획 확정 권한자
+  const EXT_TYPES = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+  const EXT_OFFICE = ['pptx', 'ppt', 'xlsx', 'xls', 'docx', 'doc', 'hwp', 'hwpx', 'key', 'numbers'];
+  const EXT_MAX = 30 * 1024 * 1024; // 저장 공간 한 파일 32MiB(2026-12-09 확인) — 여유를 두고 30MB
+  const isExtD = (d) => !!(d && d.source_type === 'external');
+  const figmaOk = (u) => /^https:\/\/(?:www\.)?figma\.com\/(?:design|file|proto|board)\/[A-Za-z0-9]{10,64}/.test(String(u || ''));
+  const figmaNode = (u) => { const m = /[?&]node-id=([0-9]+)[-:]([0-9]+)/.exec(String(u || '')); return m ? `${m[1]}:${m[2]}` : ''; };
+  const extWeb = (u) => /^https:\/\/[^\s"'<>]{4,500}$/.test(String(u || ''));
+  const extKb = (n) => (n ? `${Math.max(1, Math.round(n / 1024)).toLocaleString('ko-KR')}KB` : '');
+  // 담당자 PC가 등록하기 전(글만 있음) — 목록에 「등록하는 중」 카드로
+  const extPending = (p) => { const have = new Set(docsOf(p).map((d) => d.origin)); return (T.posts || []).filter((x) => x.kind === 'doc-ext' && !x.retry && x.project === p.key && !have.has(`${x.authorId}~${x.uuid}`) && !(resOf(x) && resOf(x).status === 'held')); };
+  const jCardXP = (x) => `<li class="wk-jcard" data-who="hu"><div class="wk-jtag">${whoTag('hu')}${jst('DOC', '')}</div><h4>${esc(DOC_KO[x.doc] || '문서')} ${esc(String(x.no || ''))}차 · 외부 작성</h4><p>${esc(x.title || '')} · ${esc(ago(x.createdAt))}</p><div class="wk-jfoot"><span>${esc(nmOf(x.authorId, x.authorLabel))}</span><span>${esc(resOf(x) ? resOf(x).note : '담당자 PC가 등록하는 중')}</span></div></li>`;
+  const extLines = (p) => { const xs = (T.posts || []).filter((x) => x.kind === 'doc-ext' && x.project === p.key).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).slice(0, 4);
+    return xs.length ? `<ul class="wk-list" aria-label="밖에서 가져온 문서">${xs.map((x) => { const r = resOf(x); return `<li>${esc(ago(x.createdAt))} — ${x.retry ? `다시 읽기 ${esc(x.retry)}` : `${esc(DOC_KO[x.doc] || x.doc)} 가져오기`} · ${esc(nmOf(x.authorId, x.authorLabel))}: ${r && r.status === 'held' ? wbadge('가져오지 못함', 'danger') + ' ' : ''}${esc(r ? r.note : '담당자 PC에 전달 전(다음 동기화)')}</li>`; }).join('')}</ul>` : ''; };
+  // 가져오기 양식(문서마다 「밖에서 가져오기」를 누르면 그 문서로 열림)
+  function extForm(p, k) {
+    const x = WK.extFile && WK.extFile.key === `${p.key}|${k}` ? WK.extFile : null; const no = docNextNo(p, k);
+    return `<form id="wk-docext-form" class="wk-upload" data-project="${esc(p.key)}" data-kind="${k}" novalidate><h3>${esc(DOC_KO[k])} — 밖에서 만든 것 가져오기</h3>`
+      + `<p class="desk-sub">외부 협력사·PPT·Figma에서 이미 만든 문서를 「${esc(DOC_KO[k])} ${no}차 · 외부 작성」으로 등록합니다. 원본은 그대로 보관하고, 담당자 PC가 읽어 기획 카드에 넣을 후보를 만듭니다. 카드에는 고른 것만 들어갑니다.</p>`
+      + `<fieldset class="wk-route"><legend>원본</legend><label><input type="radio" name="wk-ext-src" value="file" checked> <b>파일(PDF·이미지)</b><small>PPTX·XLSX는 PDF로 내보내 올립니다. 30MB까지.</small></label><label><input type="radio" name="wk-ext-src" value="figma"> <b>Figma 링크</b><small>페이지·프레임을 적습니다. 담당자 PC가 읽을 때 그 화면의 사본을 고정합니다.</small></label></fieldset>`
+      + `<div class="wk-doctool-f" data-extsrc="file"><label class="desk-btn" for="wk-ext-file">파일 고르기</label><input class="desk-sr" type="file" id="wk-ext-file" data-wkextfile="${esc(p.key)}" data-kind="${k}" accept=".pdf,.png,.jpg,.jpeg,.webp,.pptx,.xlsx,.ppt,.xls" aria-describedby="wk-ext-picked"><p class="desk-sub" id="wk-ext-picked">${x ? `${esc(x.name)} · ${esc(extKb(x.size))} · 지문 ${esc(x.sha.slice(0, 12))}` : '고른 파일이 없습니다.'}</p></div>`
+      + `<div class="wk-doctool-f" data-extsrc="figma" hidden><label for="wk-ext-figma">Figma 주소</label><input class="desk-input" id="wk-ext-figma" type="url" maxlength="500" placeholder="https://www.figma.com/design/…?node-id=…"><label for="wk-ext-page">페이지</label><input class="desk-input" id="wk-ext-page" maxlength="80"><label for="wk-ext-frame">프레임 <span class="desk-sub">(선택 — 주소에 node-id가 있으면 그 프레임)</span></label><input class="desk-input" id="wk-ext-frame" maxlength="80"></div>`
+      + `<div class="wk-doctool-f"><label for="wk-ext-title">제목</label><input class="desk-input" id="wk-ext-title" maxlength="120" required><label for="wk-ext-author">외부 작성자</label><input class="desk-input" id="wk-ext-author" maxlength="80" required placeholder="예: ○○파트너스 기획팀"><label for="wk-ext-orig">원본 링크 <span class="desk-sub">(선택 — PPTX·XLSX 원본이 있는 곳)</span></label><input class="desk-input" id="wk-ext-orig" type="url" maxlength="500" placeholder="https://…"><label for="wk-ext-note">메모 <span class="desk-sub">(선택)</span></label><textarea class="desk-input" id="wk-ext-note" rows="2" maxlength="1000"></textarea></div>`
+      + `<div class="desk-actions"><button type="submit" class="desk-btn desk-btn--primary">가져오기</button><button type="button" class="desk-btn" data-wkdocext="${esc(p.key)}" data-kind="${k}" aria-expanded="true" aria-controls="wk-docext-form">닫기</button></div><span class="talk-status" id="wk-ext-st" role="status" aria-live="polite"></span></form>`;
+  }
+  async function extPick(inp) {
+    const f = (inp.files || [])[0]; inp.value = ''; if (!f) return; const key = `${inp.dataset.wkextfile}|${inp.dataset.kind}`; const ext = (String(f.name).split('.').pop() || '').toLowerCase();
+    if (EXT_OFFICE.includes(ext)) { WK.extFile = null; st('wk-ext-st', `${f.name}: PPTX·XLSX 같은 오피스 원본은 저장 공간이 받지 않습니다 — PowerPoint·Excel에서 PDF로 내보내 올리고, 원본은 「원본 링크」에 두십시오.`, true); return; }
+    if (!EXT_TYPES[ext]) { WK.extFile = null; st('wk-ext-st', `${f.name}: 받는 형식이 아닙니다(PDF·PNG·JPG·WEBP).`, true); return; }
+    if (f.size > EXT_MAX) { WK.extFile = null; st('wk-ext-st', `${f.name}: 30MB보다 큽니다 — 쪽을 나누거나 해상도를 낮춰 PDF로 올려 주십시오.`, true); return; }
+    st('wk-ext-st', `${f.name} 지문을 계산하는 중…`); let sha = ''; try { sha = await appSha256Hex(await f.arrayBuffer()); } catch (e) { st('wk-ext-st', `${f.name}을(를) 읽지 못했습니다.`, true); return; }
+    WK.extFile = { key, file: f, name: String(f.name).slice(0, 160), size: f.size, ext, sha };
+    const t = $('wk-ext-title'); if (t && !t.value.trim()) t.value = String(f.name).replace(/\.[^.]+$/, '').slice(0, 120);
+    const pk = $('wk-ext-picked'); if (pk) pk.textContent = `${f.name} · ${extKb(f.size)} · 지문 ${sha.slice(0, 12)}`; st('wk-ext-st', '');
+  }
+  async function extSend(f) {
+    const p = pByKey(f.dataset.project); const kind = f.dataset.kind; const S = 'wk-ext-st'; if (!p || !DOC_KO[kind] || !canWriteNow()) return;
+    const val = (id) => String(($(id) || {}).value || '').trim(); const src = (f.querySelector('input[name="wk-ext-src"]:checked') || {}).value || 'file';
+    const title = val('wk-ext-title'), author = val('wk-ext-author'), note = val('wk-ext-note'), orig = val('wk-ext-orig');
+    if (!title) { st(S, '제목을 적어 주십시오.', true); $('wk-ext-title')?.focus(); return; }
+    if (!author) { st(S, '외부 작성자(회사·팀)를 적어 주십시오.', true); $('wk-ext-author')?.focus(); return; }
+    if (orig && !extWeb(orig)) { st(S, '원본 링크는 https://로 시작하는 주소만 받습니다.', true); return; }
+    let source;
+    if (src === 'figma') { const url = val('wk-ext-figma'), page = val('wk-ext-page'), frame = val('wk-ext-frame');
+      if (!figmaOk(url)) { st(S, 'Figma 주소가 아닙니다 — https://www.figma.com/design/…를 넣어 주십시오.', true); return; }
+      if (!page && !figmaNode(url)) { st(S, '페이지 이름을 적거나, 프레임을 고른 뒤 복사한 주소(node-id 포함)를 넣어 주십시오.', true); return; }
+      source = { type: 'figma', url: url.slice(0, 500), page: page.slice(0, 80), frame: frame.slice(0, 80), node_id: figmaNode(url) };
+    } else {
+      const x = WK.extFile; if (!x || x.key !== `${p.key}|${kind}`) { st(S, '원본 파일을 골라 주십시오.', true); return; }
+      const dup = (T.posts || []).find((y) => y.kind === 'doc-ext' && y.project === p.key && y.doc === kind && y.source && y.source.sha256 === x.sha && !(resOf(y) && resOf(y).status === 'held'));
+      if (dup) { st(S, `같은 원본을 이미 가져왔습니다(${esc(nmOf(dup.authorId, dup.authorLabel))} · ${ago(dup.createdAt)}).`, true); return; }
+      const assets = BD.assets || await use('assets'); if (!assets) { st(S, '이 화면에서는 파일을 올릴 수 없습니다(자산 권한).', true); return; }
+      st(S, `${x.name} 올리는 중…`);
+      try { const up = await assets.upload(x.file, { type: EXT_TYPES[x.ext] }); source = { type: 'file', asset: String(up.id || '').replace(/^\/_blob\//, ''), name: x.name, mime: up.contentType || EXT_TYPES[x.ext], size: up.sizeBytes || x.size, sha256: x.sha }; }
+      catch (e) { st(S, e && /quota|exhausted|limit/.test(String(e.code)) ? '저장 공간이 가득 찼습니다. 담당자에게 알려 주십시오.' : `${x.name}을(를) 올리지 못했습니다 — 잠시 뒤 다시 눌러 주십시오.`, true); return; }
+    }
+    const no = docNextNo(p, kind);
+    try { await writePost(post('doc-ext', `${DOC_KO[kind]} ${no}차(외부 작성): ${title.slice(0, 80)}`, { project: p.key, doc: kind, no, title: title.slice(0, 120), author_ext: author.slice(0, 80), note: note.slice(0, 1000), source, ...(orig ? { original_url: orig.slice(0, 500) } : {}) })); }
+    catch (e) { st(S, errText(e), true); return; }
+    WK.docExt = null; WK.extFile = null; route({ keepScroll: true }); st('wk-doc-st', `${DOC_KO[kind]} ${no}차 · 외부 작성으로 가져왔습니다 — 담당자 PC가 원본을 읽어 반영 후보를 만듭니다.`);
+  }
+  // 카드 지문: 그 카드의 마지막 저장 글 번호 + 저장 값 — 비교를 펼친 때와 반영 직전이 다르면 반영하지 않음(REV F2)
+  const extHash = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); };
+  const extFp = (p, id) => { const e = bcPosts(p, 'stage_plan').filter((x) => x.op === 'edit' && x.card && x.card.id === id).pop(); return `${e ? e.uuid : '-'}|${extHash(JSON.stringify((e && e.card && e.card.v) || null))}`; };
+  const EXT_SCR_F = ['name', 'parent', 'why', 'info', 'action', 'next', 'must'];
+  const EXT_SCN_F = ['user', 'entry', 'path', 'success', 'alt'];
+  const extEmpty = (v) => !String(v == null ? '' : v).trim();
+  const extLabel = (card, field) => { if (card === 'pl-brief') return (PB_F.find((x) => x[0] === field) || [])[1] || field; if (card === 'pl-func') return { funcs: '기능', states: '화면 안 상태', moves: '화면 사이 오류·복귀' }[field] || field; return ((PD_FORM[card] || []).find((x) => x[0] === field) || [])[1] || field; };
+  const extCut = (v, n = 220) => { const t = String(v == null ? '' : v).trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
+  const extSrcB = (x) => `${x.page ? `<span class="desk-sub">${esc(String(x.page))}쪽</span> ` : ''}${x.assumed ? wbadge('가정', 'warning') : ''}`;
+  const extScrSum = (r) => (r ? `${r.name || ''}${r.parent ? ` · 메뉴 위치 ${r.parent} 아래` : ' · 최상위'}${r.why ? ` · ${r.why}` : ''}${r.next ? ` · 다음 ${r.next}` : ''}` : '');
+  // 연결 검사(REV F4): 화면 번호 겹침·상위 화면·다음 화면·흐름·기능에 쓴 SCR 번호가 화면 목록에 있는지
+  function extRefIssues(V) {
+    const rows = ((V['pl-screens'] || {}).rows || []).filter((r) => r && r.id); const ids = new Set(rows.map((r) => r.id)); const out = []; const seen = new Set();
+    for (const r of rows) { if (seen.has(r.id)) out.push(`${r.id}: 화면 번호가 두 번 쓰였습니다`); seen.add(r.id); if (r.parent && (!ids.has(r.parent) || r.parent === r.id)) out.push(`${r.id}: 메뉴 위치 ${r.parent}가 화면 목록에 없습니다`); }
+    if (!ids.size) return out;
+    const scan = (t, where) => { for (const m of String(t || '').matchAll(/\b(SCR-\d{2,3})\b/g)) if (!ids.has(m[1])) out.push(`${where}: ${m[1]}이(가) 화면 목록에 없습니다`); };
+    for (const r of rows) scan(r.next, `${r.id} 다음 화면`);
+    for (const s0 of (V['pl-flow'] || {}).scenes || []) { scan(s0.path, `장면 「${s0.title || ''}」`); scan(s0.alt, `장면 「${s0.title || ''}」 분기·오류`); }
+    const fn = V['pl-func'] || {}; scan(fn.funcs, '기능'); scan(fn.states, '화면 안 상태'); scan(fn.moves, '오류·복귀');
+    return [...new Set(out)];
+  }
+  // 반영 후보 비교(현재 카드 값과 나란히) — 빈 칸만 기본 선택, 기존 값을 바꾸는 것은 사람이 고름
+  function extCompare(p, d) {
+    const c = d.cands || {}; const uses = DOC_USES[d.kind] || []; const V = pdVals(p, 'stage_plan', boardInfo(p, 'stage_plan').cs); const ti = Object.fromEntries((PD_CARDS.stage_plan || []).map(([id, , , t]) => [id, t]));
+    (WK.extSnap ||= {}); if (!WK.extSnap[d.id]) WK.extSnap[d.id] = Object.fromEntries(uses.map((id) => [id, extFp(p, id)]));
+    const ro = !canWriteNow(); const ck = (name, on, label) => `<label class="wk-check"><input type="checkbox" name="${name}" value="1" data-extpick="${name.split('-')[1]}" data-i="${name.split('-')[2]}"${on ? ' checked' : ''}${ro ? ' disabled' : ''}> ${esc(label)}</label>`;
+    const fr = (c.fields || []).map((x, i) => { const cur = (V[x.card] || {})[x.field]; const e = extEmpty(cur);
+      return `<tr><th scope="row">${esc(ti[x.card] || x.card)} · ${esc(extLabel(x.card, x.field))}</th><td class="wk-extv">${e ? '<span class="desk-sub">비어 있음</span>' : esc(extCut(cur))}</td><td class="wk-extv">${esc(extCut(x.value))} ${extSrcB(x)}</td><td>${ck(`x-f-${i}`, e, e ? '채우기' : '바꾸기')}</td></tr>`; }).join('');
+    const rows = ((V['pl-screens'] || {}).rows || []);
+    const sr = (c.screens || []).map((x, i) => { const cur = rows.find((r) => r.id === x.scr); const fills = cur ? EXT_SCR_F.filter((k) => extEmpty(cur[k]) && !extEmpty(x.row[k])).length : 0;
+      const tag = cur ? (x.action === 'add' ? wbadge('추가 — 카드에 같은 번호 있음', 'info') : wbadge('유지', 'success')) : x.action === 'add' ? wbadge('추가', 'info') : wbadge('유지 — 카드에 없음', 'warning');
+      return `<tr><th scope="row">${tag} <b>${esc(x.scr)}</b> ← 외부 ${esc(x.ext_id)} ${esc(x.ext_name || '')}</th><td class="wk-extv">${cur ? esc(extCut(extScrSum(cur))) : '<span class="desk-sub">카드에 없음</span>'}</td><td class="wk-extv">${esc(extCut(extScrSum(x.row)))} ${extSrcB(x)}</td><td>${cur ? `${ck(`x-sf-${i}`, fills > 0, `빈 칸 ${fills}개 채우기`)}${ck(`x-sr-${i}`, false, '기존 값 바꾸기')}` : ck(`x-sa-${i}`, true, '추가')}</td></tr>`; }).join('')
+      + (c.drops || []).map((x, i) => `<tr><th scope="row">${wbadge('삭제 후보', 'danger')} <b>${esc(x.scr)}</b> ${esc(x.name || '')}</th><td class="wk-extv">${esc(extCut(extScrSum(rows.find((r) => r.id === x.scr))))}</td><td><span class="desk-sub">이 문서에 없는 화면</span></td><td>${rows.some((r) => r.id === x.scr) ? ck(`x-sd-${i}`, false, '목록에서 빼기') : '<span class="desk-sub">카드에 없음</span>'}</td></tr>`).join('');
+    const scs = ((V['pl-flow'] || {}).scenes || []);
+    const cr = (c.scenes || []).map((x, i) => { const cur = scs.find((y) => String(y.title || '').trim() === x.row.title); const fills = cur ? EXT_SCN_F.filter((k) => extEmpty(cur[k]) && !extEmpty(x.row[k])).length : 0;
+      return `<tr><th scope="row">${cur ? wbadge('같은 장면', 'success') : wbadge('추가', 'info')} ${esc(x.row.title)}</th><td class="wk-extv">${cur ? esc(extCut([cur.user, cur.path].filter(Boolean).join(' · '))) : '<span class="desk-sub">카드에 없음</span>'}</td><td class="wk-extv">${esc(extCut([x.row.user, x.row.path].filter(Boolean).join(' · ')))} ${extSrcB(x)}</td><td>${cur ? `${ck(`x-cf-${i}`, fills > 0, `빈 칸 ${fills}개 채우기`)}${ck(`x-cr-${i}`, false, '기존 값 바꾸기')}` : ck(`x-ca-${i}`, true, '추가')}</td></tr>`; }).join('');
+    const tbl = (cap, body) => (body ? `<table class="wk-docready-t wk-extcmp-t"><caption>${cap}</caption><thead><tr><th scope="col">항목</th><th scope="col">지금 카드</th><th scope="col">외부 문서</th><th scope="col">반영</th></tr></thead><tbody>${body}</tbody></table>` : '');
+    const n = (c.fields || []).length + (c.screens || []).length + (c.scenes || []).length; const nDrop = (c.drops || []).length; // 카드·동기화 문구와 같은 셈(삭제 후보는 따로)
+    return `<form id="wk-extcmp" class="wk-form" data-project="${esc(p.key)}" data-doc="${esc(d.id)}"><h3 class="wk-pop-h">반영 후보 <span class="desk-sub">${n}개${nDrop ? ` · 삭제 후보 ${nDrop}개` : ''} · 기준 ${c.base_plan ? `기획 ${esc(vNo(c.base_plan))}` : c.base_draft ? '화면 목록 초안' : '기획 버전 없음'}${c.read_scope ? ` · 읽은 범위 ${esc(c.read_scope)}` : ''}</span></h3>`
+      + '<p class="desk-sub">비어 있는 칸만 기본으로 골랐습니다. 이미 적힌 값을 바꾸려면 직접 고르십시오. 쪽 번호가 없는 값은 원문에 근거가 없어 「가정」으로 표시합니다.</p>'
+      + ((c.issues || []).length ? `<div class="wk-gate" role="status"><p><b>확인 필요 ${c.issues.length}건</b></p><ul class="wk-list">${c.issues.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '')
+      + tbl('글 칸', fr) + tbl('화면 번호 대응표 — 외부 번호는 원본 그대로 보존', sr) + tbl('이용 흐름(장면)', cr)
+      + (ro ? '<p class="desk-sub">보기 전용입니다 — 게시된 팀데스크에서 반영합니다.</p>' : `<div class="desk-actions"><button type="submit" class="desk-btn desk-btn--primary">고른 것 카드에 반영</button></div>`)
+      + '<span class="talk-status" id="wk-extcmp-st" role="status" aria-live="polite"></span></form>';
+  }
+  async function extApply(f) {
+    const p = pByKey(f.dataset.project); const d = p && docsOf(p).find((x) => x.id === f.dataset.doc); const S = 'wk-extcmp-st'; if (!p || !isExtD(d) || !d.cands || !canWriteNow()) return;
+    const uses = DOC_USES[d.kind] || []; const snap = (WK.extSnap || {})[d.id] || {};
+    if (uses.some((id) => snap[id] !== extFp(p, id))) { delete WK.extSnap[d.id]; POP.html = ''; popSync(false); st(S, '그 사이 카드가 바뀌었습니다 — 지금 값으로 다시 비교했습니다. 확인한 뒤 다시 누르십시오.', true); return; }
+    const V = pdVals(p, 'stage_plan', boardInfo(p, 'stage_plan').cs); const c = d.cands; const ti = Object.fromEntries((PD_CARDS.stage_plan || []).map(([id, , , t]) => [id, t]));
+    const picks = (k) => new Set([...f.querySelectorAll(`[data-extpick="${k}"]:checked`)].map((x) => Number(x.dataset.i)));
+    const NV = {}; const log = {}; const get = (id) => (NV[id] ||= JSON.parse(JSON.stringify(V[id] || {}))); const rec = (id, what, x) => (log[id] ||= []).push({ what: String(what).slice(0, 120), page: (x && x.page) || null, assumed: !!(x && x.assumed) });
+    for (const i of picks('f')) { const x = (c.fields || [])[i]; if (!x) continue; get(x.card)[x.field] = x.value; rec(x.card, extLabel(x.card, x.field), x); }
+    const sf = picks('sf'), sr0 = picks('sr'), sa = picks('sa'), sd = picks('sd');
+    if (sf.size || sr0.size || sa.size || sd.size) { const v = get('pl-screens'); v.rows = (v.rows || []).slice();
+      (c.screens || []).forEach((x, i) => { const j = v.rows.findIndex((r) => r.id === x.scr);
+        if (j < 0 && sa.has(i)) { v.rows.push({ ...x.row }); rec('pl-screens', `화면 ${x.scr} 추가(외부 ${x.ext_id})`, x); return; }
+        if (j >= 0 && (sf.has(i) || sr0.has(i))) { const r = { ...v.rows[j] }; for (const k of EXT_SCR_F) if (!extEmpty(x.row[k]) && (sr0.has(i) || extEmpty(r[k]))) r[k] = x.row[k]; r.ext_id = x.ext_id; v.rows[j] = r; rec('pl-screens', `화면 ${x.scr} ${sr0.has(i) ? '바꿈' : '빈 칸 채움'}(외부 ${x.ext_id})`, x); } });
+      (c.drops || []).forEach((x, i) => { if (sd.has(i)) { v.rows = v.rows.filter((r) => r.id !== x.scr); rec('pl-screens', `화면 ${x.scr} 뺌(외부 문서에 없음)`, null); } });
+      if (v.rows.length > 40) { st(S, `화면이 ${v.rows.length}개가 됩니다 — 카드는 40개까지입니다. 추가할 화면을 줄여 주십시오.`, true); return; } }
+    const cf = picks('cf'), cr0 = picks('cr'), ca = picks('ca');
+    if (cf.size || cr0.size || ca.size) { const v = get('pl-flow'); v.scenes = (v.scenes || []).slice();
+      (c.scenes || []).forEach((x, i) => { const j = v.scenes.findIndex((y) => String(y.title || '').trim() === x.row.title);
+        if (j < 0 && ca.has(i)) { v.scenes.push({ ...x.row }); rec('pl-flow', `장면 「${x.row.title}」 추가`, x); return; }
+        if (j >= 0 && (cf.has(i) || cr0.has(i))) { const s0 = { ...v.scenes[j] }; for (const k of EXT_SCN_F) if (!extEmpty(x.row[k]) && (cr0.has(i) || extEmpty(s0[k]))) s0[k] = x.row[k]; v.scenes[j] = s0; rec('pl-flow', `장면 「${x.row.title}」 ${cr0.has(i) ? '바꿈' : '빈 칸 채움'}`, x); } });
+      if (v.scenes.length > 20) { st(S, '장면이 20개를 넘습니다 — 추가할 장면을 줄여 주십시오.', true); return; } }
+    if (!Object.keys(NV).length) { st(S, '고른 것이 없습니다 — 반영할 칸을 고르십시오.', true); return; }
+    const before = new Set(extRefIssues(V)); const bad = extRefIssues({ ...V, ...NV }).filter((x) => !before.has(x));
+    if (bad.length) { st(S, `연결이 맞지 않아 반영하지 않았습니다 — ${bad.slice(0, 3).join(' / ')}${bad.length > 3 ? ` 외 ${bad.length - 3}건` : ''}. 해당 화면도 함께 고르거나 빼십시오.`, true); return; }
+    const at = new Date().toISOString(); let n = 0; st(S, '카드에 반영하는 중…');
+    for (const [id, v] of Object.entries(NV)) { delete v.newer; v.ext_log = [...(Array.isArray(v.ext_log) ? v.ext_log : []), { doc: d.id, name: docName(d), sha256: d.sha256, read: d.read && d.read.sha256, at, items: (log[id] || []).slice(0, 80) }].slice(-10);
+      if (!(await dsSave(p, 'stage_plan', id, v, null))) { st(S, `「${ti[id] || id}」 카드에 반영하지 못했습니다${n ? `(앞의 ${n}장은 반영됨)` : ''} — 다시 눌러 주십시오.`, true); return; } n += 1; }
+    delete WK.extSnap[d.id]; POP.html = ''; popSync(false); st(S, `카드 ${n}장에 반영했습니다 — 「이 문서 채택」을 누르면 반영한 카드로 새 기획 버전을 만듭니다.`);
+  }
+  // 채택 → 새 기획 버전(REV F3): 지금 기획 카드(반영한 값 포함)를 기획 내용으로 그대로 옮김(Claude가 새로 쓰지 않음). 화면은 같은 번호의 기존 내용(구성·문구)을 이어받고, 원본 외부 번호는 ext_id로 보존
+  const extPath = (t, ids) => { const out = [];
+    for (const seg of String(t || '').split(/\s*→\s*/).map((x) => x.trim()).filter(Boolean)) { const m = /^(\S+)(?:\s+([\s\S]*))?$/.exec(seg); const id = m && ids.has(m[1]) ? m[1] : null; const prev = out[out.length - 1];
+      if (id && !m[2]) { if (prev && prev.screen && !prev.to) prev.to = id; else out.push({ step: id, screen: id, action: '도착' }); continue; }
+      if (id) { if (prev && prev.screen && !prev.to && prev.screen !== id) prev.to = id; out.push({ step: String(m[2]).slice(0, 60), screen: id, action: String(m[2]).slice(0, 200) }); continue; }
+      out.push({ step: seg.slice(0, 60), action: seg.slice(0, 200) }); }
+    return out.slice(0, 30); };
+  function extPlanContent(base, V, d, flowSaved) {
+    const rows = ((V['pl-screens'] || {}).rows || []).filter((r) => r && r.id && r.name); const ids = new Set(rows.map((r) => r.id)); const bS = new Map((Array.isArray(base.screens) ? base.screens : []).filter((x) => x && x.id).map((x) => [x.id, x]));
+    const byScr = (t) => { const o = {}; for (const l of pdLines(t)) { const m = /^([A-Za-z0-9_-]{1,40})\s*:\s*(.+)$/.exec(l); if (m && ids.has(m[1])) (o[m[1]] ||= []).push(...m[2].split(/\s*,\s*/).filter(Boolean).map((x) => x.slice(0, 200))); } return o; };
+    const F = byScr((V['pl-func'] || {}).funcs); const SS = byScr((V['pl-func'] || {}).states);
+    const screens = rows.map((r) => { const b = bS.get(r.id) || {}; const parts = Array.isArray(b.parts) && b.parts.length ? b.parts : String(r.info || '').split(/\s*·\s*/).filter(Boolean).slice(0, 12).map((x) => ({ name: x.slice(0, 60) }));
+      const o = { ...b, id: r.id, name: String(r.name).slice(0, 60), purpose: String(r.why || b.purpose || '').slice(0, 300), parts, functions: F[r.id] || b.functions || [], states: SS[r.id] || b.states || [] };
+      if (r.parent && ids.has(r.parent) && r.parent !== r.id) o.parent = r.parent; else delete o.parent; if (r.ext_id) o.ext_id = String(r.ext_id).slice(0, 40); return o; });
+    const keepRef = (f) => { if (!f || typeof f !== 'object') return f; const g = { ...f }; for (const k of ['screen', 'to']) if (g[k] && !ids.has(String(g[k]).trim())) delete g[k]; return g; };
+    const scenes = !flowSaved && Array.isArray(base.scenes) ? base.scenes.map((s0) => ({ ...s0, ...(s0.screen && !ids.has(s0.screen) ? { screen: undefined } : {}), ...(Array.isArray(s0.flow) ? { flow: s0.flow.map(keepRef) } : {}) }))
+      : ((V['pl-flow'] || {}).scenes || []).filter((s0) => s0 && String(s0.title || '').trim()).slice(0, 20).map((s0, i) => { const flow = extPath(s0.path, ids);
+        return { no: i + 1, title: String(s0.title).slice(0, 60), user: String(s0.user || ''), goal: String(s0.success || ''), entry: String(s0.entry || '').split(/\s*,\s*/).filter(Boolean), flow, success: String(s0.success || ''), ...(flow[0] && flow[0].screen ? { screen: flow[0].screen } : {}), ...(s0.alt ? { notes: `분기·오류·복귀: ${s0.alt}` } : {}) }; });
+    const ti = Object.fromEntries((PD_CARDS.stage_plan || []).map(([id, , , t]) => [id, t])); const asm = [];
+    for (const id of DOC_USES[d.kind] || []) for (const L of ((V[id] || {}).ext_log || []).filter((x) => x && x.doc === d.id)) for (const it of L.items || []) if (it.assumed) asm.push(`${docName(d)} — ${ti[id] || id} ${it.what}: 원문에 근거 위치가 없어 가정으로 넣었습니다`.slice(0, 300));
+    const src = d.source || {};
+    return { ...base, summary: `${docName(d)}(${d.author_ext || '외부 작성'}) 채택 — 반영한 기획 카드로 만든 버전`, read_scope: `외부 문서 ${docName(d)} — ${src.type === 'figma' ? `Figma ${src.page || src.node_id || ''}` : src.name || ''}`.slice(0, 300),
+      scenes: JSON.parse(JSON.stringify(scenes)), screens, assumptions: [...(Array.isArray(base.assumptions) ? base.assumptions : []), ...asm].slice(0, 40), questions: Array.isArray(base.questions) ? base.questions : [], source_doc: { id: d.id, sha256: d.sha256 || null } };
+  }
+  async function extAdopt(p, d) {
+    const S = 'wk-extad-st'; if (!canWriteNow() || !isExtD(d)) return;
+    if (!(d.read && d.read.status === 'done') || !d.sha256) { st(S, '원본을 읽은 뒤에 채택합니다.', true); return; }
+    const info = boardInfo(p, 'stage_plan').cs; const V = pdVals(p, 'stage_plan', info);
+    if (!((V['pl-screens'] || {}).rows || []).some((r) => r.id && r.name)) { st(S, '「화면별 정보 · 행동」 카드에 화면이 없습니다 — 화면을 먼저 채우거나 IA·화면설계서를 가져와 반영하십시오.', true); return; }
+    const issues = extRefIssues(V); if (issues.length) { st(S, `카드의 연결이 맞지 않아 채택하지 않았습니다 — ${issues.slice(0, 3).join(' / ')}`, true); return; }
+    const lv = versionsOf(p, 'stage_plan')[0] || null; let base = lv ? contentOfV(lv) : null;
+    if (lv && !base && lv.origin && lv.origin.asset) { try { base = await (await fetch(`/_blob/${lv.origin.asset}`)).json(); WK.contentCache[lv.origin.asset] = base; } catch (e) { base = null; } }
+    if (lv && !base) { st(S, `지금 기획 ${vNo(lv.id)}의 내용을 읽지 못했습니다 — 잠시 뒤 다시 눌러 주십시오.`, true); return; }
+    const flowSaved = !!((info.find((x) => x.id === 'pl-flow') || {}).v);
+    if (!(await askOk({ title: `${docName(d)}을 채택하시겠습니까?`, html: `<p>지금 기획 카드(이 문서에서 반영한 값 포함)로 <b>새 기획 버전</b>을 만들고, 이 문서의 번호와 원본 지문(${esc(String(d.sha256).slice(0, 12))})을 그 버전에 고정합니다.</p><p class="desk-sub">카드 내용을 그대로 옮깁니다(Claude가 새로 쓰지 않음). 지금 확정본은 그대로이고, 확정은 기획 확정 권한자가 「확정」에서 합니다.</p>`, ok: '채택 — 새 기획 버전 만들기' }))) return;
+    const content = extPlanContent(base || {}, V, d, flowSaved); const pk = cardsPack(p, 'stage_plan');
+    try { st(S, '새 기획 버전을 만드는 중…');
+      await saveMade(p, { stage: 'stage_plan', content, base: lv ? lv.id : null, line: '외부 문서 채택', note: `${docName(d)} 채택 — 반영한 카드로 만든 버전`.slice(0, 200), run: { prompt: { change: [`외부 문서 ${docName(d)} 채택 — 반영한 기획 카드를 그대로 옮김`] }, said: [], model: '없음(카드 그대로 옮김)', ext_doc: { id: d.id, kind: d.kind, n: d.n, sha256: d.sha256, read: d.read.sha256 }, ...(pk && pk.list.length ? { cards: pk.list, cards_prompt: pk.prompt } : {}) } });
+      route({ keepScroll: true }); st(S, '새 기획 버전을 만들었습니다 — 「기록 중」으로 보이고, 다음 동기화 때 지문을 대조해 저장소 버전이 됩니다. 확정은 기획 확정 권한자가 합니다.');
+    } catch (e) { st(S, `채택하지 못했습니다 — ${e && e.message ? e.message : '다시 눌러 주십시오'}`, true); }
+  }
+  // 외부 문서 보기(A5 팝업): 형식별 보기·원본 받기 + 읽기 상태 + 반영 후보 + 채택
+  function popExtDoc(p, d) {
+    const s0 = d.source || {}; const snap = d.snapshot || null; const a = s0.type === 'file' ? s0.asset : snap && snap.asset ? snap.asset : null; const mime = s0.type === 'file' ? s0.mime : snap ? snap.mime : '';
+    const ext = { 'application/pdf': 'pdf', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[mime] || 'bin'; const nm = docName(d);
+    const meta = [['Doc', nm], ['Author', d.author_ext || '-'], ['Source', s0.type === 'figma' ? `Figma${s0.page ? ` · ${s0.page}` : ''}${s0.frame ? ` · ${s0.frame}` : ''}${s0.node_id ? ` · 프레임 ${s0.node_id}` : ''}` : `${s0.name || ''} · ${s0.mime || ''} · ${extKb(s0.size)}`], ['Fingerprint', d.sha256 ? String(d.sha256).slice(0, 12) : '읽을 때 고정'], ['Owner', d.by || '-'], ['Created', String(d.at || '').slice(0, 10)]];
+    let body = `<dl class="wk-pop-meta">${meta.map(([k, x]) => `<div><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>`;
+    const links = [s0.type === 'figma' && extWeb(s0.url) ? `<a href="${esc(s0.url)}" target="_blank" rel="noopener noreferrer">Figma에서 열기<span class="desk-sr">(새 창)</span></a>` : '', extWeb(d.original_url) ? `<a href="${esc(d.original_url)}" target="_blank" rel="noopener noreferrer">원본 링크<span class="desk-sr">(새 창)</span></a>` : ''].filter(Boolean);
+    if (links.length || d.note) body += `<p class="desk-sub">${links.join(' · ')}${d.note ? `${links.length ? ' · ' : ''}메모: ${esc(d.note)}` : ''}</p>`;
+    body += a && ext === 'pdf' ? `<object class="wk-docframe" data="/_blob/${esc(a)}" type="application/pdf" aria-label="${esc(nm)} 원본"><p class="desk-sub">이 화면에서 PDF를 펼치지 못했습니다 — 「원본 받기」로 내려받아 보십시오.</p></object>`
+      : a ? `<button type="button" class="wk-extimg" data-wkzoom="/_blob/${esc(a)}" data-zoomt="${esc(nm)}" aria-label="${esc(nm)} 크게 보기"><img src="/_blob/${esc(a)}" alt="${esc(nm)} 원본${s0.type === 'figma' ? '(Figma 사본)' : ''}" loading="lazy"></button>`
+      : s0.type === 'figma' ? '<p class="desk-sub">Figma 원본은 링크로 엽니다. 담당자 PC가 읽을 때 이 화면의 사본을 고정해 여기에 보여 줍니다.</p>' : '';
+    const rs = (d.read || {}).status || 'waiting';
+    if (rs === 'waiting') body += '<p class="desk-sub" role="status">담당자 PC가 원본을 읽는 중입니다 — 읽으면 기획 카드에 넣을 후보가 여기에 나옵니다.</p>';
+    else if (rs === 'failed') body += `<div class="wk-gate" role="status"><p>${wbadge('반영 보류', 'warning')} 담당자 PC가 원본을 읽지 못했습니다 — ${esc(d.read.reason || '이유 없음')}</p><p class="desk-sub">등록은 그대로 둡니다. 읽지 못한 내용을 가정으로 채우지 않습니다. 권한·파일을 고친 뒤 다시 읽게 할 수 있습니다.</p>${canWriteNow() ? `<div class="desk-actions">${btn('다시 읽기', `data-extretry="${esc(d.id)}" data-project="${esc(p.key)}"`)}</div>` : ''}<span class="talk-status" id="wk-extre-st" role="status"></span></div>`;
+    else if (d.cands) {
+      body += extCompare(p, d);
+      const mp = (T.posts || []).filter((x) => x.kind === 'made-version' && x.project === p.key && x.run && x.run.ext_doc && x.run.ext_doc.id === d.id).sort((x, y) => String(y.createdAt).localeCompare(String(x.createdAt))).slice(0, 3);
+      body += `<section class="wk-extad" aria-labelledby="wk-extad-h"><h3 class="wk-pop-h" id="wk-extad-h">이 문서 채택</h3><p class="desk-sub">지금 기획 카드로 새 기획 버전을 만들고 이 문서의 번호·지문을 고정합니다. 확정은 그 뒤 기획 확정 권한자가 합니다.</p>`
+        + ((d.adopted || []).length ? `<p>${wbadge('채택함', 'success')} ${d.adopted.map((x) => `기획 ${esc(vNo(x.version))}${x.by ? ` · ${esc(x.by)}` : ''}`).join(', ')}</p>` : '')
+        + (mp.length ? `<ul class="wk-list">${mp.map((x) => `<li>${esc(ago(x.createdAt))} — ${esc(resOf(x) ? resOf(x).note : '기록 중(다음 동기화)')}</li>`).join('')}</ul>` : '')
+        + (canWriteNow() ? `<div class="desk-actions">${btn('이 문서 채택', `data-extadopt="${esc(d.id)}" data-project="${esc(p.key)}"`, true)}</div>` : '') + '<span class="talk-status" id="wk-extad-st" role="status" aria-live="polite"></span></section>';
+    } else body += '<p class="desk-sub">반영 후보를 불러오지 못했습니다 — 다음 동기화 뒤에 다시 열어 보십시오.</p>';
+    const back = POP.from.startsWith('all:') ? `<button type="button" class="desk-iconbtn wk-pop-back" data-pop="${esc(popKey('all', p.key))}" aria-label="전체 산출물 목록으로">←</button>` : '';
+    return popShell(esc(nm), `${esc(p.name)} · ${esc(d.title || '')}`, body, a ? `<button type="button" class="desk-btn desk-btn--primary" data-save="${esc(`${d.kind}-v${d.n}-${s0.type === 'figma' ? 'figma' : 'original'}.${ext}`)}" data-asset="${esc(a)}" data-popfocus>원본 받기</button>` : '', back);
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-wkdocext]'); if (!b || b.disabled) return; const k = `${b.dataset.wkdocext}|${b.dataset.kind}`; WK.docExt = WK.docExt === k ? null : k; route({ keepScroll: true }); if (WK.docExt) setTimeout(() => $('wk-ext-title')?.focus(), 0); });
+  document.addEventListener('change', (e) => { const r = e.target.closest && e.target.closest('#wk-docext-form input[name="wk-ext-src"]'); if (r) { r.form.querySelectorAll('[data-extsrc]').forEach((x) => { x.hidden = x.dataset.extsrc !== r.value; }); return; }
+    const inp = e.target.closest && e.target.closest('[data-wkextfile]'); if (inp) extPick(inp); });
+  document.addEventListener('submit', async (e) => { const fm = e.target.closest && e.target.closest('#wk-docext-form, #wk-extcmp'); if (!fm) return; e.preventDefault(); const sb = fm.querySelector('button[type="submit"]'); if (sb) sb.disabled = true;
+    try { if (fm.id === 'wk-docext-form') await extSend(fm); else await extApply(fm); } finally { if (sb && sb.isConnected) sb.disabled = false; } });
+  document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('[data-extadopt], [data-extretry]'); if (!b || b.disabled) return; const p = pByKey(b.dataset.project); if (!p) return;
+    if (b.dataset.extadopt) { const d = docsOf(p).find((x) => x.id === b.dataset.extadopt); b.disabled = true; try { await extAdopt(p, d); } finally { if (b.isConnected) b.disabled = false; } return; }
+    b.disabled = true; try { await writePost(post('doc-ext', `다시 읽기: ${b.dataset.extretry}`, { project: p.key, retry: b.dataset.extretry })); st('wk-extre-st', '다시 읽기를 보냈습니다 — 다음 동기화에서 담당자 PC가 원본을 다시 읽습니다.'); } catch (er) { st('wk-extre-st', errText(er), true); b.disabled = false; } });
+  // ---- 밖에서 만든 문서 가져오기 끝
   // 기획 문서 도구 상자(설계안 2차 4장): 템플릿·요청 메모를 고르고 네 문서 중 하나를 작업 PC에 맡김(대기열) — 만든 문서는 아래 알약·여정 카드에서 팝업(A5)으로
   // 문서마다 쓰는 카드와 준비 상태(2026-12-08) — 채움(저장함) · 가정(처음 값·버전에서 가져옴) · 비어 있음(만들면 Claude가 가정으로 채우고 표시)
   const DOC_USES = { proposal: ['pl-brief', 'pl-goal', 'pl-flow'], ia: ['pl-screens', 'pl-menu', 'pl-tree', 'pl-iacheck'], wire: ['pl-screens', 'pl-func'], spec: ['pl-screens', 'pl-func', 'pl-flow'], story: ['pl-flow', 'pl-screens'], kickoff: ['pl-brief', 'pl-goal', 'pl-content', 'pl-handoff'] };
@@ -6220,7 +6445,7 @@
       + (tpls.length ? `${docPair(p)}<details class="wk-fold wk-doctool-opt"><summary>템플릿·요청 메모 <span class="desk-sub">(선택 — 누르기 전에)</span></summary><div class="wk-doctool-f"><label for="wk-doc-tpl">템플릿</label><select id="wk-doc-tpl" class="desk-input">${tpls.map((t) => `<option value="${esc(t.id)}" data-ver="${esc(t.version || '')}">${esc(t.name)} ${esc(t.version || '')}</option>`).join('')}</select><label for="wk-doc-note">요청 메모 <span class="desk-sub">(선택 — 문서에 반영할 것)</span></label><textarea id="wk-doc-note" class="desk-input" rows="2" maxlength="1000"></textarea></div></details>`
         : '<p class="desk-sub">템플릿 목록을 아직 받지 않았습니다 — 다음 동기화 뒤에 만들 수 있습니다.</p>')
       + docReady(p)
-      + DOC_JOBS.map((j) => queueLine(p, j)).join('') + docMadeLines(p)
+      + DOC_JOBS.map((j) => queueLine(p, j)).join('') + docMadeLines(p) + extLines(p)
       + docGrid(p)
       + '<span class="talk-status" id="wk-doc-st" role="status"></span></section>';
   }
